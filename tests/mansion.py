@@ -177,14 +177,16 @@ with sync_playwright() as pw:
     press('o');click(110,90)
     wait(36,lambda d:d[yard+3]=='1')
     click(110,90)
-    wait(53)
+    entrada=wait(53)
+    assert entrada[3:6]==['91','97','2'],entrada[3:6]
     snap('estate-foyer')
     press('p');click(215,75)
     data=wait(53,lambda d:d[yard+4]=='1')
     comprobar_recarga(page,data)
     snap('estate-vase')
     click(91-int(data[3])+160 if int(data[3])>160 else 91,75)
-    wait(36,lambda d:d[yard+2]=='1')
+    vuelta=wait(36,lambda d:d[yard+2]=='1')
+    assert vuelta[3:6]==['108','104','0'],vuelta[3:6]
     assert dogs()==asleep,'Cambió la postura al volver del vestíbulo'
     page.wait_for_timeout(1000)
     assert dogs()==asleep,'Los caniches volvieron a moverse'

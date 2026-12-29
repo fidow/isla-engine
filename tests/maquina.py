@@ -62,9 +62,9 @@ with sync_playwright() as pw:
         assert not pending,(camera,pending,errors)
         print('Banderines',first,last,flush=True)
 
-    def cyan(box):
+    def ink_count(box,index):
         counts=frame().crop(box).getcolors(320*200)
-        return sum(n for n,rgb in counts if rgb==tuple(palette[11]))
+        return sum(n for n,rgb in counts if rgb==tuple(palette[index]))
 
     def balance(amount):
         # Si aún habla el personaje, el juego no permite guardar. Evitar leer
@@ -77,7 +77,7 @@ with sync_playwright() as pw:
             if fields:break
         else:raise AssertionError((amount,errors))
         assert fields[2]=='59' and fields[9]==str(amount),(fields[:10],amount,errors)
-        ink=cyan((157,153,242,162))
+        ink=ink_count((157,153,242,162),11)
         assert (ink>25 if amount else ink==0),(amount,ink)
         print('Saldo',amount,flush=True)
 
@@ -86,11 +86,15 @@ with sync_playwright() as pw:
             # Un clic en los doblones debe seleccionar Usar sin pulsar la tecla U.
             click(170,156)
             page.wait_for_timeout(180)
-            assert cyan((100,153,133,162))>20,errors
+            # La orden aparece en la franja del título, en el color 3.
+            # «Usar 2 doblones en» y «Usar 1 doblón en» tienen distinta anchura.
+            ink=ink_count((0,144,320,152),3)
+            assert ink==(189 if remaining else 162),(remaining,ink,errors)
         else:
             page.keyboard.press('s')
             page.wait_for_timeout(180)
-            assert cyan((2,171,47,180))>20,errors
+            ink=ink_count((0,144,320,152),3)
+            assert ink==92,(ink,errors)  # «Empujar» frente a los 30 de «Ir a».
         click(160,68)
         page.wait_for_timeout(1300)
         page.keyboard.press('Escape')

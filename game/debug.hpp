@@ -420,6 +420,7 @@ inline std::unique_ptr<Coast> create(const Destination& d){
     g.hero.pos=nearest(g.onIsland()?g.landing.atlas.terrain(g.location):room.map,d.point).point;
     if(g.location==Location::Dock)g.dockPath.reset(g.hero,room);
     if(g.followsHero())g.screen.camera=g.followCamera.initial(g.hero.pos.x,room.background.width);
+    if(d.stop==WeddingArch)g.screen.camera=160;
     if(g.location==Location::HighStreet)g.highArch.enter(g.hero.pos.x,g.screen);
     if(g.location==Location::Lookout)g.resetLookoutPath();
     g.hero.path.clear();

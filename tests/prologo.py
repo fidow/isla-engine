@@ -1,5 +1,6 @@
 """Prólogo de SC 149 sobre la distribución web servida en el puerto 8138."""
 from color_vga import vga_bytes
+from reloj_vga import instalar_reloj
 from io import BytesIO
 from pathlib import Path
 import json
@@ -20,6 +21,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={'width': 950, 'height': 780}, reduced_motion='reduce')
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
+    instalar_reloj(page)
     page.add_init_script("""
         const attach = AudioNode.prototype.connect;
         AudioNode.prototype.connect = function(target,...args) {
@@ -58,11 +60,26 @@ with sync_playwright() as pw:
     assert page.evaluate("typeof Module._historical_toggle==='undefined'")
     page.keyboard.press('F3')
     assert not page.evaluate('Module._prologue_active()')
+    # Comparar la partida en el mismo paso de SC 156 a ambos lados de SC 149.
+    page.evaluate("holdClock()")
     before = save()
     assert before.split()[2]=='38'
     page.click('#prologue')
     page.wait_for_selector('#save:disabled')
     assert snapshot('negro').getbbox() is None
+    # El audio debe seguir el reloj real. Detener SDL justo cuando acaba
+    # la presentación para que el mirador no consuma otro sorteo antes del F5.
+    page.evaluate("""() => {
+        if (!Module._prologue_active()) throw Error("Falta SC 149");
+        window.finPortada = new Promise(resolve => {
+            const comprobar = () => {
+                if (Module._prologue_active()) requestAnimationFrame(comprobar);
+                else resolve(holdClock());
+            };
+            requestAnimationFrame(comprobar);
+        });
+        releaseClock();
+    }""")
     page.wait_for_timeout(4600)
     assert snapshot('logo').tobytes()==logo.tobytes()
     peaks = [page.evaluate('window.peak()')]
@@ -82,6 +99,7 @@ with sync_playwright() as pw:
     credits = snapshot('creditos')
     assert credits.crop((0,150,320,200)).tobytes()!=screen.crop((0,150,320,200)).tobytes()
     page.wait_for_selector('#save:enabled',timeout=90000)
+    page.evaluate('window.finPortada')
     assert save()==before
     page.keyboard.press('F6')
     page.wait_for_selector('#save:disabled')

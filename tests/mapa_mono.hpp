@@ -198,7 +198,139 @@ static void checkPartialReturn(){
     }
 }
 
+// SC 33. Al llegar a una playa se conserva la dirección de la marcha.
+// Una coordenada de mapa puede pertenecer a un sector distinto en barca.
+static void checkMapShore(){
+    using namespace departure;
+    using L=Location;
+    struct Arrival {L from;int sector;Point at;Direction facing;Point click;int cycles;L to;Point end;Direction last;};
+    constexpr Arrival samples[]={
+        {L::Jungle,Atlas::Sea,{156,168},Front,{3,83},39,L::West,{249,197},Back},
+        {L::Jungle,Atlas::Sea,{156,168},Front,{151,148},3,L::Beach,{148,95},Back},
+        {L::Jungle,Atlas::Sea,{156,168},Front,{170,149},5,L::Beach,{148,95},Right},
+        {L::Jungle,Atlas::Sea,{156,168},Front,{219,180},65,L::Jungle,{219,180},Right},
+        {L::Jungle,Atlas::Sea,{156,168},Front,{149,123},7,L::Jungle,{149,166},Left},
+        {L::West,Atlas::Sea,{249,197},Back,{124,180},33,L::WestBeach,{166,111},Left},
+        {L::West,Atlas::Sea,{249,197},Back,{156,196},7,L::Jungle,{16,69},Front},
+        {L::West,Atlas::Sea,{136,191},Front,{316,12},131,L::Center,{37,62},Right},
+        {L::Center,Atlas::Northwest,{5,66},Right,{36,4},17,L::North,{75,196},Back},
+        {L::East,Atlas::Sea,{66,196},Back,{128,117},18,L::EastBeach,{160,109},Left},
+        {L::North,Atlas::Sea,{300,195},Left,{266,157},10,L::NorthBeach,{128,109},Back},
+        {L::Jungle,Atlas::Foot,{145,138},Back,{188,148},3,L::Beach,{170,73},Back},
+        {L::West,Atlas::Foot,{274,155},Back,{124,180},38,L::WestBeach,{169,81},Left},
+        {L::East,Atlas::Foot,{167,116},Right,{132,124},10,L::EastBeach,{145,76},Left},
+        {L::North,Atlas::Foot,{126,64},Back,{266,157},54,L::NorthBeach,{140,81},Right}
+    };
+    for(auto r:samples){
+        Landing land;
+        Actions actions;
+        Actor hero{guybrush,r.at,r.facing,{}};
+        auto room=r.from;
+        land.atlas.sector=r.sector;
+        land.gap.equipped=true;land.gap.rowing=r.sector>=Atlas::Sea;
+        land.click(r.click,false,hero,actions,0,room);
+        for(int i=1;i<=r.cycles*3;++i){
+            land.step(hero,room);
+            if(i%3==0&&i<r.cycles*3)CHECK(room==r.from&&(land.atlas.entryWalk||land.pending));
+        }
+        CHECK(room==r.to&&hero.pos==r.end&&hero.facing==r.last);
+        CHECK(!land.pending&&hero.path.empty()&&!land.atlas.entryWalk);
+    }
+    // El terreno tapa un píxel en el oeste y dos en el este.
+    for(auto [room,at,facing]:{std::tuple{L::West,Point{274,155},Back},
+                             std::tuple{L::East,Point{167,116},Right}}){
+        auto& area=*findRoom(int(room));
+        Screen view{area.colors,area.mask,font};
+        view.background(area.background,0);
+        auto background=view.pixels;
+        Actor actor{guybrush,at,facing,{}};
+        actor.renderMode4(view,{{0,15}},0,255,0,false,&hiker);
+        auto free=view.pixels;
+        Landing land;
+        land.draw(view,actor,Actions{},room);
+        int hidden=0;
+        for(int i=0;i<320*200;++i)if(free[i]!=background[i]&&view.pixels[i]==background[i])++hidden;
+        CHECK(hidden==(room==L::West?1:2));
+    }
+}
+
+
+// El reloj se muestrea antes de la marcha. Si coincide con el clic no
+// aparece otra marca en la posición de reposo.
+static void checkBoatAnimation(){
+    using namespace departure;
+    using namespace debug;
+    using L=Location;
+    for(int elapsed:{0,3,6}){
+        Landing land;
+        Actor hero{guybrush,{156,168},Front,{}};
+        auto room=L::Jungle;
+        Actions actions;
+        land.gap.equipped=land.gap.rowing=true;
+        land.atlas.sector=Atlas::Sea;
+        auto& wake=land.atlas.wake;
+        wake.region=room;wake.elapsed=elapsed;
+        land.click({212,173},false,hero,actions,0,room);
+        for(int i=1;i<=70;++i){
+            auto previous=hero.pos;
+            auto facing=hero.facing;
+            for(int j=0;j<3;++j)land.step(hero,room);
+            int born=0;
+            for(auto& mark:wake.marks)if(mark.age==0){
+                ++born;
+                CHECK(mark.pos==previous&&mark.facing==facing);
+            }
+            CHECK(born==int(i>1&&i<=59&&(i+elapsed/3)%3==0));
+        }
+    }
+    auto game=create(destinations[JungleStart]);
+    CHECK(game);
+    auto& land=game->landing;
+    auto& atlas=land.atlas;
+    auto& m=land.visit;
+    land.gap.equipped=land.gap.rowing=true;
+    land.gap.held=0;land.gap.first=1;land.gap.second=2;land.gap.oars=false;
+    atlas.sector=Atlas::Sea;
+    game->hero.pos={156,168};
+    game->hero.facing=Front;
+    m.tiny.pos={149,124};m.tiny.facing=Back;
+    m.tiny.path.clear();
+    m.tinyElapsed=-1;m.pause=0;
+    m.tinyWalk.trail.destination=16;
+    CHECK(atlas.mapLabel(L::Jungle,m.tiny.pos,game->hero,land.gap,m).text==U"mono");
+    atlas.labelRoom=L::Jungle;atlas.labelTick=12;
+    CHECK(atlas.mapLabel(L::Jungle,{312,190},game->hero,land.gap,m).text.empty());
+    // Estado de los dos registros al final del ciclo anterior a LS 200.
+    isla::ScriptRandom rng{297907374u,1373441319u};
+    for(int i=0;i<64;++i){
+        // La marca de la barca entra con LS 200 en la ranura 1 y SC 156 y 24
+        // en 2 y 5. El ensayo aísla LS 200 sin invocar el resto de la sala.
+        for(int j=0;j<3;++j)m.mapStep(game->hero,1,[&](int count){return rng(count);},
+                                     jungle::scene,atlas.terrain(L::Jungle));
+        rng(233);rng(2);
+        CHECK((m.tiny.pos==Point{149,124})&&m.tiny.facing==Back);
+        if(i==0)CHECK((rng==isla::ScriptRandom{1686485989u,3976571470u}));
+        if(i==2)CHECK((rng==isla::ScriptRandom{496525274u,3365411774u}));
+        if(i==14)CHECK((rng==isla::ScriptRandom{3778961086u,2800937577u}));
+        if(i==62)CHECK((rng==isla::ScriptRandom{2355208577u,720668460u}));
+    }
+    for(int pause:{-6,-1,0,16}){
+        m.pause=pause;
+        auto save=saveGame(*game);
+        auto copy=loadGame(save);
+        CHECK(copy&&save.find(" TINYSEA")!=save.npos&&saveGame(*copy)==save);
+        for(int i=0;i<168;++i){
+            copy->step();game->step();
+            auto& peer=copy->landing.visit;
+            CHECK(peer.tiny.pos==m.tiny.pos&&peer.tiny.facing==m.tiny.facing&&peer.pause==m.pause);
+            CHECK(peer.tinyWalk.trail.destination==16&&copy->landing.atlas.caves.random==atlas.caves.random);
+        }
+    }
+}
+
 static void checkTinySave(){
+    checkBoatAnimation();
+    checkMapShore();
     checkPartialReturn();
     checkFollowerSave(false);
     checkFollowerSave(true);

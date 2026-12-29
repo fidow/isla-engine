@@ -44,7 +44,11 @@ static SDL_AudioStream* openMeter(SDL_AudioDeviceID id,const SDL_AudioSpec* spec
 static Synth reference;
 static int remaining=0;
 static double worst=0;
+static Level releaseHead;
+static bool stopping=false;
 static bool compareAndPut(SDL_AudioStream* destination,const void* bytes,int count){
+    if(stopping)for(int i=0;i<count/int(sizeof(float))&&releaseHead.count<4410;++i)
+        releaseHead.sample(static_cast<const float*>(bytes)[i]);
     for(int i=0;remaining&&i<count/int(sizeof(float));++i){
         double v=static_cast<const float*>(bytes)[i];
         worst=std::max(worst,std::abs(v-reference.sample()));
@@ -73,14 +77,19 @@ static void player(){
     auto window=[&](int n,const Score* score,const char* label,int tick,bool mute,bool pause){
         auto start=SDL_GetTicks();
         bool measuring=false;
+        stopping=!score&&!mute&&!pause;
+        releaseHead={};
+        Uint64 ready=0;
         for(;;){
             auto elapsed=SDL_GetTicks()-start;
-            if(elapsed>=200&&!measuring){
+            CHECK(elapsed<6000);
+            if(elapsed>=200&&!measuring&&(!stopping||SDL_AudioDevicePaused(device))){
                 std::lock_guard lock(guard);
                 mixer={};
                 measuring=true;
+                ready=elapsed;
             }
-            if(measuring&&elapsed>=800)break;
+            if(measuring&&elapsed-ready>=600)break;
             out.update(score,sessions[session],pause,mute,tick<0?-1:1470LL*tick);
             SDL_Delay(5);
         }
@@ -91,6 +100,11 @@ static void player(){
         CHECK(paused==quiet&&mixer.valid);
         CHECK(quiet?mixer.peak==0:(mixer.peak>0.0003&&mixer.peak<1&&channels>0&&rate>0));
         CHECK(!remaining&&worst<0.0005);
+        if(stopping){
+            CHECK(releaseHead.valid&&releaseHead.count>0&&releaseHead.peak>0.0003);
+            std::printf("release %d %lld %llu %.8g %.8g\n",n,releaseHead.count,
+                        static_cast<unsigned long long>(ready),releaseHead.peak,releaseHead.rms());
+        }
         std::printf("sdl %d %s %d %d %lld %d %.8g %.8g %.8g\n",n,label,rate,channels,
                     mixer.count,paused,mixer.peak,mixer.rms(),worst);
         worst=0;

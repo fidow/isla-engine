@@ -60,6 +60,7 @@ static int arrivals(const char* path){
             w.start(Wedding::PierTalk);
         }else if(lf==35){
             game->location=Location::ReturnStreet;
+            game->screen.camera=160;
             w.pierClear=true;
             for(int i=0;i<10;++i)game->town.lights[i]=(windows&(1<<i))!=0;
         }else return 2;
@@ -70,7 +71,31 @@ static int arrivals(const char* path){
     return out?0:3;
 }
 
+static int streetTrace(){
+    int first,x,y,face,mx,my;
+    while(std::cin>>first>>x>>y>>face>>mx>>my){
+        auto game=debug::create(debug::destinations[debug::WeddingStreet]);
+        if(!game)return 3;
+        auto& w=game->landing.atlas.wedding;
+        auto& hero=game->hero;
+        hero.pos={x,y};hero.facing=Direction(face);
+        w.streetClear=first==0;
+        game->screen.camera=160;
+        game->followCamera.tracking=first!=0;
+        game->click({mx-160,my});
+        for(int i=1;i<=95&&game->location==Location::ReturnStreet;++i){
+            for(int j=0;j<3;++j)game->step();
+            std::cout<<i<<' '<<hero.pos.x<<' '<<hero.pos.y<<' '<<int(hero.facing)
+                     <<' '<<game->screen.camera<<' '<<game->followCamera.tracking
+                     <<' '<<int(w.phase)<<' '<<w.pending<<' '<<int(game->location)<<'\n';
+            if(w.phase==Wedding::Invitation)break;
+        }
+    }
+    return 0;
+}
+
 int main(int argc,char** argv){
+    if(argc==2&&std::string(argv[1])=="--calle")return streetTrace();
     if(argc==4&&std::string(argv[1])=="--iglesia")return churchTrace(argv[2],std::stoi(argv[3]));
     if(argc==3&&std::string(argv[1])=="--llegadas")return arrivals(argv[2]);
     for(int answer=1;answer<=4;++answer){

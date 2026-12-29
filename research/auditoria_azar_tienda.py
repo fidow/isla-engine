@@ -148,7 +148,6 @@ def main():
     opciones = parser.parse_args()
     with Partida(files=root / "MONKEY", out=opciones.salida) as g:
         filas = partida(g)
-        g.path("azar_tienda.json").write_text(json.dumps(filas, ensure_ascii=False, indent=2), encoding="utf-8")
         comparar(opciones.binario.resolve(), filas)
         g.path("azar_tienda.json").write_text(json.dumps(filas, ensure_ascii=False, indent=2), encoding="utf-8")
 

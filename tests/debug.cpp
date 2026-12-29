@@ -846,6 +846,151 @@ static int desvioCuevas(bool reload){
     }
     return 0;
 }
+static bool barridoDeLaGuia(){
+    using namespace lookout;
+    using namespace lookout::debug;
+    using namespace lookout::departure;
+    auto g=create(destinations[MazeStart]);
+    if(!g)return false;
+    auto& h=g->hero;
+    auto& c=g->landing.atlas.caves;
+    c.left=6;c.right=16;c.side=1;c.equipped=true;c.rebuild();
+    h.pos={336,117};h.facing=Right;
+    c.resetWalk(h);
+    c.walk(h,{321,117});
+    int pending=906;
+    for(int i=0;i<3;++i){
+        for(int j=0;j<3;++j){
+            bool moving=!h.path.empty();
+            if(c.pan)c.advanceCamera(h);
+            else c.stepMaze(h,pending);
+            c.animateHead(Location::Maze,h,moving);
+        }
+        const isla::Point points[]={{328,117},{318,118},{316,120}};
+        if(h.pos!=points[i]||h.facing!=Front||c.guideTime(17,h).stride!=int(i==2))return false;
+    }
+    // LS 202 conserva el desplazamiento del traje quieto. Si la cabeza
+    // cambia de celda, se vuelve a dibujar también el cuerpo recortado.
+    c.left=1;c.right=11;c.side=0;c.rebuild();
+    h.pos={315,116};h.facing=Left;c.resetWalk(h);
+    c.turn.action=c.headPose=15;c.headFacing=Left;
+    auto& s=g->screen;
+    auto band=[&](int pan,int age){
+        c.pan=pan;c.headTick=3*age;
+        c.draw(s,Location::Maze,h,g->actions,g->landing.text,0,false,g->landing.lights);
+        std::vector<isla::Color> pixels;
+        for(int y=71;y<=115;++y)for(int x=305;x<=319;++x)
+            pixels.push_back(s.pixels[y*320+x-s.camera]);
+        return pixels;
+    };
+    if(band(1,3)!=band(0,3)||band(1,11)!=band(4,10)||band(1,11)==band(0,11))return false;
+    return true;
+}
+static bool giroDeLaGuia(){
+    using namespace lookout;
+    using namespace lookout::debug;
+    auto g=create(destinations[MazeStart]);
+    if(!g||g->location!=Location::HellHall)return false;
+    auto& h=g->hero;
+    auto& c=g->landing.atlas.caves;
+    h.pos={791,122};h.facing=Left;g->screen.camera=632;
+    c.equipped=true;g->landing.lights.step(g->location,792);
+    h.path={{790,122}};
+    c.animateHead(g->location,h,false);
+    h.path.clear();
+    for(int t=0;t<=18;++t){
+        c.animateHead(g->location,h,t==0);
+        auto saved=saveGame(*g);
+        auto at=saved.find(" @GUIDE ");
+        if(at==std::string::npos||c.headPose!=14||c.headTick!=t-3)return false;
+        if(c.guideTime(14,h).frame!=std::max(0,t/3-1))return false;
+        auto restored=loadGame(saved);
+        if(!restored)return false;
+        auto& guide=restored->landing.atlas.caves;
+        if(guide.headPose!=14||guide.headTick!=c.headTick||guide.headFacing!=Left)return false;
+        g->draw();restored->draw();
+        if(!std::equal(g->screen.pixels.begin(),g->screen.pixels.begin()+320*144,
+                       restored->screen.pixels.begin()))return false;
+        if(!t){
+            auto base=saved.substr(0,at);
+            if(!loadGame(base+"\n"))return false;
+            for(auto bad:{"-4","1000000001","x","0 @GUIDE 0"})
+                if(loadGame(base+" @GUIDE "+bad+"\n"))return false;
+        }
+    }
+    return true;
+}
+static bool ciclosDeColor(){
+    using namespace lookout;
+    using namespace lookout::debug;
+    using namespace lookout::departure;
+    using L=Location;
+    for(auto room:{L::Maze,L::HellHall,L::Shore}){
+        auto g=create(destinations[room==L::Shore?LookoutStart:MazeStart]);
+        if(room==L::Shore){
+            g->location=room;g->hero.pos={22,134};g->screen.camera=0;
+        }else if(room==L::Maze){
+            auto& m=g->landing.atlas.caves;
+            m.enter(g->hero,g->location,g->landing.atlas.tribe.guide);
+            for(int i=0;i<2000&&(m.walking(g->hero)||m.searching()||m.hintDelay);++i){
+                g->step();
+                if(!g->landing.text.empty())g->skip();
+            }
+        }
+        if(g->location!=room)return false;
+        // Reiniciar en EN y detenerse en el último paso de la última fase.
+        auto& lights=g->landing.lights;
+        lights={};
+        const int cycle=isla::ScriptClock::cycles(1);
+        const int period=room==L::Shore?2:lights.period(room);
+        for(int t=0;t<period*cycle;++t){
+            std::array<isla::Color,256> entries;
+            for(int i=0;i<256;++i)entries[i]=i;
+            if(room==L::Shore){
+                g->cablePalette.colorTime=t;
+                auto p=g->cablePalette.apply(entries.data());
+                if(p[163]!=164-t/cycle||p[164]!=163+t/cycle)return false;
+            }else{
+                lights.step(room,640);
+                lights.apply(entries.data());
+                auto check=[&](int start,int count){
+                    for(int i=0;i<count;++i)
+                        if(entries[start+i]!=unsigned(start+(1+t/cycle+count-i)%count))return false;
+                    return true;
+                };
+                if(!check(192,room==L::Maze?16:7)||(room==L::HellHall&&!check(176,16)))return false;
+            }
+        }
+        auto saved=saveGame(*g);
+        auto tag=saved.find(" @CYCLE ");
+        if(tag==std::string::npos||!loadGame(saved.substr(0,tag)+"\n"))return false;
+        auto invalid=[&](const std::string& value){
+            return !loadGame(saved.substr(0,tag)+" @CYCLE "+value+"\n");
+        };
+        if(!invalid("x")||!invalid("-1")||!invalid("1 @CYCLE 1"))return false;
+        if(room==L::Shore){
+            if(!invalid("6")||!invalid("0 1 0 2"))return false;
+        }else if(!invalid("-1 0 0 0")||!invalid(std::to_string(period)+" 0 0 0")||
+                 !invalid("0 -1 0 0")||!invalid("0 3 0 0")||!invalid("0 0 -1 0")||
+                 !invalid("0 0 6 0")||!invalid("0 0 0 -2")||!invalid("0 0 0 3")||
+                 (room==L::Maze&&!invalid("0 0 0 1")))return false;
+        auto copy=loadGame(saved);
+        if(!copy)return false;
+        for(int t=0;t<=period*cycle;++t){
+            auto& after=copy->landing.lights;
+            if(room==L::Shore){
+                if(g->cablePalette.colorTime!=copy->cablePalette.colorTime)return false;
+                g->cablePalette.step();copy->cablePalette.step();
+            }else{
+                if(after.cursor!=lights.cursor||after.phase!=lights.phase||after.slow!=lights.slow||
+                   after.fast!=lights.fast||after.previous!=lights.previous)return false;
+                after.step(room,640);lights.step(room,640);
+            }
+        }
+    }
+    auto other=create(destinations[LookoutStart]);
+    return !loadGame(saveGame(*other)+" @CYCLE 0\n");
+}
 static bool lucesDeCalle(){
     using namespace lookout;
     using namespace lookout::debug;
@@ -1090,6 +1235,9 @@ int main(int argc,char** argv){
         for(int i=0;i<4;++i)game->skip();
         return !incorporacion(*game,true);
     }
+    if(argc==1&&!barridoDeLaGuia()){std::fputs("LS 202, giro y recorte durante el barrido\n",stderr);return 1;}
+    if(argc==1&&!giroDeLaGuia()){std::fputs("SC 109, giro al detenerse y al cargar\n",stderr);return 1;}
+    if(argc==1&&!ciclosDeColor()){std::fputs("CC, guardar y reanudar las rotaciones VGA\n",stderr);return 1;}
     if(argc==1&&!lucesDeCalle()){std::fputs("LS 209, guardar luces de la calle baja\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--balbuceo")return !altarGobernadora(true);
     if(argc==1&&!altarGobernadora(false)){std::fputs("LS 200: preguntas y balbuceo del altar\n",stderr);return 1;}
@@ -1374,7 +1522,8 @@ int main(int argc,char** argv){
         g.hero.pos={22,134};g.hero.path.clear();g.screen.camera=0;
         g.draw();
         auto original=lookout::shore::palette;
-        if(g.screen.palette!=original||grants(g).size()!=7||grants(g)[6].owned)return 702;
+        if(g.screen.palette[163]!=original[164]||g.screen.palette[164]!=original[163]||
+           grants(g).size()!=7||grants(g)[6].owned)return 702;
         grant(g,6);
         if(!grants(g)[6].owned||g.cablePalette.highlight()!=12)return 703;
         constexpr Byte sample[]={13,10,12,14};
@@ -1383,11 +1532,13 @@ int main(int argc,char** argv){
             g.screen.tile({4,1,sample},{g.screen.camera,0},0);
             auto& pixels=g.screen.pixels;
             if(pixels[0]!=original[t%12<6?14:12]||pixels[1]!=original[t%12<6?12:14]||
-               pixels[2]!=original[12]||pixels[3]!=original[14])return 704;
+               pixels[2]!=original[12]||pixels[3]!=original[14]||
+               g.screen.palette[163]!=original[t%6<3?164:163])return 704;
             g.step();
         }
         grant(g,6);g.draw();
-        if(g.cablePalette.highlight()!=13||g.screen.palette!=original)return 705;
+        if(g.cablePalette.highlight()!=13||g.screen.palette[13]!=original[13]||
+           g.screen.palette[163]!=original[164])return 705;
         grant(g,6);
         g.click({6,130});
         for(int i=0;i<180&&g.location==lookout::Location::Shore;++i)g.step();
@@ -1695,7 +1846,7 @@ int main(int argc,char** argv){
             scene->draw();
             scene->step();
         }
-        if(scene->location!=lookout::Location::Center||scene->hero.pos!=isla::Point{148,151})return 531;
+        if(scene->location!=lookout::Location::Center||scene->hero.pos!=isla::Point{147,151})return 531;
         if(scene->landing.atlas.water.busy()||scene->landing.atlas.water.primed||!scene->landing.atlas.water.flowing)return 532;
         if(!reload(" POWDER 0 1 0")||!scene->landing.atlas.water.flowing||scene->landing.atlas.water.primed)return 533;
         scene->landing.atlas.water.primed=true;
@@ -1949,7 +2100,7 @@ int main(int argc,char** argv){
             }
             for(int tick=0;tick<300&&atlas.water.busy();++tick)scene->step();
             if(atlas.water.busy()||atlas.water.primed||!atlas.water.flowing
-               ||scene->location!=L::Center||scene->hero.pos!=isla::Point{148,151})return 546;
+               ||scene->location!=L::Center||scene->hero.pos!=isla::Point{147,151})return 546;
             if(!atlas.cannonball||!(atlas.notes&16))return 547;
         }
     }
@@ -2117,12 +2268,13 @@ int main(int argc,char** argv){
         };
         lights.step(L::HellHall,64);
         auto first=colors(lights);
-        if(first[1]!=base[1]||first[2]!=base[12]||first[10]!=base[6])return 31;
+        if(first[1]!=base[4]||first[2]!=base[12]||first[10]!=base[6])return 31;
         lights.step(L::HellHall,305);
         lights.step(L::HellHall,305);
         if(colors(lights)!=first)return 32;
-        lights.step(L::HellHall,304);
-        if(colors(lights)!=first)return 32;
+        lights.step(L::HellHall,303);
+        auto stopped=colors(lights);
+        if(stopped[1]!=base[1]||stopped[2]!=base[12]||stopped[10]!=base[6])return 32;
         advanceLights(305);
         auto next=colors(lights);
         if(next[3]!=base[6]||next[1]!=base[4]||next[11]!=base[12])return 33;
@@ -2229,11 +2381,33 @@ int main(int argc,char** argv){
     island->click({160,100});
     if(island->landing.stage!=Landing::Rise)return 900;
     island->skip();
+    if(island->landing.stage!=Landing::Rise)return 901;
+    for(int t=0;t<60;++t)island->step();
     if(island->landing.busy())return 901;
     island=create(destinations[PartThree]);
-    for(int t=0;t<4000&&island->landing.stage!=Landing::Buried;++t){
+    for(int t=0;t<4000&&island->landing.stage!=Landing::Approach;++t)island->step();
+    // LF 20, LS 202. La primera marcha se ve ya en el ciclo de entrada.
+    for(int tick=0;tick<416*3;++tick){
+        auto& l=island->landing;
+        if(l.stage==Landing::Buried||l.stage==Landing::Free)return 65;
+        if(!tick&&(l.stage!=Landing::Approach||l.animal.pos!=isla::Point{96,90}))return 65;
+        if(tick==26*3&&l.animal.pos!=isla::Point{294,106})return 65;
+        if(tick==33*3&&l.animal.pos!=isla::Point{234,100})return 65;
+        if(tick==57*3&&l.stage!=Landing::Calls)return 65;
+        if(tick==103*3&&(l.stage!=Landing::Arrival||l.guest.pos!=isla::Point{96,90}))return 65;
+        if(tick==151*3){
+            if(l.text.empty()||l.guest.pose!=4)return 65;
+            auto greeting=l.text.current().text;
+            island->click({124,67});
+            island->click({124,67},true);
+            if(l.text.empty()||l.text.current().text!=greeting)return 65;
+        }
+        if(tick==209*3&&l.guest.pose!=6)return 65;
+        if(tick==314*3&&l.guest.pose!=8)return 65;
+        if(tick==330*3&&l.guest.pose!=7)return 65;
+        if(tick==390*3&&(l.stage!=Landing::Exit||l.guest.pos!=isla::Point{300,104}))return 65;
         island->step();
-        if(t%10==0)island->draw();
+        if(tick%10==0)island->draw();
     }
     if(island->landing.stage!=Landing::Buried||island->landing.speech!=4)return 65;
     if(!incorporacion(*island,false))return 66;
@@ -2645,7 +2819,9 @@ int main(int argc,char** argv){
 
         island->click({212,173});run(18);
         if(active(island->landing.atlas.wake)!=2)return 471;
-        run(162);
+        run(159); // 59 ciclos del giro inicial al último paso.
+        if(island->hero.pos!=lookout::Point{212,173}||!active(island->landing.atlas.wake))return 472;
+        run(24); // La última estela también debe desaparecer.
         if(active(island->landing.atlas.wake))return 472;
     }
     if(island->hero.pos!=lookout::Point{212,173})return 110;
@@ -2689,20 +2865,24 @@ int main(int argc,char** argv){
         int empty=rope?lookout::departure::fort::img842.pixels[8*32+10]:0;
         if(pixel()!=int(data.colors[empty]))return 826;
     }
-    // SC 33/114/115. Recorre cuatro celdas hacia una salida y una al desviar el rumbo.
+    // SC 33/114/115. Cuatro unidades por ciclo al pulsar una salida.
+    // Una nueva orden libre cambia el rumbo y la velocidad a una unidad.
     {
         auto state=saveGame(*island);
         island->click({3,83});
-        if(!island->landing.pending||island->hero.path.size()<5)return 473;
-        auto fourth=island->hero.path[3];
-        int clock=island->hero.tick;
-        island->step();
-        if(island->hero.pos!=fourth||island->hero.tick!=clock+1)return 474;
+        if(!island->landing.pending||island->hero.path.empty())return 473;
+        run(2);
+        if(island->hero.pos!=lookout::Point{212,173})return 474;
+        run(1);
+        if(island->hero.pos!=lookout::Point{208,173}||island->hero.facing!=isla::Front)return 474;
+        run(12);
+        if(island->hero.pos!=lookout::Point{192,173}||island->hero.facing!=isla::Left)return 474;
         island->click({250,168});
         if(island->landing.pending||island->hero.path.empty())return 475;
-        auto first=island->hero.path.front();
-        island->step();
-        if(island->hero.pos!=first)return 476;
+        run(3);
+        if(island->hero.pos!=lookout::Point{192,172}||island->hero.facing!=isla::Front)return 476;
+        run(3);
+        if(island->hero.pos!=lookout::Point{193,172}||island->hero.facing!=isla::Right)return 476;
         island=lookout::loadGame(state);
         if(!island)return 477;
     }
@@ -2747,7 +2927,9 @@ int main(int argc,char** argv){
     if(!bottle()||!travel(105,111,5,true)||bottle())return 822;
     if(!travel(61,3,6)
        ||!travel(266,157,132)||!travel(289,118,132,true)||island->landing.atlas.notes!=11||!travel(100,111,6,true)||!travel(300,196,5)||!travel(76,197,2))return 117;
-    island->click({151,148});run(180);
+    island->click({151,148});run(219);
+    if(island->location!=lookout::Location::Jungle||island->hero.pos!=lookout::Point{151,166})return 112;
+    run(3);
     if(island->location!=lookout::Location::Beach||island->landing.gap.rowing||!island->landing.gap.equipped)return 112;
     // La barca está equipada tras el recorrido anterior. Solo se prepara la caída de la fruta.
     island->landing.dropFruit();island->draw();
@@ -3620,9 +3802,14 @@ int main(int argc,char** argv){
     island->draw();
     if(!travel(810-island->screen.camera,51,65)||island->music()!=&lookout::mysteryMusic)return 179;
     island->draw();
-    if(!travel(310,118,65)||!island->landing.atlas.gate.mushrooms)return 180;
+    if(island->hero.pos!=isla::Point{67,97}||island->hero.facing!=isla::Front)return 179;
+    if(!travel(310,118,65)||!island->landing.atlas.gate.mushrooms||island->screen.camera!=136||
+       island->hero.pos!=isla::Point{300,120}||island->hero.facing!=isla::Front)return 180;
     island->draw();
     if(!travel(1,100,65))return 181;
+    // La cámara continúa tras los pies. Solo entonces X=64 es la escalera.
+    for(int i=0;i<300&&island->screen.camera;++i)island->step();
+    if(island->screen.camera)return 181;
     island->draw();
     if(!travel(64,20,12)||!island->landing.atlas.gate.opened||island->music()!=&lookout::jungleMusic)return 182;
     using Favor=lookout::departure::VillageFavor;
@@ -4632,7 +4819,7 @@ int main(int argc,char** argv){
            ||!response('l',215,115,75,U"Parecen pollos"))return 856;
         if(!travel(67-island->screen.camera,77,73))return 857;
         island->key('u');
-        if(!travel(35,72,77))return 858;
+        if(!travel(35,72,77)||island->hero.pos!=isla::Point{385,115}||island->hero.facing!=isla::Right)return 858;
     }
     for(int bird:{174,184,200,215}){
         island=create(destinations[GhostStart]);island->draw();
@@ -4909,7 +5096,8 @@ int main(int argc,char** argv){
     for(char choice:std::string("1234")){
         island=create(destinations[RootCliff]);if(!island)return 244;
         island->draw();island->click({8,90});run(2000);
-        if(island->landing.atlas.home.phase!=Home::Monkey||!saveGame(*island).empty())return 245;
+        if(island->landing.atlas.home.phase!=Home::Monkey||!saveGame(*island).empty()||
+           island->hero.pos!=isla::Point{512,140}||island->hero.facing!=isla::Right)return 245;
         island->key(choice);run(2200);
         if(!island->landing.atlas.home.bottle||int(island->location)!=25)return 246;
         island=lookout::loadGame(saveGame(*island));if(!island||!island->landing.atlas.home.bottle)return 247;
@@ -5028,7 +5216,7 @@ int main(int argc,char** argv){
             if(answer=='4')reply('3');
             else {reply(answer);reply(answer);reply(answer);if(phase()!=W::Cap)return 215;reply(answer);}
         }
-        if(!island->landing.atlas.wedding.streetClear||!travel(160-island->screen.camera,76,134))return 216;
+        if(!island->landing.atlas.wedding.streetClear||island->screen.camera!=160||!travel(0,76,134))return 216;
         if(island->music()!=&lookout::churchMusic)return 216;
         if(auto fresh=lookout::loadPlayerGame(saveGame(*island));
             !fresh||fresh->music()!=&lookout::churchMusic||fresh->musicOffset()!=-1)return 216;
@@ -5132,9 +5320,11 @@ int main(int argc,char** argv){
             }
         }
         run(5000);
-        if(f.stage!=F::Trapped||!lookout::loadGame(saveGame(*island)))return 228;
+        auto trapped=lookout::loadGame(saveGame(*island));
+        if(f.stage!=F::Trapped||!trapped||island->hero.pos!=isla::Point{247,102}||island->hero.facing!=isla::Back||
+           trapped->hero.pos!=island->hero.pos||trapped->hero.facing!=isla::Back)return 228;
         island->click({70,75});run(36);
-        if(f.stage!=F::Ready)return 229;
+        if(f.stage!=F::Ready||island->hero.pos!=isla::Point{297,106}||island->hero.facing!=isla::Left)return 229;
         if(island->inventorySlots().size()!=1||island->inventorySlots().front().id!=497)return 1827;
         int previous=island->purse.balance;
         island->purse.spentFlags.fill(true);

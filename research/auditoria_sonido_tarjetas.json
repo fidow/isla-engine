@@ -1,0 +1,1997 @@
+{
+  "speaker": {
+    "cards": [
+      [
+        730,
+        [
+          0,
+          0
+        ]
+      ]
+    ],
+    "frames": 84575,
+    "rooms": [
+      {
+        "room": 90,
+        "begin": 730,
+        "frames": 712,
+        "samples": 487628,
+        "peak_db": null,
+        "rms_db": null,
+        "commands": {},
+        "active": {},
+        "dc": 0.0,
+        "ac_db": null,
+        "changing": 0,
+        "nonzero": 0
+      },
+      {
+        "room": 0,
+        "begin": 1442,
+        "frames": 3,
+        "samples": 2054,
+        "peak_db": null,
+        "rms_db": null,
+        "commands": {},
+        "active": {},
+        "dc": 0.0,
+        "ac_db": null,
+        "changing": 0,
+        "nonzero": 0
+      },
+      {
+        "room": 10,
+        "begin": 1445,
+        "frames": 5952,
+        "samples": 4076346,
+        "peak_db": -16.33,
+        "rms_db": -17.224,
+        "commands": {
+          "110": 1
+        },
+        "active": {
+          "110": 5037
+        },
+        "dc": -1502.795,
+        "ac_db": -17.735,
+        "changing": 3515,
+        "nonzero": 5016
+      },
+      {
+        "room": 0,
+        "begin": 7397,
+        "frames": 22,
+        "samples": 15067,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.313,
+        "ac_db": -96.987,
+        "changing": 0,
+        "nonzero": 22
+      },
+      {
+        "room": 38,
+        "begin": 7419,
+        "frames": 4552,
+        "samples": 3117528,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {
+          "108": 1
+        },
+        "active": {
+          "108": 4
+        },
+        "dc": -4999.313,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 4552
+      },
+      {
+        "room": 96,
+        "begin": 11971,
+        "frames": 661,
+        "samples": 452699,
+        "peak_db": -16.33,
+        "rms_db": -16.485,
+        "commands": {
+          "104": 1
+        },
+        "active": {
+          "104": 636
+        },
+        "dc": -1343.589,
+        "ac_db": -16.823,
+        "changing": 501,
+        "nonzero": 661
+      },
+      {
+        "room": 33,
+        "begin": 12632,
+        "frames": 2276,
+        "samples": 1558764,
+        "peak_db": -16.33,
+        "rms_db": -16.332,
+        "commands": {
+          "2": 1
+        },
+        "active": {
+          "2": 21
+        },
+        "dc": -4986.836,
+        "ac_db": -39.694,
+        "changing": 9,
+        "nonzero": 2276
+      },
+      {
+        "room": 28,
+        "begin": 14908,
+        "frames": 19697,
+        "samples": 13489882,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {
+          "2": 1
+        },
+        "active": {
+          "2": 21
+        },
+        "dc": -4997.471,
+        "ac_db": -47.84,
+        "changing": 10,
+        "nonzero": 19697
+      },
+      {
+        "room": 41,
+        "begin": 34605,
+        "frames": 2562,
+        "samples": 1754637,
+        "peak_db": -16.33,
+        "rms_db": -16.345,
+        "commands": {
+          "2": 1,
+          "69": 3,
+          "71": 4
+        },
+        "active": {
+          "2": 20,
+          "69": 8,
+          "71": 31
+        },
+        "dc": -4939.507,
+        "ac_db": -33.228,
+        "changing": 39,
+        "nonzero": 2562
+      },
+      {
+        "room": 28,
+        "begin": 37167,
+        "frames": 1314,
+        "samples": 899919,
+        "peak_db": -16.33,
+        "rms_db": -16.334,
+        "commands": {
+          "3": 1
+        },
+        "active": {
+          "3": 20
+        },
+        "dc": -4968.793,
+        "ac_db": -35.731,
+        "changing": 10,
+        "nonzero": 1314
+      },
+      {
+        "room": 0,
+        "begin": 38481,
+        "frames": 222,
+        "samples": 152041,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 222
+      },
+      {
+        "room": 70,
+        "begin": 38703,
+        "frames": 683,
+        "samples": 467766,
+        "peak_db": -16.33,
+        "rms_db": -16.411,
+        "commands": {
+          "100": 1
+        },
+        "active": {
+          "100": 609
+        },
+        "dc": -2689.512,
+        "ac_db": -17.928,
+        "changing": 346,
+        "nonzero": 683
+      },
+      {
+        "room": 72,
+        "begin": 39386,
+        "frames": 6308,
+        "samples": 4320160,
+        "peak_db": -16.33,
+        "rms_db": -16.423,
+        "commands": {},
+        "active": {
+          "100": 6306
+        },
+        "dc": -2142.53,
+        "ac_db": -17.326,
+        "changing": 3958,
+        "nonzero": 6308
+      },
+      {
+        "room": 33,
+        "begin": 45694,
+        "frames": 2694,
+        "samples": 1845039,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 2694
+      },
+      {
+        "room": 38,
+        "begin": 48388,
+        "frames": 969,
+        "samples": 663639,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.313,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 969
+      },
+      {
+        "room": 85,
+        "begin": 49357,
+        "frames": 942,
+        "samples": 645147,
+        "peak_db": -16.33,
+        "rms_db": -16.393,
+        "commands": {
+          "112": 1
+        },
+        "active": {
+          "112": 905
+        },
+        "dc": -1661.445,
+        "ac_db": -16.909,
+        "changing": 656,
+        "nonzero": 942
+      },
+      {
+        "room": 52,
+        "begin": 50299,
+        "frames": 1880,
+        "samples": 1287556,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4993.864,
+        "ac_db": -42.985,
+        "changing": 3,
+        "nonzero": 1880
+      },
+      {
+        "room": 51,
+        "begin": 52179,
+        "frames": 12135,
+        "samples": 8310896,
+        "peak_db": -16.33,
+        "rms_db": -16.407,
+        "commands": {
+          "113": 2
+        },
+        "active": {
+          "113": 10887,
+          "61": 71,
+          "62": 8
+        },
+        "dc": -2730.996,
+        "ac_db": -17.979,
+        "changing": 6219,
+        "nonzero": 12135
+      },
+      {
+        "room": 52,
+        "begin": 64314,
+        "frames": 1492,
+        "samples": 1021826,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 1492
+      },
+      {
+        "room": 85,
+        "begin": 65806,
+        "frames": 1255,
+        "samples": 859512,
+        "peak_db": -16.33,
+        "rms_db": -16.394,
+        "commands": {
+          "112": 1
+        },
+        "active": {
+          "112": 1203
+        },
+        "dc": -1651.062,
+        "ac_db": -16.903,
+        "changing": 875,
+        "nonzero": 1255
+      },
+      {
+        "room": 33,
+        "begin": 67061,
+        "frames": 2789,
+        "samples": 1910102,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4996.975,
+        "ac_db": -46.732,
+        "changing": 2,
+        "nonzero": 2789
+      },
+      {
+        "room": 35,
+        "begin": 69850,
+        "frames": 4302,
+        "samples": 2946310,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.313,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 4302
+      },
+      {
+        "room": 63,
+        "begin": 74152,
+        "frames": 564,
+        "samples": 386267,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 564
+      },
+      {
+        "room": 35,
+        "begin": 74716,
+        "frames": 1217,
+        "samples": 833486,
+        "peak_db": -16.33,
+        "rms_db": -16.336,
+        "commands": {
+          "2": 1,
+          "3": 1
+        },
+        "active": {
+          "2": 16,
+          "3": 17
+        },
+        "dc": -4947.152,
+        "ac_db": -33.43,
+        "changing": 19,
+        "nonzero": 1217
+      },
+      {
+        "room": 34,
+        "begin": 75933,
+        "frames": 507,
+        "samples": 347230,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 507
+      },
+      {
+        "room": 32,
+        "begin": 76440,
+        "frames": 4732,
+        "samples": 3240804,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 4732
+      },
+      {
+        "room": 34,
+        "begin": 81172,
+        "frames": 814,
+        "samples": 557484,
+        "peak_db": -16.33,
+        "rms_db": -16.334,
+        "commands": {
+          "2": 1
+        },
+        "active": {
+          "2": 20
+        },
+        "dc": -4957.448,
+        "ac_db": -34.333,
+        "changing": 10,
+        "nonzero": 814
+      },
+      {
+        "room": 78,
+        "begin": 81986,
+        "frames": 1058,
+        "samples": 724592,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {
+          "103": 1
+        },
+        "active": {
+          "103": 30
+        },
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 1058
+      },
+      {
+        "room": 34,
+        "begin": 83044,
+        "frames": 1532,
+        "samples": 1048536,
+        "peak_db": -16.33,
+        "rms_db": -16.338,
+        "commands": {
+          "3": 2,
+          "2": 2
+        },
+        "active": {
+          "3": 36,
+          "2": 35
+        },
+        "dc": -4906.915,
+        "ac_db": -30.898,
+        "changing": 39,
+        "nonzero": 1531
+      }
+    ],
+    "marks": [
+      [
+        13412,
+        "muelle"
+      ],
+      [
+        13828,
+        "andar1"
+      ],
+      [
+        14239,
+        "andar2"
+      ],
+      [
+        14650,
+        "andar3"
+      ],
+      [
+        14896,
+        "puerta"
+      ],
+      [
+        15312,
+        "bar"
+      ],
+      [
+        15733,
+        "barrido"
+      ],
+      [
+        15945,
+        "mesa"
+      ],
+      [
+        16193,
+        "pregunta"
+      ],
+      [
+        16321,
+        "piratas"
+      ],
+      [
+        22044,
+        "pruebas1"
+      ],
+      [
+        24029,
+        "pruebas2"
+      ],
+      [
+        26374,
+        "pruebas3"
+      ],
+      [
+        28401,
+        "pruebas4"
+      ],
+      [
+        31364,
+        "pruebas5"
+      ],
+      [
+        31975,
+        "pruebas6"
+      ],
+      [
+        34440,
+        "cocinero"
+      ],
+      [
+        34846,
+        "cocina"
+      ],
+      [
+        35269,
+        "carne"
+      ],
+      [
+        35692,
+        "cacerola"
+      ],
+      [
+        36103,
+        "exterior"
+      ],
+      [
+        36224,
+        "salto1"
+      ],
+      [
+        36349,
+        "salto2"
+      ],
+      [
+        36548,
+        "salto3"
+      ],
+      [
+        36992,
+        "pescado"
+      ],
+      [
+        37478,
+        "regreso"
+      ],
+      [
+        38259,
+        "salida"
+      ],
+      [
+        38736,
+        "fantasma"
+      ],
+      [
+        45900,
+        "volver"
+      ],
+      [
+        49210,
+        "vigia"
+      ],
+      [
+        49841,
+        "mapa"
+      ],
+      [
+        50872,
+        "claro"
+      ],
+      [
+        51753,
+        "curva"
+      ],
+      [
+        52299,
+        "circo"
+      ],
+      [
+        54371,
+        "opcion1"
+      ],
+      [
+        57506,
+        "opcion2"
+      ],
+      [
+        58004,
+        "opcion3"
+      ],
+      [
+        59141,
+        "opcion4"
+      ],
+      [
+        59209,
+        "casco"
+      ],
+      [
+        61915,
+        "caida"
+      ],
+      [
+        64541,
+        "doblones"
+      ],
+      [
+        66583,
+        "postcirco"
+      ]
+    ]
+  },
+  "tandy": {
+    "cards": [
+      [
+        730,
+        [
+          0,
+          0
+        ]
+      ]
+    ],
+    "frames": 84589,
+    "rooms": [
+      {
+        "room": 90,
+        "begin": 730,
+        "frames": 712,
+        "samples": 487628,
+        "peak_db": null,
+        "rms_db": null,
+        "commands": {},
+        "active": {},
+        "dc": 0.0,
+        "ac_db": null,
+        "changing": 0,
+        "nonzero": 0
+      },
+      {
+        "room": 0,
+        "begin": 1442,
+        "frames": 3,
+        "samples": 2054,
+        "peak_db": null,
+        "rms_db": null,
+        "commands": {},
+        "active": {},
+        "dc": 0.0,
+        "ac_db": null,
+        "changing": 0,
+        "nonzero": 0
+      },
+      {
+        "room": 10,
+        "begin": 1445,
+        "frames": 5953,
+        "samples": 4077031,
+        "peak_db": -16.33,
+        "rms_db": -17.224,
+        "commands": {
+          "110": 1
+        },
+        "active": {
+          "110": 5037
+        },
+        "dc": -1503.382,
+        "ac_db": -17.735,
+        "changing": 3515,
+        "nonzero": 5017
+      },
+      {
+        "room": 0,
+        "begin": 7398,
+        "frames": 21,
+        "samples": 14382,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.991,
+        "changing": 0,
+        "nonzero": 21
+      },
+      {
+        "room": 38,
+        "begin": 7419,
+        "frames": 4552,
+        "samples": 3117528,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {
+          "108": 1
+        },
+        "active": {
+          "108": 4
+        },
+        "dc": -4999.313,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 4552
+      },
+      {
+        "room": 96,
+        "begin": 11971,
+        "frames": 661,
+        "samples": 452699,
+        "peak_db": -16.33,
+        "rms_db": -16.485,
+        "commands": {
+          "104": 1
+        },
+        "active": {
+          "104": 636
+        },
+        "dc": -1343.589,
+        "ac_db": -16.823,
+        "changing": 501,
+        "nonzero": 661
+      },
+      {
+        "room": 33,
+        "begin": 12632,
+        "frames": 2276,
+        "samples": 1558764,
+        "peak_db": -16.33,
+        "rms_db": -16.332,
+        "commands": {
+          "2": 1
+        },
+        "active": {
+          "2": 21
+        },
+        "dc": -4986.836,
+        "ac_db": -39.694,
+        "changing": 9,
+        "nonzero": 2276
+      },
+      {
+        "room": 28,
+        "begin": 14908,
+        "frames": 19697,
+        "samples": 13489882,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {
+          "2": 1
+        },
+        "active": {
+          "2": 21
+        },
+        "dc": -4997.471,
+        "ac_db": -47.84,
+        "changing": 10,
+        "nonzero": 19697
+      },
+      {
+        "room": 41,
+        "begin": 34605,
+        "frames": 2569,
+        "samples": 1759431,
+        "peak_db": -16.33,
+        "rms_db": -16.345,
+        "commands": {
+          "2": 1,
+          "69": 3,
+          "71": 4
+        },
+        "active": {
+          "2": 20,
+          "69": 7,
+          "71": 30
+        },
+        "dc": -4939.67,
+        "ac_db": -33.24,
+        "changing": 40,
+        "nonzero": 2568
+      },
+      {
+        "room": 28,
+        "begin": 37174,
+        "frames": 1314,
+        "samples": 899919,
+        "peak_db": -16.33,
+        "rms_db": -16.334,
+        "commands": {
+          "3": 1
+        },
+        "active": {
+          "3": 20
+        },
+        "dc": -4968.153,
+        "ac_db": -35.629,
+        "changing": 10,
+        "nonzero": 1314
+      },
+      {
+        "room": 0,
+        "begin": 38488,
+        "frames": 222,
+        "samples": 152041,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 222
+      },
+      {
+        "room": 70,
+        "begin": 38710,
+        "frames": 683,
+        "samples": 467766,
+        "peak_db": -16.33,
+        "rms_db": -16.415,
+        "commands": {
+          "100": 1
+        },
+        "active": {
+          "100": 609
+        },
+        "dc": -2694.089,
+        "ac_db": -17.94,
+        "changing": 346,
+        "nonzero": 683
+      },
+      {
+        "room": 72,
+        "begin": 39393,
+        "frames": 6308,
+        "samples": 4320160,
+        "peak_db": -16.33,
+        "rms_db": -16.424,
+        "commands": {},
+        "active": {
+          "100": 6306
+        },
+        "dc": -2144.255,
+        "ac_db": -17.329,
+        "changing": 3954,
+        "nonzero": 6308
+      },
+      {
+        "room": 33,
+        "begin": 45701,
+        "frames": 2694,
+        "samples": 1845039,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 2694
+      },
+      {
+        "room": 38,
+        "begin": 48395,
+        "frames": 969,
+        "samples": 663639,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.313,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 969
+      },
+      {
+        "room": 85,
+        "begin": 49364,
+        "frames": 942,
+        "samples": 645147,
+        "peak_db": -16.33,
+        "rms_db": -16.393,
+        "commands": {
+          "112": 1
+        },
+        "active": {
+          "112": 906
+        },
+        "dc": -1669.984,
+        "ac_db": -16.915,
+        "changing": 655,
+        "nonzero": 942
+      },
+      {
+        "room": 52,
+        "begin": 50306,
+        "frames": 1880,
+        "samples": 1287556,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4993.828,
+        "ac_db": -42.953,
+        "changing": 2,
+        "nonzero": 1880
+      },
+      {
+        "room": 51,
+        "begin": 52186,
+        "frames": 12134,
+        "samples": 8310211,
+        "peak_db": -16.33,
+        "rms_db": -16.406,
+        "commands": {
+          "113": 2
+        },
+        "active": {
+          "113": 10887,
+          "61": 71,
+          "62": 8
+        },
+        "dc": -2728.44,
+        "ac_db": -17.974,
+        "changing": 6228,
+        "nonzero": 12134
+      },
+      {
+        "room": 52,
+        "begin": 64320,
+        "frames": 1493,
+        "samples": 1022511,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 1493
+      },
+      {
+        "room": 85,
+        "begin": 65813,
+        "frames": 1254,
+        "samples": 858827,
+        "peak_db": -16.33,
+        "rms_db": -16.394,
+        "commands": {
+          "112": 1
+        },
+        "active": {
+          "112": 1203
+        },
+        "dc": -1653.682,
+        "ac_db": -16.905,
+        "changing": 872,
+        "nonzero": 1254
+      },
+      {
+        "room": 33,
+        "begin": 67067,
+        "frames": 2790,
+        "samples": 1910787,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4995.746,
+        "ac_db": -44.868,
+        "changing": 3,
+        "nonzero": 2790
+      },
+      {
+        "room": 35,
+        "begin": 69857,
+        "frames": 4302,
+        "samples": 2946310,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.313,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 4302
+      },
+      {
+        "room": 63,
+        "begin": 74159,
+        "frames": 564,
+        "samples": 386267,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.312,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 564
+      },
+      {
+        "room": 35,
+        "begin": 74723,
+        "frames": 1217,
+        "samples": 833487,
+        "peak_db": -16.33,
+        "rms_db": -16.337,
+        "commands": {
+          "2": 1,
+          "3": 1
+        },
+        "active": {
+          "2": 16,
+          "3": 17
+        },
+        "dc": -4950.972,
+        "ac_db": -33.836,
+        "changing": 18,
+        "nonzero": 1217
+      },
+      {
+        "room": 34,
+        "begin": 75940,
+        "frames": 507,
+        "samples": 347229,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.313,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 507
+      },
+      {
+        "room": 32,
+        "begin": 76447,
+        "frames": 4739,
+        "samples": 3245598,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {},
+        "active": {},
+        "dc": -4999.313,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 4739
+      },
+      {
+        "room": 34,
+        "begin": 81186,
+        "frames": 814,
+        "samples": 557484,
+        "peak_db": -16.33,
+        "rms_db": -16.337,
+        "commands": {
+          "2": 2
+        },
+        "active": {
+          "2": 24
+        },
+        "dc": -4948.743,
+        "ac_db": -33.594,
+        "changing": 10,
+        "nonzero": 814
+      },
+      {
+        "room": 78,
+        "begin": 82000,
+        "frames": 1058,
+        "samples": 724593,
+        "peak_db": -16.33,
+        "rms_db": -16.331,
+        "commands": {
+          "103": 1
+        },
+        "active": {
+          "103": 29
+        },
+        "dc": -4999.313,
+        "ac_db": -96.988,
+        "changing": 0,
+        "nonzero": 1058
+      },
+      {
+        "room": 34,
+        "begin": 83058,
+        "frames": 1532,
+        "samples": 1048535,
+        "peak_db": -16.33,
+        "rms_db": -16.339,
+        "commands": {
+          "3": 3,
+          "2": 1
+        },
+        "active": {
+          "3": 54,
+          "2": 19
+        },
+        "dc": -4905.111,
+        "ac_db": -30.844,
+        "changing": 37,
+        "nonzero": 1531
+      }
+    ],
+    "marks": [
+      [
+        13412,
+        "muelle"
+      ],
+      [
+        13828,
+        "andar1"
+      ],
+      [
+        14239,
+        "andar2"
+      ],
+      [
+        14650,
+        "andar3"
+      ],
+      [
+        14896,
+        "puerta"
+      ],
+      [
+        15312,
+        "bar"
+      ],
+      [
+        15733,
+        "barrido"
+      ],
+      [
+        15945,
+        "mesa"
+      ],
+      [
+        16193,
+        "pregunta"
+      ],
+      [
+        16321,
+        "piratas"
+      ],
+      [
+        22044,
+        "pruebas1"
+      ],
+      [
+        24029,
+        "pruebas2"
+      ],
+      [
+        26374,
+        "pruebas3"
+      ],
+      [
+        28401,
+        "pruebas4"
+      ],
+      [
+        31364,
+        "pruebas5"
+      ],
+      [
+        31975,
+        "pruebas6"
+      ],
+      [
+        34440,
+        "cocinero"
+      ],
+      [
+        34846,
+        "cocina"
+      ],
+      [
+        35269,
+        "carne"
+      ],
+      [
+        35692,
+        "cacerola"
+      ],
+      [
+        36103,
+        "exterior"
+      ],
+      [
+        36231,
+        "salto1"
+      ],
+      [
+        36356,
+        "salto2"
+      ],
+      [
+        36555,
+        "salto3"
+      ],
+      [
+        36999,
+        "pescado"
+      ],
+      [
+        37485,
+        "regreso"
+      ],
+      [
+        38266,
+        "salida"
+      ],
+      [
+        38743,
+        "fantasma"
+      ],
+      [
+        45907,
+        "volver"
+      ],
+      [
+        49217,
+        "vigia"
+      ],
+      [
+        49848,
+        "mapa"
+      ],
+      [
+        50879,
+        "claro"
+      ],
+      [
+        51760,
+        "curva"
+      ],
+      [
+        52306,
+        "circo"
+      ],
+      [
+        54378,
+        "opcion1"
+      ],
+      [
+        57513,
+        "opcion2"
+      ],
+      [
+        58011,
+        "opcion3"
+      ],
+      [
+        59148,
+        "opcion4"
+      ],
+      [
+        59216,
+        "casco"
+      ],
+      [
+        61922,
+        "caida"
+      ],
+      [
+        64548,
+        "doblones"
+      ],
+      [
+        66590,
+        "postcirco"
+      ]
+    ]
+  },
+  "ad": {
+    "cards": [
+      [
+        730,
+        [
+          3,
+          3
+        ]
+      ]
+    ],
+    "frames": 87022,
+    "rooms": [
+      {
+        "room": 90,
+        "begin": 730,
+        "frames": 712,
+        "samples": 487628,
+        "peak_db": null,
+        "rms_db": null,
+        "commands": {},
+        "active": {},
+        "dc": 0.0,
+        "ac_db": null,
+        "changing": 0,
+        "nonzero": 0
+      },
+      {
+        "room": 0,
+        "begin": 1442,
+        "frames": 196,
+        "samples": 134234,
+        "peak_db": -10.235,
+        "rms_db": -20.06,
+        "commands": {},
+        "active": {
+          "110": 196
+        },
+        "dc": -52.902,
+        "ac_db": -20.061,
+        "changing": 186,
+        "nonzero": 186
+      },
+      {
+        "room": 10,
+        "begin": 1638,
+        "frames": 6729,
+        "samples": 4608490,
+        "peak_db": -3.502,
+        "rms_db": -19.354,
+        "commands": {},
+        "active": {
+          "110": 6725
+        },
+        "dc": -28.489,
+        "ac_db": -19.355,
+        "changing": 6729,
+        "nonzero": 6729
+      },
+      {
+        "room": 0,
+        "begin": 8367,
+        "frames": 21,
+        "samples": 14382,
+        "peak_db": -24.679,
+        "rms_db": -38.891,
+        "commands": {},
+        "active": {},
+        "dc": -6.577,
+        "ac_db": -38.892,
+        "changing": 21,
+        "nonzero": 21
+      },
+      {
+        "room": 38,
+        "begin": 8388,
+        "frames": 4576,
+        "samples": 3133965,
+        "peak_db": -5.302,
+        "rms_db": -21.995,
+        "commands": {
+          "108": 1
+        },
+        "active": {
+          "108": 4461
+        },
+        "dc": -3.626,
+        "ac_db": -21.995,
+        "changing": 4449,
+        "nonzero": 4447
+      },
+      {
+        "room": 96,
+        "begin": 12964,
+        "frames": 698,
+        "samples": 478039,
+        "peak_db": -7.649,
+        "rms_db": -21.569,
+        "commands": {
+          "104": 1
+        },
+        "active": {
+          "108": 34,
+          "104": 675
+        },
+        "dc": -22.417,
+        "ac_db": -21.569,
+        "changing": 698,
+        "nonzero": 698
+      },
+      {
+        "room": 33,
+        "begin": 13662,
+        "frames": 2271,
+        "samples": 1555339,
+        "peak_db": -14.595,
+        "rms_db": -46.361,
+        "commands": {
+          "2": 1
+        },
+        "active": {
+          "2": 23
+        },
+        "dc": -0.134,
+        "ac_db": -46.361,
+        "changing": 38,
+        "nonzero": 34
+      },
+      {
+        "room": 28,
+        "begin": 15933,
+        "frames": 20693,
+        "samples": 14172013,
+        "peak_db": -3.498,
+        "rms_db": -19.665,
+        "commands": {
+          "101": 1,
+          "2": 1
+        },
+        "active": {
+          "101": 20618,
+          "2": 8
+        },
+        "dc": -50.138,
+        "ac_db": -19.666,
+        "changing": 20573,
+        "nonzero": 20573
+      },
+      {
+        "room": 41,
+        "begin": 36626,
+        "frames": 2572,
+        "samples": 1761486,
+        "peak_db": -14.591,
+        "rms_db": -39.22,
+        "commands": {
+          "67": 82,
+          "2": 2,
+          "69": 3,
+          "70": 5
+        },
+        "active": {
+          "67": 912,
+          "2": 22,
+          "69": 17,
+          "70": 144
+        },
+        "dc": 4.914,
+        "ac_db": -39.221,
+        "changing": 930,
+        "nonzero": 1030
+      },
+      {
+        "room": 28,
+        "begin": 39198,
+        "frames": 1317,
+        "samples": 901973,
+        "peak_db": -4.986,
+        "rms_db": -19.545,
+        "commands": {
+          "101": 1,
+          "3": 1
+        },
+        "active": {
+          "101": 1242,
+          "3": 18
+        },
+        "dc": -39.296,
+        "ac_db": -19.545,
+        "changing": 1205,
+        "nonzero": 1205
+      },
+      {
+        "room": 0,
+        "begin": 40515,
+        "frames": 222,
+        "samples": 152041,
+        "peak_db": -32.204,
+        "rms_db": -49.671,
+        "commands": {},
+        "active": {},
+        "dc": 33.918,
+        "ac_db": -50.125,
+        "changing": 28,
+        "nonzero": 75
+      },
+      {
+        "room": 70,
+        "begin": 40737,
+        "frames": 679,
+        "samples": 465027,
+        "peak_db": -6.453,
+        "rms_db": -20.418,
+        "commands": {
+          "100": 1
+        },
+        "active": {
+          "100": 627
+        },
+        "dc": -95.705,
+        "ac_db": -20.422,
+        "changing": 584,
+        "nonzero": 584
+      },
+      {
+        "room": 72,
+        "begin": 41416,
+        "frames": 6503,
+        "samples": 4453709,
+        "peak_db": -3.631,
+        "rms_db": -19.421,
+        "commands": {},
+        "active": {
+          "100": 6500
+        },
+        "dc": -106.078,
+        "ac_db": -19.425,
+        "changing": 6468,
+        "nonzero": 6468
+      },
+      {
+        "room": 33,
+        "begin": 47919,
+        "frames": 2705,
+        "samples": 1852573,
+        "peak_db": -33.57,
+        "rms_db": -65.373,
+        "commands": {},
+        "active": {},
+        "dc": 0.914,
+        "ac_db": -65.385,
+        "changing": 11,
+        "nonzero": 17
+      },
+      {
+        "room": 38,
+        "begin": 50624,
+        "frames": 964,
+        "samples": 660215,
+        "peak_db": null,
+        "rms_db": null,
+        "commands": {},
+        "active": {},
+        "dc": 0.0,
+        "ac_db": null,
+        "changing": 0,
+        "nonzero": 0
+      },
+      {
+        "room": 85,
+        "begin": 51588,
+        "frames": 961,
+        "samples": 658160,
+        "peak_db": -5.868,
+        "rms_db": -21.698,
+        "commands": {
+          "112": 1
+        },
+        "active": {
+          "112": 911
+        },
+        "dc": -1.575,
+        "ac_db": -21.698,
+        "changing": 864,
+        "nonzero": 864
+      },
+      {
+        "room": 52,
+        "begin": 52549,
+        "frames": 1859,
+        "samples": 1273173,
+        "peak_db": -11.664,
+        "rms_db": -49.772,
+        "commands": {},
+        "active": {},
+        "dc": -3.667,
+        "ac_db": -49.777,
+        "changing": 34,
+        "nonzero": 38
+      },
+      {
+        "room": 51,
+        "begin": 54408,
+        "frames": 12319,
+        "samples": 8436912,
+        "peak_db": -5.123,
+        "rms_db": -22.488,
+        "commands": {
+          "113": 2
+        },
+        "active": {
+          "113": 11115,
+          "61": 71,
+          "62": 21
+        },
+        "dc": -3.233,
+        "ac_db": -22.488,
+        "changing": 11175,
+        "nonzero": 11168
+      },
+      {
+        "room": 52,
+        "begin": 66727,
+        "frames": 1493,
+        "samples": 1022511,
+        "peak_db": -17.011,
+        "rms_db": -48.013,
+        "commands": {},
+        "active": {},
+        "dc": -8.368,
+        "ac_db": -48.031,
+        "changing": 22,
+        "nonzero": 34
+      },
+      {
+        "room": 85,
+        "begin": 68220,
+        "frames": 1275,
+        "samples": 873209,
+        "peak_db": -5.477,
+        "rms_db": -21.475,
+        "commands": {
+          "112": 1
+        },
+        "active": {
+          "112": 1213
+        },
+        "dc": -8.48,
+        "ac_db": -21.475,
+        "changing": 1168,
+        "nonzero": 1168
+      },
+      {
+        "room": 33,
+        "begin": 69495,
+        "frames": 2788,
+        "samples": 1909417,
+        "peak_db": -14.547,
+        "rms_db": -51.787,
+        "commands": {},
+        "active": {},
+        "dc": -2.605,
+        "ac_db": -51.791,
+        "changing": 20,
+        "nonzero": 26
+      },
+      {
+        "room": 35,
+        "begin": 72283,
+        "frames": 4297,
+        "samples": 2942886,
+        "peak_db": null,
+        "rms_db": null,
+        "commands": {},
+        "active": {},
+        "dc": 0.0,
+        "ac_db": null,
+        "changing": 0,
+        "nonzero": 0
+      },
+      {
+        "room": 63,
+        "begin": 76580,
+        "frames": 569,
+        "samples": 389691,
+        "peak_db": null,
+        "rms_db": null,
+        "commands": {},
+        "active": {},
+        "dc": 0.0,
+        "ac_db": null,
+        "changing": 0,
+        "nonzero": 0
+      },
+      {
+        "room": 35,
+        "begin": 77149,
+        "frames": 1203,
+        "samples": 823899,
+        "peak_db": -12.031,
+        "rms_db": -38.059,
+        "commands": {
+          "2": 1,
+          "3": 1
+        },
+        "active": {
+          "2": 27,
+          "3": 28
+        },
+        "dc": 1.114,
+        "ac_db": -38.059,
+        "changing": 46,
+        "nonzero": 46
+      },
+      {
+        "room": 34,
+        "begin": 78352,
+        "frames": 523,
+        "samples": 358187,
+        "peak_db": null,
+        "rms_db": null,
+        "commands": {},
+        "active": {},
+        "dc": 0.0,
+        "ac_db": null,
+        "changing": 0,
+        "nonzero": 0
+      },
+      {
+        "room": 32,
+        "begin": 78875,
+        "frames": 4741,
+        "samples": 3246968,
+        "peak_db": null,
+        "rms_db": null,
+        "commands": {},
+        "active": {},
+        "dc": 0.0,
+        "ac_db": null,
+        "changing": 0,
+        "nonzero": 0
+      },
+      {
+        "room": 34,
+        "begin": 83616,
+        "frames": 815,
+        "samples": 558169,
+        "peak_db": -12.031,
+        "rms_db": -35.277,
+        "commands": {
+          "2": 2,
+          "3": 1
+        },
+        "active": {
+          "2": 41,
+          "3": 22
+        },
+        "dc": 1.582,
+        "ac_db": -35.277,
+        "changing": 50,
+        "nonzero": 50
+      },
+      {
+        "room": 78,
+        "begin": 84431,
+        "frames": 1066,
+        "samples": 730071,
+        "peak_db": -11.121,
+        "rms_db": -22.619,
+        "commands": {
+          "103": 1
+        },
+        "active": {
+          "103": 1055
+        },
+        "dc": -368.603,
+        "ac_db": -22.721,
+        "changing": 1016,
+        "nonzero": 1016
+      },
+      {
+        "room": 34,
+        "begin": 85497,
+        "frames": 1526,
+        "samples": 1044427,
+        "peak_db": -11.338,
+        "rms_db": -36.349,
+        "commands": {
+          "3": 2,
+          "2": 2
+        },
+        "active": {
+          "3": 40,
+          "2": 43
+        },
+        "dc": 11.186,
+        "ac_db": -36.352,
+        "changing": 85,
+        "nonzero": 90
+      }
+    ],
+    "marks": [
+      [
+        14442,
+        "muelle"
+      ],
+      [
+        14858,
+        "andar1"
+      ],
+      [
+        15269,
+        "andar2"
+      ],
+      [
+        15680,
+        "andar3"
+      ],
+      [
+        15926,
+        "puerta"
+      ],
+      [
+        16342,
+        "bar"
+      ],
+      [
+        16763,
+        "barrido"
+      ],
+      [
+        16990,
+        "mesa"
+      ],
+      [
+        17238,
+        "pregunta"
+      ],
+      [
+        17372,
+        "piratas"
+      ],
+      [
+        23185,
+        "pruebas1"
+      ],
+      [
+        25206,
+        "pruebas2"
+      ],
+      [
+        27593,
+        "pruebas3"
+      ],
+      [
+        29662,
+        "pruebas4"
+      ],
+      [
+        32673,
+        "pruebas5"
+      ],
+      [
+        33296,
+        "pruebas6"
+      ],
+      [
+        36461,
+        "cocinero"
+      ],
+      [
+        36867,
+        "cocina"
+      ],
+      [
+        37290,
+        "carne"
+      ],
+      [
+        37713,
+        "cacerola"
+      ],
+      [
+        38124,
+        "exterior"
+      ],
+      [
+        38246,
+        "salto1"
+      ],
+      [
+        38372,
+        "salto2"
+      ],
+      [
+        38573,
+        "salto3"
+      ],
+      [
+        39018,
+        "pescado"
+      ],
+      [
+        39504,
+        "regreso"
+      ],
+      [
+        40285,
+        "salida"
+      ],
+      [
+        40762,
+        "fantasma"
+      ],
+      [
+        48130,
+        "volver"
+      ],
+      [
+        51440,
+        "vigia"
+      ],
+      [
+        52071,
+        "mapa"
+      ],
+      [
+        53102,
+        "claro"
+      ],
+      [
+        53983,
+        "curva"
+      ],
+      [
+        54528,
+        "circo"
+      ],
+      [
+        56600,
+        "opcion1"
+      ],
+      [
+        59798,
+        "opcion2"
+      ],
+      [
+        60305,
+        "opcion3"
+      ],
+      [
+        61469,
+        "opcion4"
+      ],
+      [
+        61537,
+        "casco"
+      ],
+      [
+        64285,
+        "caida"
+      ],
+      [
+        66953,
+        "doblones"
+      ],
+      [
+        68995,
+        "postcirco"
+      ]
+    ]
+  }
+}

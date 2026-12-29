@@ -147,7 +147,7 @@ with sync_playwright() as pw:
 
     # Mantener la lente de la partida al salir del fuerte. En F8, el cauce
     # empieza sin catalejo y no permite añadirlo desde su inventario.
-    for x,y,room,offset in [(311,123,3,0),(316,123,4,0),(116,131,15,4)]:
+    for x,y,room,offset in [(311,123,3,0),(316,123,4,0),(116,131,15,0)]:
         click(x,y)
         expect(f'ruta-{room}',background(room,offset),15)
     key('Escape')
@@ -159,12 +159,12 @@ with sync_playwright() as pw:
         click(sun,18)
         return start
     # LS 200. La lente proyecta el reflejo 20 píxeles a la izquierda.
-    flashes=[sprite(63,15,i,140,137) for i in range(6,11)]
-    start=focus(273)
+    flashes=[sprite(63,15,i,144,137) for i in range(6,11)]
+    start=focus(277)
     expect('reflejo',lambda im:any(match(im) for match in flashes))
     controls()
     assert monotonic()-start>=(45-2)/30, 'La lente se retiró antes de completar el reflejo'
-    click(56,137)
+    click(60,137)
     page.wait_for_timeout(1700)
     start=focus(277)
     pages('focusShade',60,start+(6-2)/30)

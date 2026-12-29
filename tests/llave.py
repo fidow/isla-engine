@@ -1,11 +1,13 @@
 """Prueba la entrega a Herman y la entrada al pasillo en el navegador."""
 from color_vga import vga_bytes
 from pathlib import Path
+from time import monotonic
 from PIL import Image
 import json
 from playwright.sync_api import sync_playwright
 from tipografia import speech_pattern
 from lienzo_320 import preserve_canvas, snapshot
+from reloj_vga import instalar_reloj
 
 root = Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
@@ -14,6 +16,7 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     preserve_canvas(page)
+    instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled', timeout=60000)
     canvas = page.locator('canvas')
@@ -61,8 +64,19 @@ with sync_playwright() as pw:
         # Los pies quedan a y=98 en las dos aproximaciones. En sala 69
         # la cámara recorta 88 píxeles y A309 limita el centro a 80–240.
         ink=speech_pattern(message,min(240,x-88),18)
-        assert all(frame.getpixel(p)==((255,255,255) if c==1 else (0,0,0))
-                   for p,c in ink.items()),message
+        return all(frame.getpixel(p)==((255,255,255) if c==1 else (0,0,0))
+                   for p,c in ink.items())
+
+    def hasta_responder(name,message,x):
+        # Esperar al texto completo, una vez terminada la aproximación.
+        hasta=monotonic()+9
+        while monotonic()<hasta:
+            frame=snapshot(canvas)
+            if dialogue(frame,message,x):
+                frame.save(root/'build'/f'debug-{name}.png')
+                return
+        frame.save(root/'build'/f'debug-{name}-error.png')
+        raise AssertionError((message,errors))
 
     jump(4)
     tap(104,165)
@@ -73,12 +87,12 @@ with sync_playwright() as pw:
     tap(165,156)  # Calavera
     tap(278,58)   # Oreja
     page.wait_for_timeout(600)
-    dialogue(snap('llave-calavera',debug=True),'Eso no parece funcionar.',367)
+    hasta_responder('llave-calavera','Eso no parece funcionar.',367)
     # SC 3 termina antes que la voz. SC 4 acepta otro verbo con la misma
     # línea de orden que en reposo y mantiene el mensaje del rechazo.
     tap(104,165)
     after=snapshot(canvas)
-    dialogue(after,'Eso no parece funcionar.',367)
+    assert dialogue(after,'Eso no parece funcionar.',367)
     assert crop(after,(0,144,320,152))==look
     after.save(root/'build/debug-llave-mirar.png')
     key('Escape')
@@ -86,7 +100,7 @@ with sync_playwright() as pw:
     tap(165,182)  # Llave
     tap(185,32)   # Cabeza
     page.wait_for_timeout(600)
-    dialogue(snap('llave-cabeza',debug=True),'No puedo ponerlo en ningún sitio.',257)
+    hasta_responder('llave-cabeza','No puedo ponerlo en ningún sitio.',257)
     key('Escape')
     key('u')
     tap(165,182)
@@ -117,16 +131,25 @@ with sync_playwright() as pw:
         if (170,0,0) in verb_colors(hall) and (0,170,0) not in verb_colors(hall):break
     else:raise AssertionError('No se pudo acceder al pasillo')
     assert crop(hall,(0,0,120,110))!=crop(opened,(0,0,120,110))
+    # La marcha hasta las setas incluye la frase. Antes de apuntar
+    # a la escalera hay que recuperar el borde izquierdo de LF 65.
+    page.evaluate('holdClock()')
     tap(308,119)
-    page.wait_for_timeout(1550)
-    snap('llave-setas',debug=True)
-    key('Escape')
+    page.evaluate('gameCycles(100)')
+    moved=snap('llave-setas',debug=True)
+    assert (170,0,0) in verb_colors(moved) and crop(moved,(0,20,52,80))!=crop(hall,(0,20,52,80))
     tap(1,100)
-    page.wait_for_timeout(1350)
+    page.evaluate('gameCycles(60)')
+    west=snap('llave-escalera',debug=True)
+    assert crop(west,(0,20,52,80))==crop(hall,(0,20,52,80))
     tap(64,20)
-    page.wait_for_timeout(2300)
+    page.evaluate('gameCycles(65)')
     back=snap('llave-regreso',debug=True)
-    assert crop(opened,(0,0,120,120))==crop(back,(0,0,120,120))
+    page.evaluate('releaseClock()')
+    # El mono que permanece en LF 12 puede estar en otra fase. Comparar
+    # la misma vista de la explanada fuera de él y de las dos llegadas.
+    for rect in ((56,12,270,54),(56,54,130,128)):
+        assert crop(opened,rect)==crop(back,rect),rect
     assert (0,170,0) in verb_colors(back) and (170,0,0) not in verb_colors(back)
 
     jump(5)  # Llave → Boca abierta.

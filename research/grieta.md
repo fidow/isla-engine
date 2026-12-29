@@ -35,15 +35,15 @@ OC 252 en 001E–0038 exige una zona de paso de 0 a 4 para regresar al punto de 
 
 **Corregido y comparado.** Al pulsar OC 32 en LF 2, Isla iba siempre al punto de aproximación del objeto. Con la posición de F8 (149,136), un clic en (148,100) hacía un rodeo por (89,75) y dejaba el regreso en (151,98) tras 34 pasos. En el directorio 0O, 32 tiene la clase 10. En la rama de clase 138 de SC 33 se ordena caminar hasta el punto pulsado. El guion SC 114 fija velocidad (4,4). [Landing](../game/cinematics/playa.hpp) usa [RoomWalk](../engine/animation/room_walk.hpp) en ese trayecto y entrega las coordenadas reales a `CrackPuzzle`.
 
-| Clic en el mapa | Posición que guarda OC 32 | Ciclos de marcha | Pasos en Isla |
+| Clic en el mapa | Posición que guarda OC 32 | Ciclos de marcha | Pasos hasta entrar en LF 18 |
 |---|---|---:|---:|
-| (148,100) | (144,100) | 9 | 27 |
-| (130,102) | (130,102) | 9 | 27 |
-| (158,92) | (158,92) | 37 | 111 |
+| (148,100) | (144,100) | 9 | 30 |
+| (130,102) | (130,102) | 9 | 30 |
+| (158,92) | (158,92) | 37 | 114 |
 
 Para repetirlo, ejecutar `python -B research/ruta_grieta.py build/isla-windows-x64/Release/prueba_isla.exe` con los datos locales y el binario de [isla.cpp](../tests/isla.cpp). [La sonda](ruta_grieta.py) carga la sala y los objetos de los discos, comprueba el bloque BX y ejecuta la selección 4980 en los 48 × 24 puntos. Se fija al actor en (149,136), zona 8, mirando al frente. Tras preparar el objeto seleccionado se enlazan EN 00F3–0106, la orden de velocidad, SC 33 en 0033–0046 y las lecturas de OC 32 en 001E–0027. Se ejecuta B81C entre consultas de `WaitForActor`.
 
-Coinciden los 1.152 clics, las posiciones en 26.947 ciclos y los 682 destinos distintos. En los ciclos anteriores a la llegada también se compara la orientación. Al pasar a LF 18 la prueba usa la posición de regreso porque la orientación ya es la de entrada a la nueva sala. La copia se ejecuta por tramos enlazados. Quedan fuera el tiempo de carga de LF 18, la prioridad de un clic que también alcance al mono y las entradas desde otros puntos. La marcha libre y la navegación en barca usan rutas distintas en el motor.
+Coinciden los 1.152 clics, las posiciones en 28.099 ciclos y los 682 destinos distintos. El cambio de sala añade un ciclo por orden. La [captura de la partida](auditoria_litoral.py) separa el último movimiento y la carga de LF 18 en los tres clics de la tabla. En los ciclos anteriores a la llegada también se compara la orientación. Al pasar a LF 18 la prueba usa la posición de regreso porque la orientación ya es la de entrada a la nueva sala. La copia se ejecuta por tramos enlazados. Quedan fuera el tiempo de carga de LF 18, la prioridad de un clic que también alcance al mono y las entradas desde otros puntos. Ahora el motor también utiliza la marcha por zonas en barca.
 
 **Pruebas del motor.** El modo `--camino-grieta` guarda en la grieta, carga y vuelve a pie al punto de entrada en cada caso. La prueba sin argumentos comprueba además la repetición del clic durante la marcha, la cancelación al señalar el suelo y el bloqueo del guardado en marcha. Los dos recorridos de [partida completa](../tests/recorrido.cpp) entraron por OC 32, recuperaron los remos y continuaron hasta ambos finales.
 

@@ -59,6 +59,10 @@ static void rutaConsulta(Recorrido& r){
     r.melee(204,142);r.run(480);
     r.check(g.location==L::Shipyard&&g.yard.busy(),"Visitar el astillero");
     Negociacion stan{r};
+    stan.settle();
+    r.check(g.hero.pos==isla::Point{370,104}&&g.hero.facing==isla::Right&&g.screen.camera==296&&
+            g.yard.stan.pos==isla::Point{425,104}&&g.yard.stan.facing==isla::Left,
+            "Presentar los barcos al final del barrido");
     stan.choose("cheap");stan.choose("credit");stan.choose("reconsider");stan.choose("leave");
     stan.settle();
     r.check(g.location==L::Island&&g.shop.referred&&g.yard.compass&&g.yard.card,
@@ -74,6 +78,7 @@ static void rutaConsulta(Recorrido& r){
     if(!g.shop.open){r.click(188,111,true);r.run(260);}
     r.click(188,111);r.run(280);
     r.check(g.location==L::Store,"Llegar a la tienda tras la visita a Stan");
+    r.check(g.hero.pos==isla::Point{80,126}&&g.hero.facing==isla::Right,"Entrada por la puerta 401");
 }
 
 static void rutaStan(Recorrido& r){
@@ -83,7 +88,13 @@ static void rutaStan(Recorrido& r){
     Negociacion stan{r};
     r.check(g.location==L::Shipyard&&g.shop.hasCredit(),"Llegar a Stan con la carta de crédito");
     int coins=g.purse.balance;
-    stan.choose(yard.seen&4?"cheapAgain":"cheap");stan.choose("creditNote");stan.choose("options");
+    stan.choose(yard.seen&4?"cheapAgain":"cheap");stan.choose("creditNote");stan.settle();
+    auto aboard=[&](int left){
+        return g.hero.pos==isla::Point{428,42}&&g.hero.facing==isla::Back&&g.screen.camera==left&&
+               yard.stan.pos==isla::Point{435,40}&&yard.stan.facing==isla::Front;
+    };
+    r.check(aboard(296),"Negociar con la cámara fija en el Sea Monkey");
+    stan.choose("options");
     for(int i=0;i<5;++i)stan.choose("remove");
     stan.choose("doneOptions");stan.choose("asking");stan.settle();
     r.check(yard.trade.quote()==8200,"Retirar cinco extras");
@@ -96,7 +107,11 @@ static void rutaStan(Recorrido& r){
     r.check(saved->yard.cards()==2&&antes.str().ends_with(" 683 800 411 683"),
             "Conservar las dos tarjetas, la brújula y el pagaré tras cargar");
     r.melee(204,142);r.run(180);
-    stan.choose("makeOffer");stan.choose("five");stan.choose("makeOffer");stan.choose("repeatFive");stan.settle();
+    stan.choose("makeOffer");stan.choose("five");stan.choose("makeOffer");stan.settle();
+    r.check(aboard(264),"Regresar directamente al Sea Monkey siguiendo a Guybrush");
+    stan.choose("repeatFive");stan.settle();
+    r.check(g.hero.pos==isla::Point{386,56}&&g.hero.facing==isla::Front&&g.screen.camera==264,
+            "Entregar el pagaré tras bajar al barco vikingo");
     r.check(yard.bought()&&g.shop.redeemed&&!g.shop.hasCredit()&&g.purse.balance==coins&&yard.compass,
             "Comprar el Sea Monkey a crédito");
     std::ostringstream después;

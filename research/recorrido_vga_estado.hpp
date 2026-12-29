@@ -176,7 +176,15 @@ struct InspectorRecorridoVga {
            <<",\"lights\":"<<int(g.screen.lights)<<",\"hero\":{\"x\":"<<h.pos.x<<",\"y\":"<<h.pos.y
            <<",\"facing\":"<<int(h.facing)<<",\"pose\":"<<h.pose<<",\"tick\":"<<h.tick<<",\"walk\":"<<h.path.size();
         if(!h.path.empty())out<<",\"goal\":["<<h.path.back().x<<','<<h.path.back().y<<']';
-        out<<"},\"cursor\":["<<g.actions.cursor.x<<','<<g.actions.cursor.y<<"],\"verb\":"<<verb(g.actions.selected)
+        out<<"}";
+        if(g.location==L::Cliff&&a.navigatorTalk.portrait&&!a.navigatorTalk.examining){
+            // SC 137, 0120–0140. El retrato sitúa al actor en (0,0) con
+            // elevación 200. La sala proyecta ese punto al suelo de LF 86.
+            // La posición de regreso en LF 70 se mantiene en hero.
+            auto anchor=isla::nearest(departure::navigatorView::scene.map,Point{0,0}).point;
+            out<<",\"portrait_anchor\":["<<anchor.x<<','<<anchor.y<<']';
+        }
+        out<<",\"cursor\":["<<g.actions.cursor.x<<','<<g.actions.cursor.y<<"],\"verb\":"<<verb(g.actions.selected)
            <<",\"object\":"<<item(g)<<",\"pending\":"<<(g.onIsland()?g.landing.pending:g.pending?g.pending->id:0)
            <<",\"pending_verb\":"<<verb(g.onIsland()?g.landing.order:g.pendingAction)
            <<",\"crew\":"<<(int(g.carla.recruited)+2*int(g.house.recruited)+4*int(g.prison.mugs.otisFree))

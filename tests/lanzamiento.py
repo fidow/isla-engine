@@ -11,7 +11,6 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 palette=[vga_bytes(c) for c in json.loads((assets/'palettes/0011.json').read_bytes())]
-objects={o['id']:o for o in json.loads((root/'game/rooms/0011.json').read_bytes())['objects']}
 
 def colors(image):
     return b''.join(palette[i] for i in image.tobytes())
@@ -65,13 +64,24 @@ with sync_playwright() as pw:
     start=wait('barco',lambda f:water(f,0)==ship and palette[2] in verbs(f))
     page.keyboard.press('s')
     tap(212,100)
-    camera=objects[123]['approach'][0]-160
-    wait('hundimiento',lambda f:water(f,camera)==sunk and rock(f,camera)==rocks[126]
-         and verbs(f)==verbs(start),25)
+    # En la partida original el empujón termina en (204,103) con cámara cero.
+    camera=0
+    wait('hundimiento',lambda f:water(f,camera)==sunk and rock(f,camera)==rocks[126],25)
+    # La aproximación pone en marcha a Herman. Esperar a su primera intervención
+    # y cerrar las opciones antes de volver a probar una orden sobre el montón.
+    wait('visita',lambda f:tuple(palette[14]) in f.crop((0,0,265,50)).getdata() and verbs(f)!=verbs(start))
+    page.keyboard.press('Escape')
+    wait('opciones',lambda f:len(set(f.crop((4,171,280,195)).getdata()))>1,6)
+    page.keyboard.press('3')
+    page.wait_for_timeout(200)
+    page.keyboard.press('Escape')
+    wait('control',lambda f:water(f,camera)==sunk and rock(f,camera)==rocks[126]
+         and verbs(f)==verbs(start),12)
 
     page.keyboard.press('p')
     tap(280-camera,108)
-    camera=objects[126]['approach'][0]-160
+    # Al volver a (201,104) desde el montón, la cámara conserva nueve franjas.
+    camera=72
     wait('reposicion',lambda f:water(f,camera)==sunk and verbs(f)==verbs(start)
          and rock(f,camera) in (rocks[123],rocks[124],rocks[125]))
     assert not errors,errors

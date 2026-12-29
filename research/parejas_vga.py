@@ -280,6 +280,10 @@ def observations(folder, ref, marks, events, matched):
         m = marks[name]
         state = event[key]
         s = state["hero"]
+        # La traza conserva los pies del mundo al abrir el retrato. SC 137
+        # usa un actor fuera de pantalla en LF 86 y mira de nuevo al mundo
+        # al salir. Solo se compara el ancla si la traza la ha registrado.
+        x, y = state.get("portrait_anchor", (s["x"], s["y"]))
         h = m["hero"]
         room = state["room"]
         old, price = inventory(folder, m)
@@ -290,8 +294,8 @@ def observations(folder, ref, marks, events, matched):
         known = state["portrait"] or MOMENTS.get(state["phase"]["finale"], ROOM.get(room, room))
         values = {
             "sala": (m["room"], known),
-            "x": (h["x"], s["x"]),
-            "y": (h["y"], s["y"]),
+            "x": (h["x"], x),
+            "y": (h["y"], y),
             "direccion": (h["face"], s["facing"]),
             "camara": (m["camera"], state["camera"]),
             "doblones": (price, state["coins"]),
@@ -312,6 +316,9 @@ def observations(folder, ref, marks, events, matched):
             desfase_s=round(ticks - elapsed, 4),
             sala_logica=room,
             retrato=state["portrait"],
+            posicion_retrato=int("portrait_anchor" in state),
+            x_mundo_isla=s["x"],
+            y_mundo_isla=s["y"],
             fase_final=state["phase"]["finale"],
             variables_distintas=" ".join(diffs),
             multiconjunto_igual=int(Counter(old) == Counter(now)),

@@ -1,5 +1,6 @@
 """Vuelve desde la casa de Carla al mirador y habla dos veces con el vigía."""
 from color_vga import vga_bytes
+from reloj_vga import instalar_reloj
 from io import BytesIO
 import json
 from pathlib import Path
@@ -32,6 +33,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':960,'height':750})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -106,11 +108,14 @@ with sync_playwright() as pw:
     page.click('#save')
     state=page.evaluate("localStorage.getItem('isla.coast.save')").split()
     assert state[2]=='38' and state[10]=='0'
+    state[150]='0'  # Registros iniciales y fase 0 para SC 156.
     state[10]='1'  # Bit 108. El vigía ya conoce al protagonista.
     page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(state)+'\n')
+    page.evaluate('holdClock()')
     page.click('#load')
-    page.wait_for_timeout(2400)
+    page.evaluate('gameCycles(24)')
     click(98,89,'right')
+    page.evaluate('gameCycles(70)')
     ink=pattern(lines['party'][0][:18])
     until=monotonic()+8
     while monotonic()<until:
@@ -120,9 +125,14 @@ with sync_playwright() as pw:
     else:
         raise AssertionError('No apareció la primera opción del vigía')
     page.keyboard.press('1')
+    page.evaluate('gameCycles(2)')
     expect('party',0,15)
+    page.evaluate('gameCycles(1)')
     expect('help',0,7)
-    expect('familiar',0,7,lines['familiar'][0].replace('{apellido}','Threewink'))
+    page.evaluate('gameCycles(1)')
+    # Al avanzar ¡Socorro! el reloj lleva 24 + 70 + 2 + 1 ciclos.
+    # Tras esos 97 sorteos, SC 141 obtiene (0, 2, 1, 2) en apellidos.py.
+    expect('familiar',0,7,lines['familiar'][0].replace('{apellido}','Thrabword'))
     assert not errors,errors
     browser.close()
     print('OK regreso al mirador, carta, dos conversaciones y apellido del vigía')

@@ -23,6 +23,22 @@ Coinciden 24 rutas, 1.875 muestras de estados y capas, 66 menús con 104.559 pí
 
 **Corregido.** LS 205 escoge un tripulante cada 93 pasos. En 373 muestras de reposo se obtuvieron 12 sorteos, en el orden 8, 5, 5, 8, 4, 4, 5, 5, 5, 4, 8, 5. Se aisló este guion del resto de consumidores del generador. [El guardado](../game/partida.hpp) conserva reloj, actor y postura en un sufijo opcional. Se comprueban 24 restauraciones y la carga sin sufijo en el motor.
 
+### Primera entrada en el camarote y mando durante la marcha
+
+**Corregido.** En las 24 rutas la marca `camarote` de LF 7 daba (160,140) en los dos juegos. En la copia el actor miraba al frente. Isla lo dejaba mirando a la derecha y descartaba las órdenes durante la marcha. [La sonda de LS 200](auditoria_mar_camarote.py) restaura `arenga`, alcanza la primera entrada en LF 7 y lee el reloj, las coordenadas, la orientación, la actividad del texto, el verbo Mirar, el estado del cajón y la disponibilidad de entrada. [La prueba de Isla](../tests/sopa.cpp) avanza desde el final de la arenga por ciclos de tres pasos. Se compararon 50 ciclos por recorrido, con **350 de 350 muestras coincidentes** en tres repeticiones.
+
+| Entrada en LF 7 | Resultado medido desde el ciclo 0 |
+| --- | --- |
+| Sin órdenes | Pies en (32,134) al entrar. La marcha empieza en 2 y acaba en (160,140) en 18. El actor mira al frente en 19. La frase desaparece en 37. |
+| Tecla L en 5 | Mirar se mantiene desde 6, incluida la frase. |
+| Clic en (205,115) en 8 | Llegada a (205,130) en 24 y frase de 25 a 42. |
+| Mismo clic en 23 | La frase continúa. La marcha acaba en (205,130) en 29, mirando a la derecha. |
+| Abrir en 5 y cajón en 8 | Llegada a (118,120) en 18. La acción 10 ocupa los ciclos 19 a 22. El cajón se abre en 23. La entrada vuelve en 24. |
+| Salir por la puerta en 8 | En 16 se llega a cubierta en (111,79), sin la frase de LS 200. |
+| Escape en 8 y 23 | Se mantienen el recorrido y la duración de la frase. |
+
+[El acceso](../game/rooms/costa.hpp) proyecta dos veces la posición de la puerta, conserva la marcha de las zonas y espera al último destino señalado. Durante la carga de LF 19 se leyeron en el mismo ciclo el punto anterior, uno intermedio y el nuevo. Se compara la lectura en la que SC 4 ya ha limpiado el objeto de la orden. En los demás ciclos se toma la muestra más frecuente. Los estados de memoria de la copia incluyen la postura y el contador de frase. La prueba cruzada compara la presencia del texto, sin afirmar identidad de cada gesto.
+
 ## R45 y R71 · Guiones simultáneos
 
 **Coincide.** En la misma [sonda de cubierta](auditoria_mar.py), las órdenes de OC 260 y 264 reservan LS 251 con marca F. EN 19 reserva LS 205 sin ella. En las ocho combinaciones de esas dos órdenes y los cuatro modos de SC 18, los estados de las ranuras pasan a 1 y 129. La mecha sigue avanzando. Su demora final de 120 deja la ranura lista al ciclo 21. El contador de reposo conserva las 180 unidades hasta SC 19 y después necesita 31 ciclos. [La prueba nativa](../tests/sopa.cpp) abre el menú con la mecha encendida y comprueba el disparo en vacío y la pausa de LS 205. [El avistamiento](../game/puzzles/sopa.hpp) deja la tripulación en reposo durante la escena de modo 1.
@@ -85,6 +101,12 @@ OC 176 en 0442 retira libro 80, pluma 81, papel 91, marcapáginas 92, llave 175 
 
 La posición 110,84 separa las zonas de ambos actores. Falta comprobar si una misma coordenada compartida por dos zonas da respuestas distintas según la procedencia. En `abordaje`, SC 75 pasa por (271,103) con poses 3, 7, 6, 8 y 5. Con permiso y sin collar se abre la lista de excusas. Con el collar se repite SC 138 y SC 69 cede un ciclo antes de devolver los verbos. [La secuencia del barco](../game/cinematics/fantasmas.hpp), [los estados de isla](../tests/entregas_isla.hpp), [el modo de prueba](../tests/debug.cpp) y [el recorrido web](../tests/laberinto.py) cubren la corrección.
 
+### Coordenadas del primer plano de LF 86
+
+**Coincide en las coordenadas del retrato y del regreso.** [SC 137](../src/salas/DISK_0008/LE/LF_0025/SC_0137.sc) guarda las dos coordenadas de LF 70 en 0120 y 0125. Pone al actor en (0,0) con elevación 200 en 012A–0135, carga LF 86 y recupera las coordenadas de LF 70 en 0C11–0C15. Las cinco marcas de conversación de cada una de las 24 rutas dieron (123,49), dirección 1, con el actor elevado fuera de la imagen. Es la proyección de (0,0) al único cuadrilátero de LF 86, entre (123,49) y (163,85). Las 24 entradas al acantilado, las 12 restauraciones y los 24 regresos tras el permiso dieron (110,96), dirección 1.
+
+[El inspector](recorrido_vga_estado.hpp) mantiene `hero` como posición del mundo y expone la proyección del retrato de SC 137 en `portrait_anchor`. [Las parejas](parejas_vga.py) indican cuándo emplean esa proyección, con ambas coordenadas del mundo en columnas aparte. El ajuste corresponde a la comparación de estados. El dibujo del primer plano usa [las capas de los ojos y el collar](../game/cinematics/entrega.hpp).
+
 ## R65 · Marcha, cámara y llegada a los objetos
 
 **Corregido.** [El registro de marcha](auditoria_mar_pasos.py) compara el último estado de cada VAR[11] con [la traza del motor](auditoria_mar_pasos.cpp). El núcleo a veces se detiene entre las escrituras de X e Y de un mismo paso. Se conservan las muestras crudas en `mar_pasos_fuente.json`. En `mar_pasos.json` se informa de la demora inicial del botón y se alinea el primer desplazamiento al ciclo 1. Se compara cada cambio con el instante, X, Y, orientación y cámara juntos. La llegada se comprueba aparte, al asentarse la sala nueva.
@@ -123,6 +145,8 @@ Hubo 1.276 muestras coincidentes de posición, orientación y texto de ambos act
 
 [La escena](../game/puzzles/iman.hpp) conserva el giro del capitán de izquierda a frente y derecha, y el de Guybrush en sentido inverso. En el ciclo 9 se cruza X 180, en el 10 se inicia la orden de vuelta y en el 13 se imprime la primera frase antes de mover los pies de X 200 a 208. Los dos botones del ratón dejan la frase en pantalla. El primer paso de regreso del capitán coincide con la segunda línea. [La regresión nativa](../tests/debug.cpp) verifica que la tecla L aún no cambia el verbo al octavo ciclo y sí al noveno, con la línea a la vista. Antes se esperaba a que desapareciera. Las cuatro duraciones observadas de la segunda frase, en orden de guion, son 19, 32, 29 y 21 ciclos. La comparación de estas duraciones corresponde a la velocidad de texto normal.
 
+En la compilación web de la auditoría, [la alarma](../tests/alarma.py) mostró las respuestas 1 y 4. En el ciclo 56 la tecla L aún no surtió efecto. En el 57 cambiaron el panel y el verbo mientras la segunda frase seguía visible. [El recorrido del imán](../tests/iman.py) obtuvo la llave, guardó, recuperó y volvió a entrar en el camarote. Desde el siguiente destino de prueba llegó hasta el cajón de LF 75 y lo abrió. Estas dos pruebas ejercitan Isla en el navegador.
+
 ## R63 · Ranuras del primer plano
 
 **Coincide en las seis órdenes ensayadas.** [La sonda de la tripulación](auditoria_tripulacion.py) comienza tras la inmersión y recluta a los tres compañeros en los órdenes OCM, OMC, COM, CMO, MOC y MCO. En los seis, el campo `plano` mostró a LS 200 en la ranura 3 antes de SC 49 en la 7, con 373 o 374 fotogramas de vídeo en común. [La prueba de Meathook](../tests/meathook.py) completa la visita en web.
@@ -154,6 +178,23 @@ Para 28, [la mezcla en partida](auditoria_sonido.md#mezcla-en-partida) y [los da
 
 [El recorrido de Isla](../tests/ruta_barco.hpp) cubre los dos enlaces y [el recorrido íntegro](../tests/recorrido.cpp) continúa hasta ambos finales. En web se probaron [la lista](../tests/lista_barco.py), [el orden](../tests/orden_barco.py), [el premio](../tests/premio_barco.py), [la tripulación](../tests/tripulacion.py) y [la restauración del viaje](../tests/viaje.py). El premio se comprueba por los diez textos y por el intervalo permitido de sus posiciones, dado que SC 156 comparte el generador. Para comparar guardados se detiene el reloj durante la operación. Estas pruebas por sí solas no equiparan la semilla global, la fase del cursor o la mezcla durante una partida completa.
 
+### Vuelo, primera llegada y control
+
+**Corregido.** [La sonda en la copia íntegra](auditoria_mar_vuelo.py) restaura `canon_disparo` y agrupa las lecturas por cambios de la variable 11. Se conserva la lectura más frecuente de cada ciclo dentro del guion activo. En los cambios de página, el contador de texto aumenta con cada carácter que se imprime y se toma la recarga mayor de ese mismo ciclo. La sonda tampoco exige que el primer fotograma de una carga muestre ya la sala completa.
+
+Se compararon [las salidas de Isla](auditoria_mar_vuelo.cpp) y de la copia en **529 ciclos**. Hubo 20 muestras del vuelo en LF 87, con posición, escala y cámara, 92 del título en LF 98, 416 de LS 202 en LF 20 y una al volver a aceptar órdenes. En la playa coincidieron la posición, orientación, acción del personaje visitante, texto y cámara de las 416 muestras. Cinco repeticiones dieron la misma secuencia. La acción se identifica por el número de postura o por el estado de marcha. Esta medición no coteja cada celda del traje ni la señal de audio del título.
+
+| Ciclo desde la entrada en LF 20 | Resultado en ambas ejecuciones |
+| ---: | --- |
+| 0, 26, 33 | El mono aparece en (96,90) y cruza por (294,106) y (234,100). |
+| 57, 61, 65, 69, 73 | Aparecen las cinco llamadas del mono. |
+| 103, 129 | Herman aparece en (96,90) y llega a (294,106). |
+| 151, 164, 209, 235, 314, 330, 365 | Empiezan las siete páginas de sus cuatro intervenciones. |
+| 390, 415 | Herman sale por (300,104) hasta (416,71). |
+| 416 | Vuelve el control con Guybrush enterrado y LS 201 como guion de entrada. |
+
+[La escena de llegada](../game/cinematics/playa.hpp) usaba trayectos rectos sin proyectar los pies sobre el suelo. Devolvía el control al cabo de 1.057 pasos. Ahora tarda 1.248, con tres pasos por ciclo de guion. Desde la marca `playa_herman` se comparó la primera intervención sin entrada y con clic izquierdo o derecho en (124,67). Las tres duraron 222 unidades de la variable 11. Escape omitió la intervención. Una vez pulsado (160,100) para levantarse, LS 201 requirió 20 ciclos hasta los verbos normales. Pulsar Escape durante esa maniobra dejó en marcha la postura 7. [La regresión nativa](../tests/debug.cpp) verifica la marcha, los gestos, los dos botones, los 416 ciclos de encuentro y la incorporación.
+
 ## R167 · Descenso y órdenes en los postes
 
 **D052, D053 y D054 corregidos.** Los grupos `postes` y `ordenes_poste` comprueban 20 situaciones en LF 48 y 22 selecciones junto al umbral de descenso. [El control de los postes](../game/rooms/isla.hpp), [la interpretación de la orden](../game/rooms/costa.hpp) y [el guardado](../game/partida.hpp) preservan el acceso especial del poste 598 al volver a cruzar. Se probaron [los casos nativos](../tests/pueblo.cpp), [las dos orillas en web](../tests/postes.py) y [la visita a la casa](../tests/meathook.py).
@@ -180,6 +221,7 @@ $generados = "build/isla-windows-x64"
 cl.exe /nologo /std:c++20 /utf-8 /bigobj /EHsc /permissive- /MD /DNDEBUG /Od /I. /I"$generados" research/auditoria_mar.cpp /Fo:build/auditoria_mar.obj /Fe:build/auditoria_mar.exe /link /STACK:33554432
 cl.exe /nologo /std:c++20 /utf-8 /bigobj /EHsc /permissive- /MD /DNDEBUG /Od /I. /I"$generados" research/auditoria_mar_pasos.cpp /Fo:build/auditoria_mar_pasos.obj /Fe:build/auditoria_mar_pasos.exe /link /STACK:33554432
 cl.exe /nologo /std:c++20 /utf-8 /bigobj /EHsc /permissive- /MD /DNDEBUG /Od /I. /I"$generados" research/auditoria_mar_alarma.cpp /Fo:build/auditoria_mar_alarma.obj /Fe:build/auditoria_mar_alarma.exe /link /STACK:33554432
+cl.exe /nologo /std:c++20 /utf-8 /bigobj /EHsc /permissive- /MD /DNDEBUG /Od /I. /I"$generados" research/auditoria_mar_vuelo.cpp /Fo:build/auditoria_mar_vuelo.obj /Fe:build/auditoria_mar_vuelo.exe /link /STACK:33554432
 python -B -X utf8 research/auditoria_mar.py build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_olla.py build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_vapor.py build/auditoria_mar.exe
@@ -187,6 +229,8 @@ python -B -X utf8 research/partida_completa_vga.py --ruta tripulacion --orden OC
 python -B -X utf8 research/auditoria_mar_vivo.py --salida build/partidas --exe build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_pasos.py --salida build/partidas --exe build/auditoria_mar_pasos.exe
 python -B -X utf8 research/auditoria_mar_alarma.py --salida build/partidas --exe build/auditoria_mar_alarma.exe
+python -B -X utf8 research/auditoria_mar_vuelo.py --salida build/partidas --exe build/auditoria_mar_vuelo.exe
+python -B -X utf8 research/auditoria_mar_camarote.py --salida build/partidas --exe "$generados/Release/prueba_sopa.exe"
 python -B -X utf8 research/auditoria_mar_perfiles.py build/partidas --exe build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_efectos.py build/partidas build/sonido.exe
 ```

@@ -2,6 +2,7 @@
 #include "engine/core/random.hpp"
 #include "engine/navigation/stride.hpp"
 #include "engine/animation/actor.hpp"
+#include "engine/animation/walk.hpp"
 #include "recursos.hpp"
 #include <istream>
 #include <ostream>
@@ -127,16 +128,39 @@ public:
         tracked=true;
         return true;
     }
-    void draw(Screen& screen)const{
-        for(auto& f:insects){
-            if(f.glow==Glow::Hidden)continue;
-            bool bright=f.glow==Glow::Bright||f.glow==Glow::Flash;
-            std::array<Byte,16> colors;
-            std::copy_n(firefly.atlas.colors,colors.size(),colors.begin());
-            colors[4]=bright?14:0;colors[12]=bright?15:14;
-            Actor actor{firefly,f.pos,Front,{}};
-            actor.renderActions(screen,0,255,0,firefly,0,colors.data());
+    // Si ninguna luz compartía una franja con el protagonista inmóvil,
+    // la primera celda que cruza se pinta sobre la silueta ya presentada.
+    // La marcha anterior se reproduce con el mismo tramo que usa el guardado.
+    bool redrawsHero(const Actor& hero,int scale)const{
+        int left=(hero.pos.x-Screen::scaledOffset(hero.facing==Front?14:10,138,scale))/8;
+        int right=(hero.pos.x+Screen::scaledOffset(10,138,scale))/8;
+        for(const auto& f:insects){
+            if(!f.elapsed||f.glow==Glow::Dim||(f.glow==Glow::Bright&&f.ticks==6))continue;
+            if(f.glow==Glow::Hidden&&(f.initial||f.ticks!=6))continue;
+            auto segment=f.leg;
+            segment.remainder={};
+            auto previous=segment.from;
+            for(int i=1;i<f.elapsed;++i)previous=segment.advance(previous);
+            // E4C6. Los cinco puntos de luz se ven iguales al girar, pero
+            // el rectángulo de actualización del traje 114 se refleja.
+            const bool mirror=segment.velocity.x<0&&isla::WalkCycle::heading(segment.velocity)==Left;
+            const int start=previous.x-(mirror?3:1);
+            if((start+4)/8>=left&&start/8<=right)return true;
         }
+        return false;
+    }
+    void draw(Screen& screen)const{
+        for(int i=0;i<2;++i)if(insects[i].glow!=Glow::Hidden)draw(screen,i);
+    }
+    void draw(Screen& screen,int index)const{
+        const auto& f=insects[index];
+        bool bright=f.glow==Glow::Bright||f.glow==Glow::Flash;
+        std::array<Byte,16> colors;
+        std::copy_n(firefly.atlas.colors,colors.size(),colors.begin());
+        colors[4]=bright?14:0;colors[12]=bright?15:14;
+        Actor actor{firefly,f.pos,Front,{}};
+        // LS 201 deja el plano 1 activo al ignorar los límites de marcha.
+        actor.renderActions(screen,0,255,1,firefly,0,colors.data());
     }
 };
 }

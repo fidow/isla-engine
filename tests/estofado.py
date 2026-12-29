@@ -25,8 +25,24 @@ with sync_playwright() as pw:
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
     def save():
-        page.click('#save')
-        return page.evaluate("localStorage.getItem('isla.coast.save')").split()
+        # No leer la partida anterior si aún se está acercando a la olla.
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
+        hasta=monotonic()+7
+        while monotonic()<hasta:
+            page.click('#save')
+            data=page.evaluate("localStorage.getItem('isla.coast.save')")
+            if data:
+                row=data.split()
+                # @BUBBLE es el contador opcional de LS 201. Para contar
+                # los campos fijos desde el final se omite solo en esta copia.
+                if '@BUBBLE' in row:
+                    at=row.index('@BUBBLE')
+                    assert row[2]=='41' and 1<=int(row[at+1])<=15,row[at:at+2]
+                    del row[at:at+2]
+                return row
+            page.wait_for_timeout(100)
+        snapshot(canvas).save(root/'build/estofado-espera.png')
+        raise AssertionError(('Aún no se puede guardar',errors))
     def cooked():
         data=save()
         assert data[-1]=='SPICE' and data[2]=='41',(data[-14:],errors)
@@ -77,7 +93,8 @@ with sync_playwright() as pw:
     for i in [0,2]:
         click(166,165+9*i)
         pot()
-        assert cooked()[-12+i]=='2'
+        cocido=cooked()
+        assert cocido[-12+i]=='2',(i,cocido[-15:])
         if i==0:
             click(166,183)
             pot()

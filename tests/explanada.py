@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 
 def pickup_pose():
-    # Objeto 738 en (220,120). La cámara avanza 60 píxeles y la escala es 255.
+    # Objeto 738 en (220,120). La cámara se mantiene en 24 y la escala es 255.
     costume=json.loads((root/'assets/animations/0001.json').read_bytes())
     assert costume['actions']['47']['0']['frames']==[42,42,42]  # 11, de espaldas
     c=costume['frames'][42]
@@ -19,7 +19,7 @@ def pickup_pose():
         pixels=sheet.crop((x,y,x+w,y+h)).getdata()
         opaque=[[4*i,colors[p]] for i,p in enumerate(pixels) if p]
     assert len(opaque)==418
-    return [160+c['x'],120+c['y'],w,h,opaque]
+    return [220-24+c['x'],120+c['y'],w,h,opaque]
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()

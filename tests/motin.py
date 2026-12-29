@@ -74,6 +74,16 @@ with sync_playwright() as pw:
         frame.save(root/'build'/f'motin-{key}-error.png')
         raise AssertionError((key,errors))
 
+    def esperar_verbos():
+        # LS 204 devuelve los verbos al terminar el diálogo. Pulsar sobre
+        # el decorado mientras responden no adelanta esa devolución.
+        until=monotonic()+8
+        while monotonic()<until:
+            frame=snapshot(canvas)
+            if len(set(frame.crop((157,153,291,198)).getdata()))>1:return
+        frame.save(root/'build/motin-verbos-error.png')
+        raise AssertionError(('Falta el inventario al volver a cubierta',errors))
+
     page.keyboard.press('F8')
     page.wait_for_timeout(300)
     click(100,32)
@@ -90,14 +100,14 @@ with sync_playwright() as pw:
     expect('crewGuys',15)
     click(90,38)
     expect('crewEnough',14)
-    click(90,38)
+    esperar_verbos()
     page.keyboard.press('t')
     click(201,118)
     expect('crewHelp',2,True)
     back=expect('crewBack',2,True)
     click(44,back+3)
     expect('crewBack',15)
-    click(90,38)
+    esperar_verbos()
     click(201,118,'right')
     expect('crewHelp',2,True)
     assert not errors,errors

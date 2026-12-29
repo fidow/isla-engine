@@ -45,14 +45,19 @@ struct Air {
             player.renderActions(screen,0,255,0,suit,0,colors.data(),talking);
             return;
         }
-        Actor diver{suit,player.pos,player.facing,{},player.tick};
+        // LS 205 reinicia la acción de reposo al cancelar la marcha.
+        Actor diver{suit,player.pos,player.facing,{},5*(ticks/ScriptClock::cycles(1))};
         if(ticks>=flashes){
             diver.facing=Front;
             diver.pose=5;
+            diver.tick=5*((ticks-flashes)/ScriptClock::cycles(1));
             if(panel(ticks)){
-                diver.pose=9;
-                diver.tick=5*((ticks-floating)/ScriptClock::cycles(1));
+                // La acción 9 sustituye las capas 11 y 12. La capa 10 de la
+                // acción 5 continúa un ciclo por delante durante la flotación.
                 diver.pos.y-=elevation(ticks);
+                diver.renderActions(screen,0,255,0,suit,0,colors.data(),false,9,0,{},true,
+                                    Actor::OverlayTime::script(ticks-floating));
+                return;
             }
         }
         diver.renderActions(screen,0,255,0,suit,0,colors.data());

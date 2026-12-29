@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/core/script_clock.hpp"
+#include "engine/graphics/palette_cycle.hpp"
 #include "game/cinematics/aldea.hpp"
 
 namespace lookout::departure {
@@ -8,6 +9,9 @@ namespace lookout::departure {
 struct CaveLighting {
     Location previous{};
     int slow=0,fast=-1,phase=0;
+    // LF 65 combina CC 9 (7 entradas) y CC 10 (16). LF 39 usa solo CC 1 (16).
+    int cursor=0;
+    static constexpr int period(Location l){return l==Location::Maze?16:7*16;}
     static bool underground(Location l){
         return l==Location::HellHall||l==Location::Maze||l==Location::Cliff;
     }
@@ -15,17 +19,25 @@ struct CaveLighting {
         bool entering=room!=previous;
         previous=room;
         if(room!=Location::HellHall&&room!=Location::Maze){
-            slow=phase=0;fast=-1;return;
+            slow=phase=cursor=0;fast=-1;return;
         }
         if(!entering&&++phase<isla::ScriptClock::cycles(1))return;
         phase=0;
+        cursor=entering?1:(cursor+1)%period(room);
         slow=entering?0:(slow+1)%6;
-        if(room==Location::Maze||cameraCenter>304||
-           (cameraCenter==304&&(entering||fast>=0)))
+        // EN arranca SC 170 en ambas salas. LS 204 lo detiene en el
+        // ciclo siguiente si la cámara sigue en la entrada del pasillo.
+        if(entering||room==Location::Maze||cameraCenter>304||
+           (cameraCenter==304&&fast>=0))
             fast=entering?0:(fast+1)%3;
         else fast=-1;
     }
     void apply(Color* colors)const{
+        if(previous==Location::Maze)isla::paletteCycle<192,207>(colors,cursor);
+        if(previous==Location::HellHall){
+            isla::paletteCycle<192,198>(colors,cursor);
+            isla::paletteCycle<176,191>(colors,cursor);
+        }
         constexpr int ember[3][3]={{12,12,6},{6,12,12},{12,6,12}};
         constexpr int glow[3][3]={{4,4,12},{12,4,4},{4,12,4}};
         const auto& a=ember[slow/2];

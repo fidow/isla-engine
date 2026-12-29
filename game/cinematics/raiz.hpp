@@ -562,7 +562,7 @@ struct RootReturn {
             }
             break;
         case Brew:
-            if(tick==104){h.path={{512,143}};h.facing=Right;}
+            if(tick==104){h.path={nearest(village::scene.map,{512,143}).point};h.facing=Right;}
             if(tick>=104)h.step(4,1);
             if(tick>=133)start(Monkey);
             break;

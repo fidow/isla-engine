@@ -359,6 +359,66 @@ static int checkChestPickup(bool trace=false){
     }
     return 0;
 }
+// LF 7, LS 200. Las órdenes se envían después de observar cada ciclo.
+static int checkCabinEntry(bool trace=false){
+    for(auto mode:{"natural","tecla","andar","andar_hablando","abrir","salir","escape"}){
+        std::string_view action=mode;
+        auto game=debug::create(debug::destinations[debug::Boarding]);
+        CHECK(game);
+        auto& g=*game;
+        g.voyage.scene.phase=Voyage::Phase::Deck;
+        g.voyage.change(Voyage::Phase::Crossing);
+        for(int t=0;t<2000&&g.location!=Location::Cabin;++t)g.step();
+        CHECK(g.location==Location::Cabin);
+        const auto& h=g.hero;
+        for(int cycle=0;cycle<50;++cycle){
+            g.draw();
+            const auto& words=g.talk.pages;
+            const bool spoken=!words.empty();
+            const bool look=g.actions.selected==Verb::Look;
+            if(trace)std::cout<<mode<<' '<<cycle<<' '<<int(g.location)<<' '<<h.pos.x<<' '
+                              <<h.pos.y<<' '<<int(h.facing)<<' '<<spoken<<' '<<look<<' '
+                              <<g.cabin.drawer<<' '<<!g.cabin.locked()<<'\n';
+            if(spoken)CHECK(!words.blocksInput()&&words.current().text==lines.at("lost").front());
+            if(!cycle)CHECK(g.cabin.locked());
+            if(cycle<2)CHECK((h.pos==Point{32,134})&&h.facing==Back);
+            if(cycle==2)CHECK((h.pos==Point{35,132}));
+            if(cycle==6)CHECK((h.pos==Point{59,132})&&h.facing==Right);
+            if(action=="salir"){
+                if(cycle>=16)CHECK(g.location==Location::Deck&&(h.pos==Point{111,79}));
+                CHECK(!spoken);
+            }else{
+                int start=action=="andar"?25:action=="abrir"?23:19;
+                CHECK(spoken==(cycle>=start&&cycle<start+18));
+                CHECK(look==(action=="tecla"&&cycle>=6));
+                if(action=="abrir"){
+                    CHECK(g.cabin.drawer==(cycle>=23));
+                    if(cycle>=19&&cycle<=22)CHECK(h.pose==10&&g.cabin.locked());
+                    if(cycle>=24)CHECK((h.pos==Point{118,120})&&h.facing==Front);
+                }else if(action=="andar"||action=="andar_hablando"){
+                    if(cycle>=29)CHECK((h.pos==Point{205,130})&&h.facing==(action=="andar"?Front:Right));
+                }else if(cycle>=19)CHECK((h.pos==Point{160,140})&&h.facing==Front);
+            }
+            if(cycle==5){
+                if(action=="tecla")g.key('l');
+                if(action=="abrir")g.key('o');
+            }
+            if(cycle==8){
+                if(action=="andar")g.click({205,115});
+                if(action=="abrir")g.click({118,104});
+                if(action=="salir")g.click({14,130});
+                if(action=="escape")g.skip();
+            }
+            if(cycle==23){
+                if(action=="andar_hablando")g.click({205,115});
+                if(action=="escape")g.skip();
+            }
+            for(int t=0;t<isla::ScriptClock::cycles(1);++t)g.step();
+        }
+        CHECK(!g.cabin.arrival&&!g.cabin.redirected&&!g.cabin.locked()&&!g.pending);
+    }
+    return 0;
+}
 static int checkCabinLoot(){
     auto visit=debug::create(debug::destinations[debug::Key]);
     CHECK(visit&&visit->location==Location::Cabin);
@@ -1104,7 +1164,8 @@ static void traceSea(){
 }
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--voz")return checkSpeech(true);
-    if(checkSpeech())return 1;
+    if(argc==2&&std::string_view(argv[1])=="--entrada-camarote")return checkCabinEntry(true);
+    if(checkSpeech()||checkCabinEntry())return 1;
     if(argc==2&&std::string_view(argv[1])=="--mar"){traceSea();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--camarote"){traceCabin();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--baul")return checkChestMotion(true);

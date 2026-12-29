@@ -251,9 +251,9 @@ static void crackApproach(bool trace){
         while(std::cin>>goal.x>>goal.y)approach(goal,0,{});
         return;
     }
-    approach({148,100},27,{144,100});
-    approach({130,102},27,{130,102});
-    approach({158,92},111,{158,92});
+    approach({148,100},30,{144,100});
+    approach({130,102},30,{130,102});
+    approach({158,92},114,{158,92});
     auto visit=debug::create(debug::destinations[debug::JungleStart]);
     visit->click({148,100});
     for(int i=0;i<4;++i)visit->step();
@@ -2188,6 +2188,15 @@ static void checkPrologue(){
                 if(tick>=starts[i]-delay&&tick<stops[i]-delay)expected=i;
             }
             CHECK(intro.current(mode4)==expected);
+        }
+        if(tick>=stops[7]&&tick<starts[8]){
+            // PC 056A de SC 149, 320 × 56 en research/partida_web_portada.py.
+            CHECK(intro.current()==-1);
+            intro.draw(*s,false);
+            unsigned hash=2166136261u;
+            for(int i=144*320;i<200*320;++i)
+                hash=(hash^(s->pixels[i]&0xfcfcfcu))*16777619u;
+            CHECK(hash==0x1260d7c1u);
         }
         int card=intro.current();
         if(card>=0&&seen.insert(card).second){

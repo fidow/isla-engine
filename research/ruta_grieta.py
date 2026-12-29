@@ -84,8 +84,9 @@ def walker():
             if word(0x6006) == len(code):
                 require(frames and frames[-1][:2] == (word(0x7730 + 2*140), word(0x7730 + 2*141)),
                         ('coordenadas de regreso', x, y))
-                # Al cambiar de sala el motor sustituye ya la orientación.
-                frames[-1] = (*frames[-1][:2], -1)
+                # SC 33 ejecuta OC 32 en el ciclo siguiente al último paso.
+                # Conservar también la orientación de la llegada en el mapa.
+                frames.append((*frames[-1][:2], -1))
                 return frames
             require((word(0x4fc2), word(0x4ffe)) == (4, 4), 'velocidad')
             cpu.reg_write(UC_X86_REG_SP, 0xf000)

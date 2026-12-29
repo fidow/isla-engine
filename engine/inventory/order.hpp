@@ -16,6 +16,7 @@ class InventoryOrder {
     }
 public:
     const std::vector<int>& acquired()const{return sequence;}
+    void removeFirst(int id){take(sequence,id);}
     bool update(const std::vector<int>& before,const std::vector<int>& now){
         // Una misma referencia puede ocupar varios puestos. Cada adquisición
         // debe corresponder a una copia que aún esté en posesión del jugador.

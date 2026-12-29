@@ -53,25 +53,37 @@ int main(int argc,char** argv){
     dive.armed=true;
     Actions actions;
     auto& memory=world.barTalk.memory;
-    bool pulsos=(argc==4||argc==5)&&std::string_view(argv[3])=="--pulsos";
+    bool agotar=argc==5&&std::string_view(argv[3])=="--aire";
+    bool pulsos=agotar||((argc==4||argc==5)&&std::string_view(argv[3])=="--pulsos");
     std::ofstream video;
     if(pulsos&&argc==5){
         video.open(argv[4],std::ios::binary);
         if(!video)return 4;
     }
     bool original=argc==3||pulsos;
-    Retardo banco,visita,pausa;
+    Retardo banco,visita,pausa,aire;
     int mensaje=0;
     if(original){
         random.first=std::stoul(argv[1]);
         random.second=std::stoul(argv[2]);
     }
-    dive.fauna.start(random);
-    if(original){
+    if(original&&!pulsos){
+        // Entrada de producción, con el primer intervalo de presentación.
+        dive.phase=Dive::Farewell;
         dive.enterCloseup();
-        dive.leaveCloseup(random);
+        dive.next(random);
+    }else{
+        // La traza suministra el intervalo real. No se descuenta dos veces.
+        dive.fauna.start(random);
+        dive.updateMargin();
+        if(original){
+            dive.enterCloseup();
+            dive.leaveCloseup(random);
+        }
     }
-    for(int t=0;t<=6005;++t){
+    using Aire=pier::Air;
+    const int ultimo=agotar?6139:6005;
+    for(int t=0;t<=ultimo;++t){
         auto& water=dive.fauna;
         auto& pair=dive.passers;
         const auto& state=random;
@@ -87,10 +99,17 @@ int main(int argc,char** argv){
                  <<" "<<(dive.pages.empty()?0:dive.pages.current().duration)
                  <<" "<<pair.words.remainingPages();
         if(pulsos)std::cout<<" "<<(pair.words.empty()?0:pair.words.current().duration);
+        if(agotar){
+            auto palette=Aire::palette(dive.air,dive.ticks);
+            int height=dive.phase==Dive::Drowned?Aire::elevation(dive.ticks):0;
+            std::cout<<" "<<(dive.air<Aire::blue?255:palette[4])
+                     <<" "<<(dive.air<Aire::blue?255:palette[12])<<" "<<height;
+        }
         std::cout<<"\n";
-        // Dos ventanas completas. La primera incluye dos salidas del banco
-        // de peces y la segunda las marchas de ida y vuelta sobre el muelle.
-        if(video.is_open()&&(t<179||(t>=889&&t<1349))){
+        bool completo=agotar?
+            ((t>=4700&&t<4860)||(t>=5390&&t<5406)||(t>=5691&&t<5706)||
+             (t>=5840&&t<5861)||t>=5990):(t<179||(t>=889&&t<1349));
+        if(video.is_open()&&completo){
             dive.draw(world.screen,actions);
             std::array<unsigned char,320*144*3> rgb;
             auto p=rgb.begin();
@@ -100,16 +119,24 @@ int main(int argc,char** argv){
                 *p++=static_cast<unsigned char>(color>>8);
                 *p++=static_cast<unsigned char>(color);
             }
-            video.write(reinterpret_cast<const char*>(rgb.data()),rgb.size());
+            video.write(reinterpret_cast<const char*>(rgb.data()),p-rgb.begin());
             if(!video)return 5;
         }
-        if(t==6005||dive.phase==Dive::Lift)break;
+        if(t==ultimo||dive.phase==Dive::Lift)break;
         if(pulsos){
             int unidades;
             if(!(std::cin>>unidades)||unidades<6)return 2;
             banco.ajustar(water.rest,1,unidades);
             if(pair.phase==pier::Passers::Waiting)visita.ajustar(pair.wait,3,unidades);
             if(pair.phase==pier::Passers::Pause)pausa.ajustar(pair.wait,3,unidades);
+            // LS 205 empieza cada demora con un contador independiente.
+            if(agotar)for(int fin:{Aire::warning,Aire::blue,Aire::cyan,Aire::red,Aire::expired}){
+                if(fin<=dive.air)continue;
+                int resta=fin-dive.air;
+                aire.ajustar(resta,3,unidades);
+                dive.air=fin-resta;
+                break;
+            }
             // Los mensajes vencen en cero, las pausas de guion después de cero.
             if(!pair.words.empty()){
                 auto& words=pair.words;

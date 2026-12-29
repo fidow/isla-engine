@@ -158,7 +158,8 @@ with sync_playwright() as pw:
     music('Sin música en esta escena')
     snap('costa-remos',debug=True)
     key('u')
-    tap(15,115)
+    # Tras bajar de la grieta la cámara de LF 20 se queda en la franja 56.
+    tap(70,115)
     music('Música en curso')
     snap('remando',debug=True)
     tap(210,172)

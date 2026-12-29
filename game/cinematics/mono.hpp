@@ -158,11 +158,15 @@ struct GroveVisit {
     Point tinyStart{};
     Direction tinyFacing=Right;
     int tinyElapsed=-1;
-    void walkTiny(Point goal){
+    void walkTiny(Point goal,const WalkMap& map=jungle::scene.map){
         tinyStart=tiny.pos;tinyFacing=tiny.facing;
         tinyWalk.speed={1,1};
+        int previous=tinyWalk.trail.destination;
         tinyWalk.reset(tiny,jungle::scene);
-        tinyWalk.go(tiny,jungle::scene,goal);
+        // EN de LF 2 ordena el regreso antes de cerrar las cajas de tierra.
+        // Después LS 200 puede seguir andando dentro de su última caja.
+        if(map.areas.front().blocked()&&previous>=0)tinyWalk.trail.destination=previous;
+        tinyWalk.go(tiny,map,goal);
         tinyElapsed=tiny.path.empty()?-1:0;
     }
     void moveTiny(){
@@ -244,11 +248,15 @@ struct GroveVisit {
         }
         if(tiny.path.empty()){
             // LS 200 de la sala 2 espera al actor antes de sortear la demora.
-            if(pause<0)pause=isla::ScriptClock::delay(40+random(31))-1;
+            if(pause< -1)++pause;
+            else if(pause<0)pause=isla::ScriptClock::delay(40+random(31))-1;
             else if(pause>0)--pause;
             else{
-                walkTiny({149+random(5),124+random(5)});
-                pause=-1;
+                walkTiny({149+random(5),124+random(5)},map);
+                // En la barca el intento de marcha sin camino pasa por dos
+                // ciclos de LS 200 en 0028 antes de sortear la demora.
+                pause=tinyWalk.trail.destination==16&&map.areas.front().blocked()?
+                    -isla::ScriptClock::cycles(2):-1;
             }
         }
         moveTiny();

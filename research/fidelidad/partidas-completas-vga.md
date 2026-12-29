@@ -160,3 +160,13 @@ python -B -X utf8 research/filas_vga.py build/trazas/H-CMO-continua.jsonl --rele
 ```
 
 [El contraste interno de Windows y WebAssembly](tripulaciones-1.3.15.json) compara 3.036 cambios de sala en los seis órdenes de reclutamiento con dos finales, 179 conexiones distintas y 36 recargas. Es una medición de reproducibilidad entre plataformas. Los 24 recorridos frente al original siguen abiertos hasta resolver las diferencias visuales, temporales y de estado.
+
+## Cruce de 1.3.16
+
+Las [24 parejas](parejas-1.3.16.csv) incluyen 6.360 capturas originales y 58.548 entradas del motor. El piloto guarda la cabeza del navegante antes de desandar la cueva y reconoce el brazo de la entrada fija incluso cuando la cabeza señala en esa dirección. Se reprodujeron las 24 trazas completas. En las 3.132 marcas se conservan la sala lógica, los reclutas, el saldo y el orden del inventario. La posición, orientación y cámara coinciden en 2.802, 414 más que en la medición anterior. El rango de tiempos acumulados va de −406,78 a +461,99 segundos en el motor respecto a la copia. Los dos registros globales de azar siguen siendo distintos en las 3.132 comparaciones.
+
+Las 330 diferencias de posición se reparten entre el fuerte, la presa, la fuga y la terraza (96), las cinco entregas de fruta (120), la explanada, la nariz y el balanceo (72), la entrega de la llave (24) y la entrada del laberinto (18). Hay que distinguir el desplazamiento del jugador de los casos en que el piloto elige otro destino. En el laberinto puede tocar una entrada distinta según el estado del generador. El retrato de LF 86 incluye la coordenada del actor y el punto que se ve tras la proyección en la sala. Se conserva la primera en `x_mundo_isla` e `y_mundo_isla`.
+
+El [cotejo visual](imagenes-1.3.16.csv) vuelve a cubrir 44 ubicaciones. En 128 parejas coincide toda la zona superior y en 1.618 coincide el panel. Las coincidencias de pantalla completa pasan de 86 a 84. Se ha ganado una en la tienda. Quedan 158 píxeles distintos en las marcas `jarra` y `cosquillas_2` de T-MCO continua y 152 en `boda_2` de H-CMO con recargas. Ninguno está en la zona del puntero. Los comandos de la sección anterior generan los ficheros de nuevo. El informe local se abre en `build/imagenes46/index.html` al dar a la herramienta ese directorio de salida.
+
+La [comprobación en Windows y WebAssembly](tripulaciones-1.3.16.json) incluye seis órdenes de reclutamiento, los dos finales y 36 recargas internas. El [censo](rutas-1.3.16.json) comprueba además las 47 conexiones del bosque y el regreso por las 58 entradas de las 24 composiciones del laberinto. Estas dos últimas pruebas son internas.

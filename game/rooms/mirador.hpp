@@ -4,6 +4,12 @@
 #include "engine/core/script_clock.hpp"
 #include "recursos.hpp"
 namespace lookout {
+inline int chapterDuration(){
+    // LS 200 consulta el sonido una vez por ciclo, tras ceder el control.
+    constexpr int poll=isla::ScriptClock::cycles(1);
+    const int duration=(chapterMusic.length*30+chapterMusic.rate-1)/chapterMusic.rate;
+    return std::max(1,(duration+poll-1)/poll)*poll;
+}
 class Mirador {
     static constexpr int top=0;
     isla::RoomWalk lookoutPath;
@@ -64,6 +70,7 @@ private:
                 int characters=0;
                 for(const auto& row:openingLines())characters+=int(row.size());
                 remaining=isla::TextSpeed::ticks(characters);
+                openingDurations.push_back(remaining);
                 while(remaining>0){
                     co_yield 1;
                     --remaining;
@@ -90,6 +97,9 @@ public:
     std::u32string line;
     int remaining=0,speechTicks=0;
     bool freeWalk=false,stairsReached=false,openingStarted=false;
+    int openingSteps=0;
+    bool openingSkipped=false;
+    std::vector<int> openingDurations;
     Sequence openingScene=introduction();
     // LS 203 inicia la primera pausa al entrar en la sala.
     Mirador(){openingScene.advance();}
@@ -109,10 +119,7 @@ public:
     }
     void resetLookoutPath(){lookoutPath.reset(hero,scene);}
     void click(Point p){
-        if(!freeWalk&&!openingScene.done()){
-            if(speaker)remaining=0;
-            return;
-        }
+        if(!freeWalk&&!openingScene.done())return;
         if(p.y>=top&&p.y<top+background.height){
             walkTo({p.x,p.y-top});
             stairsReached=false;
@@ -124,7 +131,10 @@ public:
         if(speaker)++speechTicks;
         if(speaker==&hero&&before!=hero.facing)speechTicks=0;
         guard.step();fire.step();
-        if(!freeWalk)openingScene.advance();
+        if(!freeWalk&&!openingScene.done()){
+            ++openingSteps;
+            openingScene.advance();
+        }
     }
     void drawFire(){
         // El actor 3 repite las cuatro celdas del traje 48 una vez por ciclo.

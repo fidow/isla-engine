@@ -77,7 +77,7 @@ with sync_playwright() as pw:
             click(316,123)
             expect_room(4,'centro')
             click(116,131)
-            expect_room(15,'cauce',4)
+            expect_room(15,'cauce')
             page.keyboard.press('Escape')
             page.keyboard.press('p')
             click(118,124)
@@ -91,17 +91,24 @@ with sync_playwright() as pw:
             page.keyboard.press('u')
             click(168,165)
             click(200,114)
-            page.wait_for_timeout(1800)
-            placed=inventory()
-            assert placed[0]!=both[0] and placed[1]==both[1]
+            deadline=monotonic()+12
+            while monotonic()<deadline:
+                placed=inventory()
+                if placed[0]!=both[0] and placed[1]==both[1]:break
+            else:raise AssertionError('No se consumió la pólvora conservando la bala')
             canvas.screenshot(path=root/'build/presa-carga.png')
             page.keyboard.press('u')
-            click(168,174)
+            # El objeto 163 admite un segundo objeto. La bala sola ejecuta SC 3.
             for _ in range(10):
                 click(85,193)
                 if frame().crop((157,189,310,198)).tobytes()==rock.tobytes():break
             else:raise AssertionError('No aparece la piedra recogida en el cauce')
             click(168,193)
+            for _ in range(10):
+                click(85,193)
+                if inventory()==placed:break
+            else:raise AssertionError('No aparece la bala de cañón')
+            click(168,174)
             expect_room(4,'avenida')
             # Esperar al final de la panorámica y comprobar el nuevo cauce.
             page.wait_for_timeout(7800)

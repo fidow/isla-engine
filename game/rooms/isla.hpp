@@ -2,6 +2,7 @@
 #include "engine/animation/actor.hpp"
 #include "engine/animation/room_walk.hpp"
 #include "engine/core/script_clock.hpp"
+#include "engine/graphics/palette_cycle.hpp"
 #include "recursos.hpp"
 #include <optional>
 #include "engine/core/random.hpp"
@@ -304,18 +305,23 @@ class CablePalette {
     std::array<Color,256> colors{};
     int tick=-1;
 public:
+    // CC 1 permanece activo aunque no se use la paleta opcional de LS 200.
+    int colorTime=0;
     bool active()const{return tick>=0;}
-    void stop(){tick=-1;}
+    void stop(){tick=-1;colorTime=0;}
     void toggle(){tick=active()?-1:0;}
     void step(){
+        colorTime=(colorTime+1)%half;
         if(active())tick=(tick+1)%(2*half);
     }
     int highlight()const{return active()?12:13;}
     const Color* apply(const Color* original){
-        if(!active())return original;
         std::copy_n(original,colors.size(),colors.begin());
-        colors[13]=original[tick<half?14:12];
-        colors[10]=original[tick<half?12:14];
+        isla::paletteCycle<163,164>(colors.data(),1+colorTime/ScriptClock::cycles(1));
+        if(active()){
+            colors[13]=original[tick<half?14:12];
+            colors[10]=original[tick<half?12:14];
+        }
         return colors.data();
     }
 };

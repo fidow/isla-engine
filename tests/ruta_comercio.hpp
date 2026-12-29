@@ -353,7 +353,8 @@ static void checkStanObjects(){
     game->talk.pages.clear();
     auto& yard=game->yard;
     yard.met=true;
-    auto depart=[&](const char* required,const char* absent){
+    auto depart=[&](const char* required,const char* absent,bool track=false){
+        if(track)game->location=Location::Shipyard;
         yard.leave(game->hero);
         bool has=false;
         while(!yard.pages.empty()){
@@ -363,12 +364,16 @@ static void checkStanObjects(){
             yard.pages.advance();
         }
         CHECK(has);
-        for(int i=0;i<200&&yard.busy();++i)yard.step(game->hero,game->screen,game->shop,game->purse);
+        for(int i=0;i<200&&yard.busy();++i){
+            if(track)game->step();
+            else yard.step(game->hero,game->screen,game->shop,game->purse);
+        }
         CHECK(!yard.busy()&&yard.card&&yard.compass);
         std::stringstream stream;
         yard.write(stream,game->purse);
         Yard restored;
         CHECK(restored.read(stream,game->purse)&&yard.cards()==restored.cards());
+        CHECK(yard.cardSlots()==restored.cardSlots());
     };
     depart("souvenir","tooMany");
     for(int count=2;count<=5;++count){
@@ -409,7 +414,38 @@ static void checkStanObjects(){
     }
     game->step();
     CHECK(!yard.cards()&&!yard.card&&yard.compass&&!yard.locked());
-    depart("forgot","souvenir");CHECK(yard.cards()==1);
+    auto order=[&]{
+        std::ostringstream out;
+        game->writeTownOrder(out);
+        return out.str();
+    };
+    CHECK(yard.cardSlots()==4&&order()==" @MELEEORDER 5 800 683 683 683 683");
+    game->townList=true;
+    for(auto& slot:game->inventorySlots())CHECK(slot.id!=683);
+    {
+        std::ostringstream out;
+        yard.write(out,game->purse);
+        auto saved=out.str();
+        auto slash=saved.find("/4");
+        CHECK(slash!=std::string::npos);
+        for(auto bad:{"/0","/-1","/76","/x"}){
+            std::istringstream input(std::string(saved).replace(slash,2,bad));
+            Yard invalid;
+            CHECK(!invalid.read(input,game->purse));
+        }
+        std::istringstream input(saved);
+        CHECK(yard.read(input,game->purse)&&!yard.cards()&&yard.cardSlots()==4);
+    }
+    depart("forgot","souvenir",true);
+    CHECK(yard.cards()==1&&yard.cardSlots()==5);
+    CHECK(order()==" @MELEEORDER 6 800 683 683 683 683 683");
+    for(int count=2;count<=5;++count){
+        depart("thanks","tooMany",true);
+        CHECK(yard.cards()==count&&yard.cardSlots()==count+4);
+    }
+    depart("tooMany","thanks",true);
+    CHECK(yard.cards()==5&&yard.cardSlots()==9);
+    CHECK(order()==" @MELEEORDER 10 800 683 683 683 683 683 683 683 683 683");
 
     for(bool ship:{false,true}){
         auto visit=debug::create(debug::destinations[ship?debug::Cabin:debug::GuideStart]);
@@ -435,6 +471,13 @@ static void checkStanObjects(){
             auto card=std::find(bag.begin(),bag.end(),683);
             CHECK(std::count(bag.begin(),bag.end(),683)==2&&bag.end()-card>=3&&
                   card[1]==800&&card[2]==683);
+            copy->yard.remnants=4;
+            CHECK(copy->restoreTownOrder({800,683,683,683,683,683,683}));
+            copy=loadGame(saveGame(*copy));
+            CHECK(copy&&copy->yard.cards()==2&&copy->yard.cardSlots()==6);
+            std::ostringstream out;
+            copy->writeTownOrder(out);
+            CHECK(out.str()==" @MELEEORDER 7 800 683 683 683 683 683 683");
         }
         auto& run=*visit;
         auto& text=ship?run.talk.pages:run.landing.text;

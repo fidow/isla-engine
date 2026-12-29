@@ -12,7 +12,7 @@ Cada R conserva el alcance de [la ficha anterior](fidelidad/cierre-isla.md). Una
 
 ## R23 y R200 · marcha y seguimiento
 
-**Corregido y comparado.** [Sonda](auditoria_mapa.py) y [motor de contraste](auditoria_mapa.cpp). A pie el protagonista daba un paso de mapa en cada actualización de 30 Hz. Un ciclo del original dura tres de estas actualizaciones. También se aplicaba la misma marcha al clic libre y al punto de aproximación de un objeto. En 80 recorridos se compararon 9.904 ciclos en los cinco mapas, siete sectores y los 14 bordes a pie de SC 34. La proyección respeta las cajas cerradas al entrar. Se cubren el río, las prioridades de selección y el caso de la zona 14, donde el actor puede detenerse tras dos ciclos.
+**Corregido y comparado.** [Sonda](auditoria_mapa.py) y [motor de contraste](auditoria_mapa.cpp). A pie el protagonista daba un paso de mapa en cada actualización de 30 Hz. Un ciclo del original dura tres de estas actualizaciones. También se aplicaba la misma marcha al clic libre y al punto de aproximación de un objeto. En 80 recorridos se compararon 9.954 ciclos en los cinco mapas, siete sectores y los 14 bordes a pie de SC 34. La proyección respeta las cajas cerradas al entrar. Se cubren el río, las prioridades de selección y el caso de la zona 14, donde el intento de marcha sin camino consume dos ciclos antes de continuar con la salida en el tercero.
 
 **Corregido y comparado.** En el claro se combinan SC 2 y SC 43. Tras las salidas 279 y 280 se ejecutan juntos SC 43, LS 202 y LS 200. Las 112 combinaciones cubren ambas puertas, uno a cuatro plátanos y dos órdenes de ranuras. Hay 64 casos desde (151,126) y 48 desde (149,125), con 2.072 ciclos en el claro y 14.560 en la selva. Se cotejan posición, orientación, continuidad de SC 43 y ambos registros de azar. En 50 casos el mono abandona el seguimiento y en 62 continúa. LS 200 puede sortear y esperar incluso cuando SC 43 sigue activo. El sorteo y el paso del actor no tienen por qué ocurrir a la vez. Al partir de (151,126), la fase inicial permite un paso extra del mono al salir por la izquierda. Hay 21 ciclos hasta esa salida frente a 16 hacia la derecha.
 
@@ -84,6 +84,12 @@ Cada R conserva el alcance de [la ficha anterior](fidelidad/cierre-isla.md). Una
 ## R79 · llave y oreja
 
 **Comparación directa.** La [ruta de 277](auditoria_isla_directa.py) entra a LF 69 desde LF 12, usa la llave en (366,58) y devuelve el control en LF 12 con cámara 640 en (876,80). Se registra el vídeo y el máximo de los canales RGB. No se observó un cierre en esta ruta. El [ensayo de la oreja](oreja.md) y la ejecución del original no descartan que LS 201 se invoque por un número calculado. El cierre sigue reservado a depuración. La gestión de la precarga del original no tiene equivalente en el motor.
+
+## R61 · costas y mapa
+
+**Corregido y comparado.** [Recorridos](auditoria_litoral.py) y [motor de contraste](auditoria_litoral.cpp). En la barca se aplicaba una actualización a 30 Hz donde la marcha avanza por ciclos de tres pasos. La clase 10 permite que el actor vaya al punto pulsado en el borde. El objeto 40 conserva su coordenada y orientación de acceso. La ejecución de SC 33 espera un ciclo desde que el protagonista se detiene. Esa espera también se ve al entrar [en la grieta](grieta.md). Las entradas proyectan la coordenada del actor sobre las cajas activas. Al dinamitar la presa, por ejemplo, la coordenada dada por el guion es (148,151), pero la posición final en LF 4 es (147,151), comprobada en el punto `isla_presa`.
+
+**Comparación directa.** 50 recorridos desde la partida, a pie y en la barca, con posición, orientación, ciclos y coordenadas estabilizadas después de cada transición. **Contraste con recursos y guiones.** 65 recorridos adicionales sobre siete sectores de mar con 2.306 ciclos y las 20 zonas de selección. Dos de los sectores de LF 4 se han ensayado por separado sin una ruta directa de entrada en la partida.
 
 ## R61 y R97 · límites de la medición
 

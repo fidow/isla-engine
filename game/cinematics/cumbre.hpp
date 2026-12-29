@@ -103,7 +103,8 @@ struct SeaBirds {
     }
     void draw(Screen& s,L room)const{
         if(previous==room&&limits(room))
-            for(auto& bird:birds)bird.render(s,0,255,false,false,nullptr,bird.path.empty()?28:27);
+            for(auto& bird:birds)bird.render(s,0,255,room==L::Beach||remoteBeach(room),false,
+                                              nullptr,bird.path.empty()?28:27);
     }
 };
 

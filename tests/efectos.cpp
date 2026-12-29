@@ -85,6 +85,46 @@ int main(int argc,char** argv){
         }
         return 0;
     }
+    // R133. Los registros de encendido se apagan en el relevo, pero la
+    // salida conserva la liberación incluso antes de la primera nota nueva.
+    {
+        auto level=[](Synth& s,int count)->double{
+            double power=0;
+            for(int i=0;i<count;++i){
+                auto v=s.sample();
+                CHECK(std::isfinite(v)&&std::abs(v)<1);
+                power+=v*v;
+            }
+            return 10*std::log10(power/count);
+        };
+        auto& ending=lookout::endingMusic;
+        auto& credits=lookout::creditsMusic;
+        Synth live;
+        live.start(&ending,ending.length);
+        live.transition(&credits);
+        CHECK(std::abs(level(live,882)+43.)<4);
+        CHECK(std::abs(level(live,3528)+47.5)<4);
+        const auto boundary=credits.at(Score::lead+2*credits.period)+54111;
+        // El segundo lector tiene 3.072 muestras de SDL aún sin consumir.
+        Synth queued;
+        live.start(&credits,boundary);
+        queued.start(&credits,boundary+3072);
+        live.transition(&lookout::shipMusic);
+        queued.transition(&lookout::shipMusic,0,3072);
+        Synth fresh;
+        fresh.start(&lookout::shipMusic);
+        double energy=0;
+        for(int i=0;i<4410;++i){
+            auto v=live.sample();
+            CHECK(v==queued.sample()&&fresh.sample()==0);
+            energy+=v*v;
+        }
+        CHECK(std::abs(10*std::log10(energy/4410)+24.)<4.);
+        live.transition(nullptr);
+        CHECK(!live.playing()&&live.hasVoices());
+        for(int i=0;i<Voice::maxTail;++i)live.sample();
+        CHECK(!live.hasVoices()&&live.sample()==0);
+    }
     // La carga reconstruye también las notas que ya estaban sonando.
     for(auto score:{&lookout::endingMusic,&lookout::creditsMusic}){
         Synth uninterrupted,restored;
@@ -173,6 +213,27 @@ int main(int argc,char** argv){
         CHECK(std::abs(level(effect0067,3)+35.67)<1.);
         CHECK(std::abs(level(effect0069,3)+16.32)<1.);
         CHECK(std::abs(level(effect0070,60)+27.21)<1.);
+    }
+    {
+        // Medianas de los primeros 500 ms de 52 fuegos en tres partidas.
+        // research/auditoria_sonido_mezcla.py separa los ataques sin música.
+        struct Firework{const Effect& effect;double peak,rms;};
+        const Firework fireworks[]={
+            {effect0017,-9.483,-19.966}, {effect0018,-9.826,-22.178},
+            {effect0019,-5.908,-16.943}, {effect0020,-5.753,-15.590}
+        };
+        for(const auto& fire:fireworks){
+            Effects track;
+            CHECK(track.play(fire.effect));
+            double peak=0,power=0;
+            for(int i=0;i<sampleRate/2;++i){
+                const double v=track.sample();
+                peak=std::max(peak,std::abs(v));
+                power+=v*v;
+            }
+            CHECK(std::abs(20*std::log10(peak)-fire.peak)<1.);
+            CHECK(std::abs(10*std::log10(power/(sampleRate/2))-fire.rms)<.75);
+        }
     }
     {
         // Los dos ataques de AD 10 se distinguen en la señal del cable.

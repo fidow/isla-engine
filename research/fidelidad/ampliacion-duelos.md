@@ -119,3 +119,17 @@ python -B -X utf8 research/recorrido_vga_viajeros.py build/isla.exe --inicio bui
 ```text
 python -B -X utf8 research/recorrido_vga_gimnasio.py build/auditoria_sonido.exe build/partidas/H-CMO-continua-f
 ```
+
+## R117. Veinte salas del bosque
+
+La [comparación de LF 58](bosque-vga.md) detalla por sala las capas, los verbos, los caminos, los retornos y las pruebas de imagen a seis bits.
+
+## R91. Las dos preguntas de la máquina
+
+**Corregido y comparado.** El [registro de las dos preguntas](../recorrido_vga_preguntas.json) recoge el estado, las capas visibles por traje y las huellas de las tres imágenes. En cada pregunta se encontraron 1.219 píxeles diferentes dentro del rectángulo (115,68)–(229,124). Tras conservar las capas del último golpe y de la parada, las dos vistas completas de la sala coinciden en sus 46.080 píxeles.
+
+Para repetirlo, desde la partida VGA tras las compras, pasar el peaje con el arenque, entrar por 593 al gimnasio, pulsar el botón derecho en (135,73) y elegir seis veces la primera línea en la puerta. Al terminar el último golpe, esperar la primera pregunta, retirar el cursor al panel (90,180) y tomar la vista. Elegir la respuesta 2 y repetir en la segunda pregunta. En ambos casos se lee sala 60, posición (134,123), orientación 0, cámara 0 y saldo 173. Las dos vistas se tomaron de nuevo a partir de la partida H-CMO continua en los cuadros VGA 124002 y 126564.
+
+Para las capas, leer las apariciones de los actores 1 y 3 en la tabla DS 6910h con paso de 130 bytes y consultar su trazado con [capas_marcha.py](../capas_marcha.py). Quedan cuatro capas activas en el traje 44 y nueve en el 107. La acción 16 llega al séptimo cuadro. La 15 termina de mover dos capas durante la primera frase. Las acciones 4 y 5 de la boca conservan las demás.
+
+Las huellas SHA-256 usan las primeras 144 filas en orden de barrido. Cada píxel ocupa cuatro bytes little endian con valor `(R6 << 12) | (G6 << 6) | B6`, donde cada canal RGB de ocho bits se desplaza dos posiciones a la derecha. Para verificarlo en el motor, ejecutar [tests/pueblo.cpp](../../tests/pueblo.cpp). La prueba `checkLastPose` evalúa las dos vistas con FNV-1a de 64 bits, una operación por píxel con el mismo valor, y exige `15067056881176781286`. El panel de opciones y el tiempo de espera del jugador quedan fuera de esta medida.

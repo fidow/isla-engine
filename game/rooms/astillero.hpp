@@ -1,5 +1,7 @@
 #pragma once
 #include "engine/core/random.hpp"
+#include "engine/animation/room_walk.hpp"
+#include "engine/graphics/camera.hpp"
 #include "game/rooms/vudu.hpp"
 #include "game/rooms/tienda.hpp"
 #include "game/puzzles/stan.hpp"
@@ -28,14 +30,19 @@ struct Yard:BranchDialogue {
     Actor stan{seller,{325,118},Left,{}};
     Bargain trade;
     bool met=false,card=false,compass=false,unlimited=false;
-    // Var[277] cuenta las tarjetas. Cada una ocupa una fila con el mismo OC 683.
-    int copies=0,cardFire=0;
+    // Var[277] se reinicia al quemarlas. El directorio de 80 puestos
+    // solo elimina la primera referencia a 683. Las demás conservan
+    // su posición y vuelven a verse cuando el dueño vuelve a ser 1.
+    static constexpr int maxRemnants=80-5;
+    int copies=0,cardFire=0,remnants=0;
     int cards()const{return card?std::max(1,copies):0;}
+    int cardSlots()const{return remnants+cards();}
     void fireStep(Actor& hero){
         if(cardFire<0){
             hero.pose=10;hero.tick=0;
             cardFire=isla::ScriptClock::cycles(2);
         }else if(!--cardFire){
+            remnants=std::clamp(cardSlots()-1,0,maxRemnants);
             card=false;copies=0;hero.pose=0;hero.tick=0;
         }else ++hero.tick;
     }
@@ -53,8 +60,11 @@ struct Yard:BranchDialogue {
     isla::ScriptRandom budgetDraw;
     int boat=0,coins=0;
     bool chicken=false;
-    enum class Phase { Idle, Greeting, Tour, Inspect, Budget, Negotiate, Extras, Offers,
-                       LastChance, Departure, Sale, Resume };
+    enum class Phase { Idle, Greeting, Invitation, Preview, Tour, Follow, Inspect, Budget,
+                       Negotiate, Extras, Offers, Discount, LastChance, BackToBoat, Departure,
+                       Sale, Returning, Resume };
+    enum class SaleBeat { Deal, Ask, HandOver, Receipt, Goodbye, AtDoor, Exit, End };
+    SaleBeat sale=SaleBeat::Deal;
     Phase phase=Phase::Idle;
     bool busy()const{return phase!=Phase::Idle;}
     bool bought()const{return trade.purchased();}
@@ -64,6 +74,7 @@ struct Yard:BranchDialogue {
         if(revisits||declinedCash||budgetDraw!=isla::ScriptRandom{}||cards()>1)
             out<<':'<<revisits<<':'<<declinedCash<<':'<<budgetDraw.first<<':'<<budgetDraw.second;
         if(cards()>1)out<<':'<<cards();
+        if(remnants)out<<'/'<<remnants;
         trade.write(out);
     }
     bool read(std::istream& in,Purse& purse){
@@ -83,6 +94,11 @@ struct Yard:BranchDialogue {
                 if(!card||!(in>>copies)||copies<2||copies>5)return false;
             }
             if(!(seen&7)&&(copies<=1||revisits||declinedCash||budgetDraw!=isla::ScriptRandom{}))return false;
+        }
+        remnants=0;
+        if(in.peek()=='/'){
+            in.get();
+            if(!compass||!(in>>remnants)||remnants<1||remnants>maxRemnants)return false;
         }
         if(!trade.read(in))return false;
         if((cashShown|chickenShown|noteShown)&~(seen&7))return false;
@@ -106,12 +122,23 @@ struct Yard:BranchDialogue {
         for(auto& text:result)text=amount(text,coins);
         return result;
     }
+    // SC 56. El movimiento de ambos actores usa la escala del área actual.
+    // walkActorToObject ajusta el acceso al suelo antes de ordenar la marcha.
+    static Point objectFeet(Point access){return isla::walkTarget(scene.map,access).point;}
+    static constexpr Point boats[]={{550,105},{370,65},{430,45}};
+    static constexpr Point moorings[]={approach678,approach674,approach675};
+    static constexpr int tourCamera=456-160;
+    isla::RoomWalk heroRoute,stanRoute;
+    isla::FollowCamera following;
+    int lead=0;
     void enter(Actor& hero,bool eligible,Purse& purse,bool hasChicken){
         if(!eligible||bought())return;
         if(!met)purse.spentFlags.fill(false); // SC 56, 0192–01FC
         coins=purse.balance;chicken=hasChicken;
-        stan.pos={325,118};stan.walk(scene.map,{98,122});
-        hero.walk(scene.map,{61,122});
+        following={};lead=0;
+        stan.pos={325,118};stan.facing=Front;
+        stanRoute.reset(stan,scene);stanRoute.go(stan,scene,{98,122},Left);
+        heroRoute.reset(hero,scene);heroRoute.go(hero,scene,{61,122},Right);
         phase=Phase::Greeting;
         say("hey");
     }
@@ -130,15 +157,57 @@ struct Yard:BranchDialogue {
         if(shop.hasCredit()&&!(noteShown&flag))menu.push_back("creditNote");
         menu.push_back("reconsider");
     }
-    void inspect(Actor& hero,int index,bool resume=false){
-        constexpr Point positions[]={{550,105},{370,65},{430,45}};
-        constexpr Point targets[]={approach678,approach674,approach675};
+    void inspect(int index,bool resume=false){
         boat=index;
-        phase=resume?Phase::Resume:Phase::Inspect;
-        if(!resume&&std::max(std::abs(stan.pos.x-targets[index].x),std::abs(stan.pos.y-targets[index].y))>1)
+        phase=resume?Phase::Returning:Phase::Follow;
+        Point target=objectFeet(moorings[index]);
+        if(!resume&&stan.pos!=moorings[index]&&
+           std::max(std::abs(stan.pos.x-target.x),std::abs(stan.pos.y-target.y))>1)
             say("follow");
-        stan.walk(scene.map,targets[index]);
-        hero.walk(scene.map,positions[index]);
+    }
+    // El primer paseo termina en el centro 456. Los tres barcos mantienen
+    // ese plano. Al volver con una oferta pendiente, Guybrush va directamente
+    // al Sea Monkey y la cámara lo sigue en franjas de ocho píxeles.
+    void walkPair(Actor& hero){
+        const bool preview=phase==Phase::Invitation;
+        const bool resume=phase==Phase::Returning;
+        phase=preview?Phase::Preview:resume?Phase::Resume:Phase::Inspect;
+        const int pauses[]={8,10,10};
+        lead=preview?isla::ScriptClock::cycles(6):
+             resume?isla::ScriptClock::delay(30):isla::ScriptClock::cycles(pauses[boat]);
+        stanRoute.reset(stan,scene);
+        stanRoute.go(stan,scene,preview?Point{425,104}:objectFeet(moorings[boat]),
+                     preview||!boat?Left:Front);
+        heroRoute.reset(hero,scene);
+    }
+    void finishTour(Actor& hero){
+        if(phase==Phase::Preview){
+            hero.facing=Right;stan.facing=Left;
+            say(seen&2?"next":"tell");tour();
+        }else{
+            hero.facing=Back;stan.facing=Front;
+            say("business");pitch();
+        }
+    }
+    void skip(Actor& hero,Screen& screen){
+        pages.clear();
+        if(phase==Phase::Sale){
+            // SC 56, 3E6C. No se recoloca al comprador al usar Escape.
+            heroRoute.reset(hero,scene);stanRoute.reset(stan,scene);
+            hero.pose=0;sale=SaleBeat::End;
+            return;
+        }
+        // Los dos bloques con beginOverride colocan a los actores en el
+        // destino y fijan la cámara, incluso al reanudar la negociación.
+        if(phase!=Phase::Invitation&&phase!=Phase::Returning)return;
+        bool preview=phase==Phase::Invitation;
+        phase=preview?Phase::Preview:Phase::Resume;
+        hero.pos=preview?Point{370,104}:isla::walkTarget(scene.map,boats[2]).point;
+        stan.pos=preview?Point{425,104}:objectFeet(objectFeet(moorings[2]));
+        heroRoute.reset(hero,scene);stanRoute.reset(stan,scene);
+        screen.camera=tourCamera;
+        lead=0;
+        finishTour(hero);
     }
     void present(const store::Shop& shop,const Purse& purse){
         if(seen&(1<<boat)){
@@ -200,7 +269,7 @@ struct Yard:BranchDialogue {
             }else{
                 say(n==0?"quality":n==1?"affordableReply":"fear");say("perfect");
             }
-            inspect(hero,n);return;
+            inspect(n);return;
         }
         if(phase==Phase::Budget){
             int flag=1<<boat;
@@ -235,13 +304,16 @@ struct Yard:BranchDialogue {
                 menu={last==2000?"repeatTwo":"two",last==3000?"repeatThree":"three",
                       last==4000?"repeatFour":"four",last==5000?"repeatFive":"five","thinkAgain"};
             }else if(trade.walkAway()){
-                tell({"wait","bitter","agreement"});phase=Phase::LastChance;menu={"maybe","leaving"};
+                // 3884. Al desistir, Guybrush ya baja hasta el barco vikingo.
+                heroRoute.reset(hero,scene);heroRoute.go(hero,scene,objectFeet(approach674),Back);
+                tell({"wait","bitter","agreement"});phase=Phase::Discount;
             }else{say("fine");leave(hero);}
             return;
         }
         if(phase==Phase::LastChance){
             if(n){leave(hero);return;}
-            say("agreed");pitch();return;
+            heroRoute.reset(hero,scene);heroRoute.go(hero,scene,boats[2],Back);
+            say("agreed");phase=Phase::BackToBoat;return;
         }
         if(phase==Phase::Extras){
             if(n==2){say("whereWereWe");pitch(false);return;}
@@ -260,35 +332,92 @@ struct Yard:BranchDialogue {
             pitch();return;
         }
         static constexpr const char* reactions[]={"rejectTwo","rejectThree","rejectFour","rejectFive"};
-        say(reactions[n]);tell({"sold","presents","takeIt","gladGone","handNote","thanksNote"});
-        if(!compass){
-            say("rememberMe");say("saleCompass",true);say("saleMagnetic");say("salePortrait",true);say("saleCorrect");
+        say(reactions[n]);tell({"sold","presents","takeIt"});
+        phase=Phase::Sale;sale=SaleBeat::Deal;
+    }
+    // SC 56, 3ADA–3ED2. Stan baja a cobrar, Guybrush sale a su encuentro
+    // y Stan vuelve a despedirse desde el extremo de la pasarela.
+    void finishSale(Actor& hero,store::Shop& shop){
+        switch(sale){
+        case SaleBeat::Deal:
+            stanRoute.reset(stan,scene);stanRoute.go(stan,scene,objectFeet(approach674),Right);
+            say("gladGone");sale=SaleBeat::Ask;break;
+        case SaleBeat::Ask:
+            say("handNote");sale=SaleBeat::HandOver;break;
+        case SaleBeat::HandOver:
+            heroRoute.reset(hero,scene);
+            heroRoute.go(hero,scene,objectFeet({stan.pos.x+8,stan.pos.y}),Front);
+            sale=SaleBeat::Receipt;break;
+        case SaleBeat::Receipt:
+            say("thanksNote");
+            if(!compass){
+                say("rememberMe");say("saleCompass",true);say("saleMagnetic");say("salePortrait",true);say("saleCorrect");
+            }
+            tell({"inform","meet","goodDeal","pleasure"});
+            sale=SaleBeat::Goodbye;break;
+        case SaleBeat::Goodbye:
+            stanRoute.reset(stan,scene);stanRoute.go(stan,scene,{362,87},Back);
+            sale=SaleBeat::AtDoor;break;
+        case SaleBeat::AtDoor:
+            tell({"sucker","seeYou"});sale=SaleBeat::Exit;break;
+        case SaleBeat::Exit:
+            // 3EBD vuelve a 2540. Stan cruza hasta la puerta antes de desaparecer.
+            stanRoute.reset(stan,scene);stanRoute.go(stan,scene,{218,85});
+            sale=SaleBeat::End;break;
+        case SaleBeat::End:
+            shop.redeemed=compass=true;phase=Phase::Idle;break;
         }
-        tell({"inform","meet","goodDeal","pleasure","sucker","seeYou"});
-        phase=Phase::Sale;
     }
     bool step(Actor& hero,Screen& screen,store::Shop& shop,const Purse& purse){
         wrapCurrent(screen,hero,stan);
-        stan.step();hero.step();pages.step();
-        int goal=std::clamp(hero.pos.x-160,0,320);
-        screen.camera+=std::clamp(goal-screen.camera,-8,8);
-        if(!hero.path.empty()||!stan.path.empty()||speaking()||screen.camera!=goal)return false;
-        hero.facing=Right;stan.facing=Left;
+        pages.step();
+        if(phase==Phase::Departure){
+            stan.step();hero.step();
+            int goal=std::clamp(hero.pos.x-160,0,320);
+            screen.camera+=std::clamp(goal-screen.camera,-8,8);
+            if(!hero.path.empty()||!stan.path.empty()||screen.camera!=goal)return false;
+        }else{
+            if(stanRoute.moving(stan))stanRoute.step(stan,scene);
+            if(lead>0){
+                if(!--lead){
+                    const bool preview=phase==Phase::Preview;
+                    heroRoute.go(hero,scene,preview?Point{370,104}:boats[boat],
+                                 preview||!boat?Right:Back);
+                }
+                return false;
+            }
+            if(heroRoute.moving(hero))heroRoute.step(hero,scene);
+            if(phase==Phase::Preview)
+                following.stepWithin(screen.camera,hero.pos.x,tourCamera,tourCamera);
+            else if(phase==Phase::Resume)
+                following.step(screen.camera,hero.pos.x,scene.background.width);
+            if(heroRoute.moving(hero)||stanRoute.moving(stan)||
+               (phase==Phase::Preview&&screen.camera!=tourCamera))return false;
+        }
+        if(speaking())return false;
         if(phase==Phase::Greeting){
-            if(pitches){say("returned");inspect(hero,2,true);}
+            hero.facing=Right;stan.facing=Left;
+            if(pitches){say("returned");inspect(2,true);}
             else{
                 if(met)say("glad");
                 else tell({"introduce","type","big","small","fast","slow","anything","getIt","offer","satisfied","happy"});
-                tell({"look","range","tour"});tour();
+                tell({"look","range","tour"});phase=Phase::Invitation;
             }
             met=true;
-        }else if(phase==Phase::Inspect)present(shop,purse);
-        else if(phase==Phase::Resume){say("business");pitch();}
+        }else if(phase==Phase::Invitation||phase==Phase::Returning||phase==Phase::Follow)
+            walkPair(hero);
+        else if(phase==Phase::Preview||phase==Phase::Resume)finishTour(hero);
+        else if(phase==Phase::Inspect){
+            hero.facing=boat?Back:Right;stan.facing=boat?Front:Left;
+            present(shop,purse);
+        }
         else if(phase==Phase::Departure){
             copies=std::min(5,cards()+1);
             card=compass=true;phase=Phase::Idle;return true;
         }
-        else if(phase==Phase::Sale){shop.redeemed=compass=true;phase=Phase::Idle;}
+        else if(phase==Phase::Discount){phase=Phase::LastChance;menu={"maybe","leaving"};}
+        else if(phase==Phase::BackToBoat)pitch();
+        else if(phase==Phase::Sale)finishSale(hero,shop);
         return false;
     }
     // OC 680 y 681. Ambos accesos se extienden más allá de la zona transitable.

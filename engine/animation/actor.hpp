@@ -62,8 +62,10 @@ struct Actor {
             return time;
         }
     };
-    void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,int overlay=0,int expression=0,OverlayTime overlayTick=-1)const{
-        renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,overlay,expression,{},true,overlayTick);
+    void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,
+                int overlay=0,int expression=0,OverlayTime overlayTick=-1,bool rightStrip=false)const{
+        renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,
+                      overlay,expression,{},true,overlayTick,{},{},rightStrip);
     }
     using ColorChanges=std::initializer_list<std::pair<Byte,Byte>>;
     void renderMode4(Screen& screen,ColorChanges changes,int top,int scale,int depth,bool talking=false,
@@ -117,7 +119,7 @@ struct Actor {
     void renderActions(Screen& screen,int top,int scale,int depth,const Costume& clothes,
                        int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0,
                        std::span<const int> extra={},bool includeMovement=true,OverlayTime overlayTick=-1,
-                       std::span<const ActionSample> previous={},ColorChanges mode4={})const{
+                       std::span<const ActionSample> previous={},ColorChanges mode4={},bool rightStrip=false)const{
         auto atlas=clothes.atlas;
         if(colors)atlas.colors=colors;
         // La tabla de 16 tintas pertenece a esta aparición, nunca al atlas compartido.
@@ -130,7 +132,7 @@ struct Actor {
         auto layers=sampleLayers(clothes,first,talking,overlay,expression,extra,includeMovement,overlayTick,previous);
         Point offset{};
         for(int index:layers)if(index>=0)
-            screen.draw(atlas,clothes.cells.at(index).positioned(offset),pos,facing==Left&&!clothes.keepOrientation,scale,top,depth);
+            screen.draw(atlas,clothes.cells.at(index).positioned(offset),pos,facing==Left&&!clothes.keepOrientation,scale,top,depth,-1,rightStrip);
     }
 };
 }

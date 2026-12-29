@@ -33,7 +33,8 @@ def match(frame,points,x,y,inks):
 
 def speech(message,ink):
     # En la cima, al llegar a (185,132) Herman se para en (155,132).
-    points=speech_pattern(message,130 if ink==14 else 160,132-80)
+    # El movimiento acaba dentro del margen de la cámara, que se queda en cero.
+    points=speech_pattern(message,155 if ink==14 else 185,132-80)
     def visible(frame):
         return all(frame.getpixel(p)==palette[ink if value==1 else 0] for p,value in points.items())
     return visible
@@ -95,11 +96,11 @@ with sync_playwright() as pw:
         window.pathHerman=[];
         window.timer=setInterval(()=>{
             ctx.drawImage(src,0,0,320,200);
-            const data=ctx.getImageData(65,105,90,39).data;
+            const data=ctx.getImageData(65,105,101,39).data;
             let count=0,x=0;
             for(let k=0;k<data.length;k+=4){
                 if(data[k]===color[0] && data[k+1]===color[1] && data[k+2]===color[2]){
-                    x+=65+(k/4)%90;
+                    x+=65+(k/4)%101;
                     count++;
                 }
             }
@@ -111,7 +112,8 @@ with sync_playwright() as pw:
     tap(185,132)
     wait('Saludo de la cima',speech(lines['herman0050'][0],14),18)
     path=page.evaluate('()=>{clearInterval(timer);return pathHerman}')
-    assert path and min(path)<108 and max(path)>119 and len(set(path))>=4,path
+    # Centro de la tinta del traje al entrar en X=120 y detenerse en X=155.
+    assert path and 117<=path[0]<=123 and 150<=path[-1]<=158 and len(set(path))>=8,path
     for text in lines['herman0073']:
         tap(40,40)
         wait(text,speech(text,14))
@@ -122,6 +124,8 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     wait('Vuelve la barra de acciones',lambda im:match(im,letters('Abrir'),2,153,(palette[2],)))
     page.keyboard.press('l')
-    wait('Se puede seleccionar Mirar',lambda im:match(im,letters('Mirar'),100,162,(palette[11],)))
+    # La orden seleccionada se muestra centrada en la línea de comandos.
+    width=sum(glyphs[ch]['w'] for ch in 'Mirar')
+    wait('Se puede seleccionar Mirar',lambda im:match(im,letters('Mirar'),(320-width)//2,144,(palette[3],)))
     assert not errors,errors
     browser.close()

@@ -5,6 +5,7 @@
 #include <set>
 using namespace lookout;
 #define CHECK(x) do{if(!(x)){std::cerr<<"Error "<<__LINE__<<" "<<#x<<"\n";std::exit(1);}}while(0)
+#include "guardado_agua.hpp"
 static int findTownRow(Coast& g,int id){
     for(int i=0;i<40&&g.townScroll;++i)g.key('q');
     for(int i=0;i<40;++i){
@@ -2789,6 +2790,7 @@ static void checkDuelControls(bool trace=false,bool imported=false){
         }
         auto game=std::make_unique<Coast>();
         auto& g=*game;
+        g.freeWalk=true;
         g.location=master?Location::Master:Location::Island;
         if(master)g.carla.phase=duel::carla::Visit::Phase::Duel;
         E& bout=master?g.carla.battle:g.road;
@@ -3239,9 +3241,143 @@ static int traceTreasure(bool layers=false,bool pixels=false){
 #include "ruta_comercio.hpp"
 #include "reloj_pueblo.hpp"
 
+// LF 58. Entradas y verbos observados con teclado y clic en la copia VGA.
+static void checkForestOrders(const Coast& base){
+    using enum woods::Line;
+    auto save=saveGame(base);
+    auto branch=[&]{
+        auto scene=loadGame(save);
+        CHECK(scene&&scene->location==Location::ForkTrail);
+        return scene;
+    };
+    auto order=[](Coast& scene,char key,int x,int y){
+        scene.key(key);
+        scene.click({x,y});
+        for(int i=0;i<480&&(scene.pending||!scene.hero.path.empty()||scene.signTicks);++i)scene.step();
+        CHECK(!scene.pending&&scene.hero.path.empty()&&!scene.signTicks);
+    };
+    {
+        auto scene=branch();
+        auto light=[&](Point p){
+            auto& actor=scene->fireflies.insects[0];
+            scene->fireflies.insects[1].glow=woods::Glow::Hidden;
+            actor.glow=woods::Glow::Hidden;
+            scene->draw();
+            auto pixels=scene->screen.pixels;
+            actor.pos=p;actor.glow=woods::Glow::Flash;
+            actor.elapsed=1;actor.leg.from=p;
+            scene->draw();
+            int changed=0;
+            for(int i=0;i<320*144;++i)changed+=pixels[i]!=scene->screen.pixels[i];
+            return changed;
+        };
+        // En 218 el árbol tapa la luz de (151,105) y la silueta del héroe
+        // solo deja ver el píxel izquierdo de la que pasa por (98,85).
+        CHECK(light({151,105})==0&&light({219,78})==5);
+        order(*scene,'w',89,111);
+        CHECK((scene->hero.pos==Point{102,110}));
+        CHECK(light({98,85})==1&&scene->screen.pixels[85*320+97]==scene->screen.inkColor(14));
+    }
+    for(int x:{144,248})for(char key:std::string("ogntplus")){
+        auto scene=branch();
+        const auto start=scene->hero.pos;
+        order(*scene,key,x,40);
+        if(key=='g'||key=='t'){
+            CHECK(scene->location==Location::ForkTrail&&scene->hero.pos==start);
+            CHECK(scene->actions.selected==(key=='g'?Verb::Give:Verb::Talk));
+        }else CHECK(int(scene->location)==215&&scene->entryObject==668);
+    }
+    for(int x:{8,256}){
+        auto scene=branch();
+        scene->vendor.owns=false;scene->forest.explored=false;
+        order(*scene,'w',144,40);
+        order(*scene,'w',x,x==8?72:40);
+        CHECK(int(scene->location)==215&&!scene->forest.explored);
+        CHECK(scene->hero.facing==Front&&scene->hero.pos==(x==8?Point{20,110}:Point{255,80}));
+        CHECK(!scene->talk.pages.empty()&&!scene->talk.pages.blocksInput());
+        CHECK(scene->talk.pages.current().text==woods::lines.at(x==8?lost:needMap).front());
+        order(*scene,'p',272,120);
+        CHECK(scene->forest.petal);
+        order(*scene,'p',272,120);
+        CHECK(!scene->talk.pages.empty()&&scene->talk.pages.current().text==woods::lines.at(already).front());
+    }
+    auto scene=branch();
+    scene->vendor.owns=true;
+    for(Point p:{Point{144,40},Point{8,72},Point{308,72},Point{8,72},Point{308,72}})
+        order(*scene,'w',p.x,p.y);
+    CHECK(int(scene->location)==204&&scene->entryObject==669);
+    order(*scene,'l',56,120);
+    CHECK(scene->forest.rootSeen&&scene->scriptsFrozen());
+    auto& pages=scene->talk.pages;
+    for(int i=0;i<1800;++i)scene->step();
+    for(auto line:{disk22,disk36,disk114}){
+        CHECK(!pages.empty()&&pages.current().text==woods::lines.at(line).front());
+        scene->draw();
+        auto pixels=scene->screen.pixels;
+        for(int y:{80,91})for(int x=0;x<320;++x)
+            CHECK(pixels[y*320+x]==scene->screen.inkColor(12));
+        auto random=scene->training.record.scriptRandom;
+        for(int i=0;i<200;++i)scene->step();
+        scene->draw();
+        CHECK(scene->screen.pixels==pixels&&scene->training.record.scriptRandom==random);
+        if(line==disk22)scene->key('a');
+        else scene->click({140,72},line==disk36);
+    }
+    for(int i=0;i<500;++i)scene->step();
+    CHECK(pages.empty()&&!scene->scriptsFrozen());
+    auto restored=loadGame(saveGame(*scene));
+    CHECK(restored&&restored->forest.rootSeen);
+    order(*restored,'l',56,120);
+    CHECK(!restored->talk.pages.empty()&&restored->talk.pages.current().text==woods::lines.at(ordinary).front());
+}
+
 // Sala 58, variante 209. LS 205 detiene música y giro, LS 203/204
 // cambian el puente y restauran el tema al final de la segunda espera.
 static void checkRavineSign(const Coast& base){
+    for(bool open:{false,true})for(char key:std::string("nsyuocpf")){
+        auto scene=loadGame(saveGame(base));
+        CHECK(scene);
+        scene->forest.ravineOpen=open;
+        scene->key(key);scene->click({184,112});
+        for(int i=0;i<200&&scene->pending;++i)scene->step();
+        CHECK(!scene->pending);
+        if(key=='n'||key=='s'||key=='y'||key=='u'){
+            CHECK(scene->signTicks&&scene->scriptsFrozen());
+            for(int i=0;i<84;++i)scene->step();
+            CHECK(!scene->signTicks&&scene->forest.ravineOpen!=open&&!scene->scriptsFrozen());
+            if(!open&&key=='n'){
+                CHECK((scene->hero.pos==Point{154,126}));
+                for(auto& light:scene->fireflies.insects)light.glow=woods::Glow::Hidden;
+                scene->draw();
+                auto hair=scene->screen.pixels[96*320+148];
+                auto& f=scene->fireflies.insects[0];
+                // Una luz que llega de la franja anterior aparece sobre el pelo
+                // al primer cruce. Si ya compartían la franja, queda tapada.
+                f.glow=woods::Glow::Fade;f.pos={148,96};f.elapsed=1;f.leg.from={139,94};
+                scene->draw();
+                CHECK(scene->screen.pixels[96*320+148]==scene->screen.inkColor(14));
+                CHECK(hair!=scene->screen.inkColor(14));
+                f.leg.from={141,94};
+                f.leg.velocity={9,2};
+                scene->draw();
+                CHECK(scene->screen.pixels[96*320+148]==hair);
+                // En 220, la franja de la luz que llega por la derecha
+                // alcanza la del hombro. En 209 mira de frente y no llega.
+                scene->hero.pos={89,120};scene->hero.facing=Left;
+                f.leg.from={106,94};f.leg.velocity={-8,-1};
+                CHECK(scene->fireflies.redrawsHero(scene->hero,255));
+                f.leg.velocity={-7,5};
+                CHECK(!scene->fireflies.redrawsHero(scene->hero,255));
+                scene->hero.pos={202,98};scene->hero.facing=Back;
+                f.leg.from={218,70};
+                CHECK(!scene->fireflies.redrawsHero(scene->hero,255));
+            }
+        }else{
+            CHECK(!scene->signTicks&&scene->forest.ravineOpen==open&&!scene->talk.pages.empty());
+            auto reply=key=='o'?"open":key=='p'?"take":"other";
+            CHECK(scene->talk.pages.current().text==replies::lines.at(reply).front());
+        }
+    }
     using namespace sounds;
     for(int route:{0,1,2,3}){
         auto scene=loadGame(saveGame(base));
@@ -4391,6 +4527,13 @@ int main(int argc,char** argv){
             auto& guide=copy->trail;
             guide.order(442,Verb::Walk);
             CHECK(guide.music);
+            // SC 64 espera en 85 mientras Guybrush atraviesa 38 desde 33.
+            // El controlador mantiene AD 114 durante los tres tramos.
+            for(auto here:{Location::Dock,Location::Lookout,Location::Island}){
+                copy->location=here;
+                CHECK(copy->music()==&trailMusic);
+            }
+            copy->location=run->location;
             guide.order(442,Verb::Look);
             CHECK(guide.music);
             guide.order(447,Verb::Walk);
@@ -4502,6 +4645,7 @@ int main(int argc,char** argv){
     walk(70,87,false,500);
     CHECK(game.location==ForkTrail);
     CHECK(game.previousRoom==Island&&game.entryObject==668);
+    checkForestOrders(game);
     CHECK(game.hero.pos==nearest(game.forest.get(218).room->map,{294,120}).point);
     auto trail=[&](int object,int destination){
         auto origin=game.location;
@@ -4560,6 +4704,7 @@ int main(int argc,char** argv){
     trail(669,206);
     trail(668,201);
     trail(666,64);
+    CHECK(game.entryObject==727&&game.hero.facing==Front);
     walk(300,110);
     walk(392-game.screen.camera,110,true,100);
     CHECK(!game.talk.pages.empty());
@@ -4908,9 +5053,23 @@ int main(int argc,char** argv){
         CHECK(black==6&&cards==114);
         CHECK(announced==104&&shift==12&&depart>=72&&rollSteps==111&&rollSounds==9&&solo==90&&strikes==360&&last==21&&contacts==156);
     }
-    CHECK(game.training.pages.empty());
+    auto checkLastPose=[&]{
+        // Tabla de capas VGA del traje 44 en la acción 16 y del 107 en
+        // las acciones 11, 15, 4 y 5. Las dos preguntas dejan la misma vista.
+        CHECK(game.training.pages.empty());
+        game.draw();
+        std::uint64_t hash=14695981039346656037ull;
+        for(int i=0;i<320*144;++i){
+            auto c=game.screen.pixels.at(i);
+            unsigned rgb=(((c>>18)&63)<<12)|(((c>>10)&63)<<6)|((c>>2)&63);
+            hash=(hash^rgb)*1099511628211ull;
+        }
+        CHECK(hash==15067056881176781286ull);
+    };
+    checkLastPose();
     checkTrainerExitClick(game,gym::Training::Menu::Farmer);
     choose(G::mother);
+    checkLastPose();
     checkTrainerExitClick(game,gym::Training::Menu::Skewer);
     choose(G::cowAgain);
     {
@@ -5567,6 +5726,7 @@ int main(int argc,char** argv){
     save();
     walk(110,90);
     CHECK(game.location==Foyer);
+    CHECK((game.hero.pos==Point{91,97}&&game.hero.facing==Front&&game.hero.path.empty()));
     for(auto& channel:game.estateState.tracks)CHECK(!channel.delay&&channel.frame==-1);
     checkFoyerForeground();
     checkOfficeEffects();
@@ -5843,8 +6003,10 @@ int main(int argc,char** argv){
     CHECK(game.location==Mansion);
     walk(110,90,false,350);
     CHECK(game.location==Foyer);
+    CHECK((game.hero.pos==Point{91,97}&&game.hero.facing==Front&&game.hero.path.empty()));
     auto reprise=loadGame(saveGame(game));
     CHECK(reprise);
+    CHECK((reprise->hero.pos==Point{91,97}&&reprise->hero.facing==Front));
     reprise->click({284,63});
     for(int i=0;i<500&&!reprise->theft.fx.noisy;++i)reprise->step();
     CHECK(reprise->theft.active()&&reprise->theft.fx.noisy);
@@ -6343,7 +6505,9 @@ int main(int argc,char** argv){
         CHECK(world.plunge.phase==Fall::Excuse&&draws(100));
         world.key('1');steps(24);world.skip();steps(78);world.skip();steps(12);world.skip();
         CHECK(world.plunge.phase==Fall::Tied&&draws(224));
-        steps(30);world.click({295,83});steps(39);world.skip();
+        steps(30);
+        checkWaterSave(world);
+        world.click({295,83});steps(39);world.skip();
         steps(12);world.key('p');steps(12);world.click({126,120});steps(225);
         CHECK(world.plunge.phase==Fall::Reunion&&world.plunge.fauna.frame==306&&draws(350));
         world.skip();steps(12);world.click({315,120});steps(48);
@@ -6440,7 +6604,8 @@ int main(int argc,char** argv){
             CHECK(!fauna.frame);
             CHECK(pier::Air::warning==14403&&pier::Air::blue==16206&&pier::Air::cyan==17109
                 &&pier::Air::red==17562&&pier::Air::expired==18015);
-            for(int i=0;i<14403;++i){
+            CHECK(run.air==6&&run.passers.wait==2697);
+            for(int i=0;i<14397;++i){
                 run.step(record,scriptRandom);
                 CHECK(fauna.frame==i+1&&fauna.shoal.y>=65&&fauna.shoal.y<=85);
                 CHECK(std::abs(fauna.speed)>=4&&std::abs(fauna.speed)<=8);
@@ -6458,7 +6623,12 @@ int main(int argc,char** argv){
             }
             CHECK(left&&right&&rest&&turn&&forward);
             CHECK(!run.pages.empty()&&run.pages.current().text==pier::lines.at("air").front());
-            for(int i=0;i<3611;++i)run.step(record,scriptRandom);
+            CHECK(run.player.tick==0&&run.pages.current().duration==117);
+            for(int i=1;i<=3611;++i){
+                run.step(record,scriptRandom);
+                if(i==116)CHECK(run.player.tick==116&&!run.pages.empty());
+                if(i==117)CHECK(run.player.tick==0&&run.pages.empty());
+            }
             CHECK(run.phase==Fall::Tied);
             run.step(record,scriptRandom);
             CHECK(run.phase==Fall::Drowned);
@@ -6473,6 +6643,22 @@ int main(int argc,char** argv){
             }
             CHECK(pier::Air::elevation(111)==1&&pier::Air::elevation(243)==23);
             CHECK(pier::Air::elevation(303)==13&&pier::Air::elevation(363)==23);
+            // LS 205. Colores del primer parpadeo y de la cara flotando en
+            // 6.033, 6.035 y 6.037 de la primera entrada en la copia VGA.
+            {
+                auto& sea=pier::sea::scene;
+                auto frame=std::make_unique<isla::Screen>(sea.colors,sea.mask,lookout::font);
+                auto check=[&](int t,int x,int y,int color){
+                    frame->background(sea.background,0);
+                    pier::Air::draw(*frame,run.player,pier::Air::expired,t,false);
+                    CHECK(frame->pixels[y*320+x]==sea.colors[color]);
+                };
+                check(0,148,64,0);
+                check(6,148,64,242);
+                check(114,148,80,253);
+                check(120,150,78,2);
+                check(126,150,78,237);
+            }
             for(int i=0;i<6;++i){
                 auto p=Fall::lastOrigin(i);
                 run.click(p,false,game.actions);
@@ -6508,7 +6694,12 @@ int main(int argc,char** argv){
             run.skip(scriptRandom);
         }
         if(answer==1){
-            for(int i=0;i<2778;++i)run.step(record,scriptRandom);
+            for(int i=1;i<=2772;++i){
+                run.step(record,scriptRandom);
+                if(i==2696)CHECK(!run.passers.entered);
+                if(i==2697)CHECK(run.passers.a.actor.pos.x==-17&&run.passers.b.actor.pos.x==347);
+                if(i==2771)CHECK(run.passers.words.empty());
+            }
             CHECK(run.passers.phase==pier::Passers::Talk&&!run.passers.words.empty());
             CHECK(run.pages.empty()&&run.air==2778);
         }
@@ -6928,7 +7119,7 @@ int main(int argc,char** argv){
         auto settle=[&](){
             for(int t=0;t<1000&&market.busy();++t){
                 if(market.speaking())run.skip();
-                if(!market.menu.empty())return;
+                if(!market.speaking()&&!market.menu.empty())return;
                 tick(1);
             }
             CHECK(!market.busy());
@@ -6945,7 +7136,12 @@ int main(int argc,char** argv){
             run.key('1'+int(it-market.menu.begin()));settle();
         };
         int money=run.purse.balance;
-        map();choose("cheap");choose("credit");
+        map();settle();
+        CHECK((run.hero.pos==Point{370,104}&&market.stan.pos==Point{425,104}&&run.screen.camera==296));
+        choose("cheap");
+        CHECK((run.hero.pos==Point{428,42}&&market.stan.pos==Point{435,40}&&run.screen.camera==296));
+        CHECK(run.hero.facing==Back&&market.stan.facing==Front);
+        choose("credit");
         CHECK(run.shop.referred);
         choose("reconsider");choose("leave");
         CHECK(run.location==Island&&market.compass&&market.card&&!market.bought());
@@ -6981,14 +7177,18 @@ int main(int argc,char** argv){
         }
         CHECK(run.shop.hasCredit());
         if(run.shop.active())run.skip();
-        map();choose("best");choose("creditNote");
+        map();choose("best");
+        CHECK((run.hero.pos==Point{549,108}&&market.stan.pos==Point{574,109}&&run.screen.camera==296));
+        choose("creditNote");
         CHECK(run.shop.hasCredit()&&!market.bought());
         choose("cheapAgain");choose("creditNote");
         choose("options");
         for(int i=0;i<5;++i)choose("remove");
         choose("doneOptions");choose("asking");CHECK(market.trade.quote()==8200);
         choose("makeOffer");choose("four");
-        choose("forget");choose("leaving");
+        choose("forget");
+        CHECK((run.hero.pos==Point{377,58}&&run.hero.facing==Back&&run.screen.camera==296));
+        choose("leaving");
         CHECK(run.location==Island&&market.trade.quote()==7200);
         auto negotiation=loadGame(saveGame(run));
         CHECK(negotiation&&negotiation->yard.trade.quote()==7200&&negotiation->shop.hasCredit());
@@ -6996,7 +7196,9 @@ int main(int argc,char** argv){
         CHECK(negotiation->yard.trade.current()==shipyard::Bargain::Extra::Elevator);
         CHECK(!negotiation->yard.trade.has(shipyard::Bargain::Extra::Anchor));
         CHECK(negotiation->yard.trade.has(shipyard::Bargain::Extra::Hull));
-        map();choose("makeOffer");choose("five");
+        map();settle();
+        CHECK((run.hero.pos==Point{428,42}&&market.stan.pos==Point{435,40}&&run.screen.camera==296));
+        choose("makeOffer");choose("five");
         CHECK(!market.bought()&&market.trade.quote()==6700);
         choose("makeOffer");choose("repeatFive");
         CHECK(run.location==Shipyard&&market.bought()&&!run.shop.hasCredit()&&run.shop.redeemed);
@@ -7004,6 +7206,7 @@ int main(int argc,char** argv){
         saved=saveGame(run);
         auto sold=loadGame(saved);
         CHECK(sold&&saveGame(*sold)==saved&&sold->yard.bought()&&!sold->shop.hasCredit());
+        CHECK(sold->screen.camera==296&&sold->hero.pos==run.hero.pos&&sold->hero.facing==Back);
         sold->draw();
         for(int i=0;i<4&&sold->screen.camera>0;++i){
             sold->click({12,121});

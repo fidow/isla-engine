@@ -324,6 +324,8 @@ struct Atlas {
         auto& m=cache[int(l)*10+b+(flowing?2000:0)];
         if(!m.areas.empty())return m;
         m=findRoom(int(l))->map;
+        // LF 65 EN 005B. El descenso obliga a mirar de espaldas.
+        if(l==L::HellHall)m.areas.at(1).flags=16;
         for(int i=0;i<int(m.areas.size());++i){
             bool open=true;
             switch(l){
@@ -412,8 +414,15 @@ struct Atlas {
         sector=b;l=next;
         // LF 80 EN, 0098–00A3. El bit 541 evita repetir la frase al regresar.
         if(l==L::Fort&&!fortSeen){fortSeen=true;fortHint=isla::ScriptClock::cycles(1);}
-        hero.pos=nearest(terrain(l),dest).point;hero.path.clear();hero.tick=0;
-        if(l==L::Jungle&&b==Foot&&visit.fed<5)visit.returnToTree();
+        if(remoteBeach(l)){
+            // LF 1 se reutiliza en las tres playas. Durante la carga se ajusta
+            // el actor antes de que EN cierre la zona propia de cada variante.
+            for(int i=0;i<2;++i)dest=walkTarget(coast::scene.map,dest).point;
+            hero.pos=walkTarget(terrain(l),dest).point;
+        }else if(mapRegion(l))hero.pos=walkTarget(terrain(l),dest).point;
+        else hero.pos=nearest(terrain(l),dest).point;
+        hero.path.clear();hero.tick=0;
+        if(l==L::Jungle&&visit.fed<5)visit.returnToTree();
         if(mapRegion(l)&&b<Sea&&visit.fed==5&&!gate.latched){
             monkeyRoom=l;visit.tiny.pos=hero.pos;visit.tiny.path.clear();
             visit.followTick=-1;visit.tiny.walkFrame=-1;
@@ -505,7 +514,7 @@ struct Atlas {
             int x=id==41?(p.x-82)*4:id==42?(gap.rowing?160:(p.x-103)*5):320-4*(p.y-112);
             enter(hero,l,next,Foot,{x,gap.rowing?112:74},visit);
             if(gap.rowing)dock=l;
-            gap.rowing=false;hero.facing=Front;
+            gap.rowing=false;
         }else if(remoteBeach(l)){
             if(id==18&&order!=Verb::Use&&order!=Verb::Walk)return;
             gap.rowing=id==18;
@@ -523,7 +532,7 @@ struct Atlas {
         if(mapRegion(l)&&labelTick<122)++labelTick;
     }
     bool hasMonkey(L l,const CrackPuzzle& gap)const{
-        return !gap.rowing&&!gate.latched&&monkeyRoom==l;
+        return (!gap.rowing||l==L::Jungle)&&!gate.latched&&monkeyRoom==l;
     }
     MapCaption mapLabel(L l,Point cursor,const Actor& hero,const CrackPuzzle& gap,const GroveVisit& visit)const{
         bool monkey=hasMonkey(l,gap);
@@ -540,7 +549,7 @@ struct Atlas {
                 if(o.id==26||o.id==27||(o.id==32&&!gap.rowing))return {o.name,cursor};
             }
         }
-        if(l==labelRoom&&labelTick>=2&&labelTick<122){
+        if(!gap.rowing&&l==labelRoom&&labelTick>=2&&labelTick<122){
             if(labelTick<62)return {U"Guybrush",hero.pos};
             if(monkey)return {U"mono",visit.tiny.pos};
         }
@@ -553,10 +562,14 @@ struct Atlas {
             if(l==L::West&&dock==L::WestBeach)s.tile(west::img45,{128,184},0);
             if(l==L::East&&dock==L::EastBeach)s.tile(east::img43,{128,120},0);
             if(l==L::North&&dock==L::NorthBeach)s.tile(north::img79,{264,152},0);
-            if(hasMonkey(l,gap))visit.tiny.render(s,0,255,false);
         }
-        if(gap.rowing)hero.render(s,0,255,false,false,&rowboat);
-        else hero.renderMode4(s,{{0,15}},0,255,false,false,&hiker);
+        if(hasMonkey(l,gap))visit.tiny.render(s,0,255,false);
+        const auto& map=terrain(l);
+        int area=entryWalk?entryWalk->trail.current:-1;
+        if(area<0||area>=int(map.areas.size()))area=nearest(map,hero.pos).area;
+        int depth=area>=0?map.areas[area].depth:0;
+        if(gap.rowing)hero.render(s,0,255,depth,false,&rowboat);
+        else hero.renderMode4(s,{{0,15}},0,255,depth,false,&hiker);
         if(l==flightRoom&&!gap.rowing)drawVultures(s,vultures);
         mapLabel(l,cursor,hero,gap,visit).draw(s);
     }

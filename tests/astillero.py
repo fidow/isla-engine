@@ -107,7 +107,7 @@ with sync_playwright() as pw:
         wait_menu('stan-budget','noLimit cash creditNote reconsider' if again else 'noLimit credit cash reconsider')
     def wait_menu(name,keys,lines=stan):
         expected=menu_pixels(lines,keys.split())
-        for _ in range(90):
+        for attempt in range(90):
             frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB')
             frame=frame.resize((320,200),Image.Resampling.NEAREST)
             actual={(x,y) for y in range(144,200) for x in range(320)
@@ -116,6 +116,11 @@ with sync_playwright() as pw:
                 snap(name)
                 print(name,len(actual),flush=True)
                 return
+            # SC 56 deja terminar la caminata antes de describir el barco.
+            # Bajo carga, Escape puede llegar antes de la primera frase.
+            # Avanzar solo las páginas de Stan mientras aún no hay opciones.
+            if lines is stan and not actual and attempt%5==4:
+                page.keyboard.press('Escape')
             page.wait_for_timeout(250)
         snap(name)
         raise AssertionError((name,keys,len(expected),len(actual),len(actual^expected),errors))

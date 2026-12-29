@@ -13,6 +13,7 @@ with sync_playwright() as pw:
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
     def save(room):
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
         page.click('#save')
         record=page.evaluate("localStorage.getItem('isla.coast.save')")
         assert record and record.split()[2]==str(room),record
@@ -33,7 +34,9 @@ with sync_playwright() as pw:
         assert save(room).split()[2:5]==state[2:5]
     # La visita previa de Stan y la salida del tendero se preparan en la partida.
     assert state[1]=='23'
-    state[-149:-139]=['1','1','1','0','0','1','2','3','1','-']
+    # Los giros de la caja usan los campos 67 a 71 de la versión 23.
+    # Cuando se obtiene la nota aparece un sufijo de inventario variable.
+    state[62:72]=['1','1','1','0','0','1','2','3','1','-']
     load(30,173,77)
     snap('safe-start')
     def turn(key):
@@ -42,7 +45,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(380)
     turn('y')
     state=save(30).split()
-    assert state[-140]=='-T',state
+    assert state[71]=='-T' and state[66]=='0',state
     snap('safe-turn')
     page.click('#load')
     page.wait_for_timeout(550)
@@ -51,9 +54,13 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.wait_for_timeout(450)
     state=save(30).split()
-    assert state[-145]=='1' and state[-140]=='-',state
+    assert state[66]=='1' and state[71]=='-',state
+    order=state.index('@MELEEORDER')
+    assert state[order+1:order+3]==['1','411'],state
     page.click('#load')
     page.wait_for_timeout(2550)
+    restored=save(30).split()
+    assert restored[62:72]==state[62:72] and restored[order:order+3]==state[order:order+3],restored
     click(84,193)
     snap('safe-inventory')
     click(20,193)

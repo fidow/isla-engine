@@ -23,14 +23,19 @@ struct Opening {
     }
     void stop(){tick=-1;}
     void step(){if(active()&&++tick>=length)stop();}
-    int current(bool mode4=false)const{
+    int current(bool mode4=false,bool includeHeld=false)const{
         // El delay(120) de 0101 solo se ejecuta al arrancar las nubes.
         int at=islandAt+(mode4?0:ScriptClock::delay(120));
         for(size_t i=0;i<cards.size();++i){
             const auto& card=cards[i];
             const auto& cue=cues[i];
             at=std::max(at+cue.wait*cycle,cue.music);
-            if(tick<at)return -1;
+            if(tick<at){
+                // SC 149, 04C9–056A. Con keepText, el espacio de 055A no
+                // borra la octava cartela. Sigue visible hasta 058E.
+                if(includeHeld&&!mode4&&i==8)return 7;
+                return -1;
+            }
             at=std::max(at+card.ticks+(cue.until?cycle:0),cue.until);
             if(tick<at)return int(i);
         }
@@ -55,7 +60,7 @@ struct Opening {
     }
     void draw(Screen& s,bool reduced)const{
         drawBackdrop(s,tick,islandAt,titleAt,reduced);
-        int i=current(s.mode4);
+        int i=current(s.mode4,true);
         if(i>=0)lettering(s,cards[i],cards[i].variants[choices[i]]);
     }
 };

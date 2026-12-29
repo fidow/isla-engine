@@ -33,7 +33,8 @@ def check_greeting(page):
             # SetScreen(0,144) y Var de altura -80, incluso durante la presentación.
             pixels = speech_pattern(text, center, 26)
             assert pixels
-            deadline = monotonic() + (14 if number == 1 else 6)
+            # El clic y la tecla Intro no acortan el saludo de LS 203.
+            deadline = monotonic() + (14 if number == 1 else 10)
             while monotonic() < deadline:
                 with Image.open(BytesIO(canvas.screenshot())) as raw:
                     frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
@@ -43,7 +44,10 @@ def check_greeting(page):
             else:
                 frame.save(root/'build'/f'mirador-{number}-error.png')
                 raise AssertionError((number, rows))
-            page.keyboard.press('Enter')
+            if number % 2:
+                page.keyboard.press('Enter')
+            else:
+                canvas.click(button='left' if number % 4 else 'right')
     assert number == 25
     print('OK 25 páginas del saludo, cinco con varias filas y siete saltos de línea en el lienzo')
 

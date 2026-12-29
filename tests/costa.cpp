@@ -158,6 +158,75 @@ void streetGearWalk(){
         CHECK(image()==0xee5cc1a9u);
     }
 }
+static void openingSave(){
+    auto compare=[](Coast& g){
+        auto data=saveGame(g);
+        CHECK(data.find(" @OPENING ")!=std::string::npos);
+        auto copy=loadGame(data);
+        CHECK(copy&&copy->location==g.location&&saveGame(*copy)==data);
+        CHECK(copy->hero.pos==g.hero.pos&&copy->hero.facing==g.hero.facing);
+        CHECK(copy->hero.walkFrame==g.hero.walkFrame&&copy->guard.facing==g.guard.facing);
+        CHECK(copy->line==g.line&&copy->speechTicks==g.speechTicks);
+        CHECK(copy->fire.tick==g.fire.tick&&copy->chapterTicks==g.chapterTicks);
+        CHECK(copy->training.record.scriptRandom==g.training.record.scriptRandom);
+        CHECK(copy->scriptPhase==g.scriptPhase&&copy->music()==g.music());
+        g.draw();copy->draw();
+        CHECK(copy->screen.pixels==g.screen.pixels);
+        auto player=loadPlayerGame(data);
+        CHECK(player&&player->location==g.location);
+        if(g.location==Location::Chapter){
+            CHECK(player->chapterTicks==276&&player->music()==&chapterMusic);
+            run(*player,275);
+            CHECK(player->location==Location::Chapter);
+            player->step();
+            CHECK(player->location==Location::Dock&&!player->music());
+        }
+    };
+    for(bool alterSpeed:{false,true}){
+        auto game=std::make_unique<Coast>();
+        auto& g=*game;
+        size_t pages=0;
+        for(int tick=0;tick<8000&&g.location==Location::Lookout;++tick){
+            if(tick==0||tick==48||tick==108||tick==158)compare(g);
+            if(g.speaker&&pages!=g.openingDurations.size()){
+                ++pages;
+                if(alterSpeed)isla::TextSpeed::change(pages%2?1:-1);
+                int wait=g.remaining;
+                g.click({150,90},pages%2==1);
+                g.click({-1,-1}); // Intro
+                CHECK(g.remaining==wait&&g.location==Location::Lookout);
+                compare(g);
+                auto both=loadGame(saveGame(g));
+                CHECK(both);
+                both->click({150,90},false);
+                both->click({150,90},true);
+                CHECK(both->location==Location::Chapter);
+                both->click({150,90},true);
+                CHECK(both->location==Location::Chapter);
+                both->click({150,90},false);
+                CHECK(both->location==Location::Dock);
+            }
+            g.step();
+        }
+        if(alterSpeed)isla::TextSpeed::change(-1);
+        CHECK(pages==25&&g.location==Location::Chapter);
+        run(g,127);
+        compare(g);
+        run(g,148);
+        compare(g);
+        g.step();
+        CHECK(g.location==Location::Dock);
+    }
+    for(const char* record:{
+        "ISLA 23 38 @OPENING -1 0 0 0",
+        "ISLA 23 96 @OPENING 0 1 277 0",
+        "ISLA 23 96 @OPENING 0 0 90 0",
+        "ISLA 23 38 @OPENING 0 0 0 1 6",
+        "ISLA 23 38 @OPENING 0 0 1 0",
+        "ISLA 23 38 @OPENING 0 0 0 0 extra",
+        "ISLA 23 33 @OPENING 0 0 0 0"
+    })CHECK(!loadGame(record));
+}
 void lookoutAfterTrials(){
     auto scene=debug::create(debug::destinations[debug::LookoutStart]);
     CHECK(scene);
@@ -189,7 +258,14 @@ void lookoutAfterTrials(){
     auto approach=[&](bool secondary){
         if(!secondary)scene->key('t');
         scene->click({103,83},secondary);
-        for(int tick=0;tick<120&&scene->talk.pages.empty();++tick)scene->step();
+        if(!secondary){
+            // El último ciclo de marcha aún no contiene la pregunta a 498.
+            CHECK(scene->lookoutMoving());
+            for(int tick=0;tick<120&&scene->lookoutMoving();++tick)scene->step();
+            CHECK(!scene->lookoutMoving()&&scene->hero.pos==(Point{154,106}));
+            CHECK(!scene->talk.active()&&scene->talk.pages.empty());
+        }
+        scene->step();
         CHECK(!scene->talk.pages.empty());
     };
     auto reply=[&](Topic topic,Voice speaker){
@@ -846,6 +922,7 @@ int main(int argc,char** argv){
     lookoutTurn();
     lookoutDialogueClock();
     streetGearWalk();
+    openingSave();
     lookoutAfterTrials();
     dockPoster();
     streetPirates();
@@ -858,7 +935,9 @@ int main(int argc,char** argv){
         start->skip();
         CHECK(start->location==Location::Chapter&&start->chapterShown);
         CHECK(!start->speaker&&start->line.empty()&&start->hero.path.empty());
-        CHECK(start->music()==&chapterMusic&&saveGame(*start).empty());
+        CHECK(start->music()==&chapterMusic);
+        auto title=loadGame(saveGame(*start));
+        CHECK(title&&title->location==Location::Chapter&&title->chapterTicks==276);
         start->skip();
         CHECK(start->location==Location::Dock&&!start->music());
         // El ciclo de entrada usa 8/2. LS 202 cambia la velocidad a
@@ -880,7 +959,7 @@ int main(int argc,char** argv){
     }
     using enum Topic;
     Coast game;
-    CHECK(saveGame(game).empty());
+    CHECK(loadGame(saveGame(game)));
     CHECK(!loadGame("ISLA 1 38"));
     for(int i=0;i<2300&&game.location==Location::Lookout;++i)game.step();
     CHECK(game.location==Location::Chapter);
@@ -892,8 +971,7 @@ int main(int argc,char** argv){
     CHECK(chapterHash==0x153a11cdu); // 320 x 200 de la cartela en la copia VGA.
     for(int tick=0;tick<275;++tick){
         if(tick==15||tick==138||tick==261){
-            game.click({160,80});
-            game.click({160,80},true);
+            game.click({160,80},tick==138);
             game.click({-1,-1}); // Intro
             CHECK(game.location==Location::Chapter&&game.music()==&chapterMusic);
             CHECK(game.chapterTicks==276-tick);

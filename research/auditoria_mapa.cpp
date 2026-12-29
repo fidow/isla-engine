@@ -30,7 +30,7 @@ static void walk(){
     for(int i=0;i<count;++i){
         if(i==wait)land.click(target,false,hero,actions,0,where);
         int action=land.pending;
-        for(int j=0;j<3;++j)land.advanceScene(hero,where);
+        for(int j=0;j<3;++j)land.advanceScene(hero,where,false,land.atlas.caves.random);
         std::cout<<int(where)<<' '<<action<<' ';
         pose(hero);pose(visit.tiny);
         if(where!=Location(room))break;
@@ -51,7 +51,7 @@ static void leave(){
     visit.entrance=origin;
     visit.fed=fed;visit.following=true;visit.earlyFollow=early;
     visit.motion=GroveVisit::Follow;
-    auto cycle=[&](){for(int j=0;j<3;++j)land.advanceScene(hero,where);};
+    auto cycle=[&](){for(int j=0;j<3;++j)land.advanceScene(hero,where,false,land.atlas.caves.random);};
     for(int i=0;i<delay;++i)cycle();
     land.click(door==279?Point{25,81}:Point{304,98},false,hero,actions,0,where);
     for(int i=0;i<120&&where==Location::Grove;++i){

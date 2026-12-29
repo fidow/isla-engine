@@ -123,6 +123,12 @@ struct Application {
         endBand();
         if(presenting())return;
         if(debug.open||preview.active())return;
+        // Con una única ranura, conservar la partida anterior al ahogo.
+        if(scene->plunge.phase==lookout::pier::Fall::Drowned){
+            notify(U"Carga una partida anterior al ahogo.");
+            return;
+        }
+        if(lookout::pier::waterSave(*scene))scene->plunge.resetMargin();
         auto data=lookout::saveGame(*scene);
         if(data.empty())notify(U"Guarda al terminar el diálogo o el paseo.");
         else if(debug.active()){debug.slot=data;notify(U"Debug: guardado temporal.");}

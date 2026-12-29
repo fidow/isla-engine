@@ -61,7 +61,8 @@ struct PlazaGate {
         if(phase!=Mouth||frame<mouthDelay)return 0;
         return 151+(frame-mouthDelay)/cycle;
     }
-    bool passage(L& l,Actor& hero,int& pending,Dialogue& text){
+    bool passage(L& l,Actor& hero,int& pending,Dialogue& text,int cameraCenter=-1,
+                 isla::RoomWalk* motion=nullptr){
         if(phase==PreviewMouth){
             if(++frame>=12*cycle)begin(Idle);
             return true;
@@ -86,22 +87,35 @@ struct PlazaGate {
                     hero.facing=Front;
                 }else{
                     hero.pos=nearest(hall::scene.map,hall::approach731).point;
-                    hero.facing=Right;
+                    hero.facing=Front;
                 }
                 begin(Idle);
             }
             return true;
         }
-        if(phase==Mushrooms){
-            hero.step(8,2);
-            if(hero.path.empty()){
-                mushrooms=true;hero.facing=Right;
-                say(text,"hallMushrooms",0);begin(Idle);
-            }
-            return true;
+        // LS 203. Var[2] es el centro de la cámara del ciclo anterior.
+        // Primero acaba la marcha, después se espera el fin del barrido.
+        if(phase==Idle&&!mushrooms&&(cameraCenter<0?hero.pos.x>=248:cameraCenter>160)){
+            pending=0;
+            if(motion)motion->go(hero,hall::scene,{300,120});
+            else hero.walk(hall::scene.map,{300,120});
+            begin(Mushrooms);
         }
-        if(!mushrooms&&hero.pos.x>160){
-            pending=0;hero.walk(hall::scene.map,{300,120});begin(Mushrooms);return true;
+        if(phase==Mushrooms){
+            if(motion&&motion->moving(hero)){motion->step(hero,hall::scene);return true;}
+            if(!hero.path.empty()){hero.step(8,2);return true;}
+            if(!frame)hero.facing=Right;
+            if(cameraCenter>=0&&cameraCenter!=296)return true;
+            constexpr int turn=cycle+isla::ScriptClock::delay(30);
+            if(++frame==turn)hero.facing=Front;
+            if(frame==turn+cycle){
+                // LS 203, 002C–006A. Un ciclo de impresión antes de la espera.
+                const auto& line=lines.at("hallMushrooms").front();
+                int length=Screen::speechCharacters(prologue::smallFont,line,Screen::fixedSpeechWidth(164));
+                text.say(Voice::Player,line,0,cycle+isla::TextSpeed::ticks(length));
+            }
+            if(frame>turn+cycle&&text.empty()){mushrooms=true;begin(Idle);}
+            return true;
         }
         return false;
     }
@@ -231,7 +245,7 @@ struct PlazaGate {
     void draw(Screen& s,L l,const Actor& hero,const Actions& actions,const Dialogue& text,
               const VillageVisit& tribe,bool follows,const CaveLighting& lights,bool holding,bool visitorBusy=false,Actor::OverlayTime guideTime=0)const{
         auto& room=*findRoom(int(l));
-        if(l!=L::Sanctuary)s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);
+        if(l!=L::Sanctuary&&l!=L::HellHall)s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);
         s.palette=room.colors;
         CaveLighting::Frame colorFrame(s,lights,l==L::HellHall);
         s.mask=room.mask;s.background(room.background,0);

@@ -151,7 +151,11 @@ struct Wedding {
     };
     // LF 83, OC 862 llama al 863 y deja LS 205 esperando a que
     // Guybrush reaparezca a la derecha del borde de la pantalla.
-    isla::RoomWalk pierWalk;
+    isla::RoomWalk pierWalk,streetWalk;
+    void streetGoal(Actor& hero,Point p){
+        if(!streetWalk.moving(hero))streetWalk.reset(hero,street::scene);
+        streetWalk.go(hero,street::scene,p);
+    }
     ExitWalk pirate;
     bool pierHint=false;
     int pierDice=0;
@@ -302,8 +306,7 @@ struct Wedding {
         if(actor==1)center=phase==Governor?160:159;
         else if(actor==10)center=220;
         else if(actor==9){
-            int camera=(phase==StepAway?309:street::approach116.x)-160;
-            center=phase>=AltarEntry?groomGoal.x:240-camera;
+            center=phase>=AltarEntry?groomGoal.x:240-160;
         }else if(actor==7)center=210;
         else if(phase==PierTalk)center=128;
         else if(phase==Ceremony)center=145;
@@ -402,7 +405,7 @@ struct Wedding {
         start(StreetExit);
     }
     void skip(Actor& hero,Dialogue& d){
-        if(finale.active()){finale.skip(d);return;}
+        if(finale.active()){finale.skip(d);finale.placeHero(hero);return;}
         d.clear();
         if(phase==Stop){pierWalk.reset(hero,pier::scene);hero.pos={128,121};hero.facing=Right;start(PierTalk);}
         else if(phase==StepAway||phase==StepBack){
@@ -443,7 +446,8 @@ struct Wedding {
             if(h.path.empty())pierWalk.reset(h,pier::scene);
             pierWalk.go(h,pier::scene,o?o->approach:Point{p.x,121});
             pierHint=false;tick=0;
-        }else h.walk(findRoom(int(l))->map,o?o->approach:p);
+        }else if(l==L::ReturnStreet)streetGoal(h,o?o->approach:p);
+        else h.walk(findRoom(int(l))->map,o?o->approach:p);
     }
     void enter(Actor& h,L& l,L next,Point pos,Direction face){
         l=next;h.pos=nearest(findRoom(int(l))->map,pos).point;
@@ -469,6 +473,7 @@ struct Wedding {
             if(finale.stage>=Finale::Crash&&l!=L::LastYard){
                 enter(h,l,L::LastYard,{297,106},Left);
             }
+            finale.placeHero(h);
             return;
         }
         if(phase>=Escape&&phase<=Chase){escape(h,d);return;}
@@ -485,14 +490,14 @@ struct Wedding {
         switch(phase){
         case Free:break;
         case ApproachGuest:
-            if(!h.path.empty()){h.step(4,2);tick=0;return;}
+            if(streetWalk.moving(h)){streetWalk.step(h,street::scene);tick=0;return;}
             h.facing=Left;
             if(tick==2){d.clear();say(d,"guest003A",9);start(Invitation);}
             return;
         case StepAway:case StepBack:
-            if(tick==1)h.walk(street::scene.map,phase==StepAway?Point{309,128}:street::approach116);
-            h.step(4,2);
-            if(h.path.empty()){
+            if(tick==1)streetGoal(h,phase==StepAway?Point{309,128}:street::approach116);
+            streetWalk.step(h,street::scene);
+            if(!streetWalk.moving(h)){
                 if(phase==StepAway){say(d,"guest0382",9);start(StepBack);}
                 else {h.facing=Left;say(d,"guest03AC",9);start(Skin);}
             }
@@ -563,14 +568,15 @@ struct Wedding {
         default:return;
         }
         if(l==L::Altar)return;
-        h.step(4,2);
+        if(l==L::ReturnStreet)streetWalk.step(h,street::scene);
+        else h.step(4,2);
         if(l==L::ReturnStreet&&!streetClear&&((h.pos.x<299&&h.pos.y>120)||(pending==116&&h.path.empty()))){
             // LS 212 cancela la frase al cruzar el límite, incluso con la botella.
             bool direct=pending==116&&sprayGuest&&h.pos==street::approach116;
             sprayGuest=false;
             h.path.clear();h.facing=Left;d.clear();
             if(direct){start(StreetExit);return;}
-            h.walk(street::scene.map,street::approach116);
+            streetGoal(h,street::approach116);
             start(ApproachGuest);say(d,"guest0013",9);return;
         }
         if(!h.path.empty()||!pending)return;
@@ -578,7 +584,7 @@ struct Wedding {
         if(id==458){
             // La vuelta por el arco se interrumpe con doSentence(10,459,0).
             say(d,"back0021");
-            pending=459;order=Verb::Walk;h.walk(street::scene.map,street::approach459);
+            pending=459;order=Verb::Walk;streetGoal(h,street::approach459);
         }
         else if(id==452)say(d,"shop0047");
         else if(id==459){streetClear=true;start(Arch);}
@@ -630,7 +636,7 @@ struct Wedding {
               const std::array<bool,10>& windows={})const{
         if(finale.active()){finale.draw(s,actions,d,clock);return;}
         auto& r=*findRoom(int(l));
-        s.camera=std::clamp(h.pos.x-160,0,r.background.width-320);
+        if(l!=L::ReturnStreet)s.camera=std::clamp(h.pos.x-160,0,r.background.width-320);
         s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
         int who=d.empty()?-1:d.current().pose;
         if(l==L::ReturnStreet)Town::streetLights(s,windows);

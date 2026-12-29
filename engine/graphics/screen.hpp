@@ -126,7 +126,8 @@ struct Screen {
         for(int i=0;i<distance;++i)count+=thresholds[Byte(phase+i)]<scale;
         return offset<0?-count:count;
     }
-    void draw(Bitmap src,Cell c,Point origin,bool flip,int scale,int top,int depth,int ink=-1){
+    void draw(Bitmap src,Cell c,Point origin,bool flip,int scale,int top,int depth,int ink=-1,
+              bool rightStrip=false){
         const Byte* occlusion=plane(depth);
         const int direction=flip?-1:1;
         const int phaseX=128-direction*std::abs(c.x),phaseY=128-std::abs(c.y);
@@ -143,9 +144,12 @@ struct Screen {
                 const int span=scaledOffset(c.w,phaseX,scale);
                 const int left=flip?start-span:start,right=flip?start:start+span;
                 if(left>=width||right<=0)return;
-                first=std::max(0,flip?start-width:-start);
-                if(first)start=flip?width-1:0;
-                else end-=std::max(0,flip?-1-left:right-width);
+                // Al desplazar la franja ya dibujada se conserva la fase del
+                // escalado anterior. El límite de escritura sigue en 320.
+                const int edge=width+(rightStrip?8:0);
+                first=std::max(0,flip?start-edge:-start);
+                if(first)start=flip?edge-1:0;
+                else end-=std::max(0,flip?-1-left:right-edge);
             }
             if(y<0&&y+scaledOffset(c.h,phaseY,scale)<=0)return;
         }
@@ -161,7 +165,7 @@ struct Screen {
                 int py=destY;
                 // En X 320 el primer píxel reflejado cae al principio de la
                 // fila siguiente en la superficie lineal. Respetar sus límites.
-                if(ink<0&&flip&&x==width){
+                if(ink<0&&flip&&!rightStrip&&x==width){
                     x=0;
                     if(++py>=mask.height||py+top>=height)continue;
                 }

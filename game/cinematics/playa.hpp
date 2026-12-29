@@ -137,8 +137,42 @@ struct Landing {
     }
     Verb order=Verb::Walk;
     Dialogue text;
-    Actor animal{monkey,{90,90},Right,{}};
-    Actor guest{castaway,{90,90},Right,{}};
+    Actor animal{monkey,{90,90},Left,{}};
+    Actor guest{castaway,{90,90},Front,{}};
+    isla::RoomWalk beachWalk;
+    int passes=0;
+    // LF 20, LS 202. Cada orden de marcha avanza ya en el ciclo en que
+    // se despacha, y el guion ve la llegada al comienzo del siguiente.
+    void startBeachWalk(Actor& actor,Point goal){
+        auto& room=beach::scene;
+        if(stage==Approach||stage==Arrival)beachWalk.reset(actor,room);
+        beachWalk.go(actor,room,goal);
+        for(int i=0;i<isla::ScriptClock::cycles(1);++i)beachWalk.step(actor,room);
+        if(stage==Dance){actor.pose=7;actor.tick=5*std::max(0,actor.walkFrame);}
+    }
+    bool walked(Actor& actor){
+        if(beachWalk.moving(actor)){
+            beachWalk.step(actor,beach::scene);
+            if(stage==Dance){
+                actor.pose=actor.path.empty()?0:7;
+                actor.tick=5*std::max(0,actor.walkFrame);
+            }
+            return false;
+        }
+        return tick%isla::ScriptClock::cycles(1)==0;
+    }
+    void beachLines(){
+        // La última página se mantiene hasta que WaitForMessage se
+        // reanuda. Entre páginas de la misma frase no hay tal cesión.
+        const auto& pages=lines.at("beachVisit"+std::to_string(speech));
+        for(size_t i=0;i<pages.size();++i){
+            // SC 104 deja a Guybrush en X 344 y la cámara en 184.
+            int span=Screen::fixedSpeechWidth(guest.pos.x-184);
+            int chars=Screen::speechCharacters(prologue::smallFont,pages[i],span);
+            int hold=i+1==pages.size()?isla::ScriptClock::cycles(1):0;
+            text.say(Voice::Other,pages[i],0,isla::TextSpeed::ticks(chars)+hold);
+        }
+    }
     // El guardado exige reposo. SC 3 ya acepta órdenes con texto visible.
     bool busy()const{return !text.empty()||controlsBusy();}
     bool controlsBusy()const{return beforeReply()||atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.blockedTicks||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||text.blocksInput()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
@@ -149,18 +183,18 @@ struct Landing {
         stage=next;tick=0;text.clear();
         switch(next){
             case Flight:flight={};break;
-            case Approach:animal.path={{294,109}};break;
-            case Dance:animal.pose=7;animal.path={{234,109},{294,109},{234,109},{294,109}};break;
+            case Approach:startBeachWalk(animal,{294,109});break;
+            case Dance:passes=1;startBeachWalk(animal,{234,109});break;
             case Calls:animal.pose=0;break;
-            case Retreat:animal.path={{376,71}};break;
-            case Arrival:guest.path={{294,109}};break;
+            case Retreat:startBeachWalk(animal,{376,71});break;
+            case Arrival:startBeachWalk(guest,{294,109});break;
             case Speech:
                 ++speech;
-                guest.pose=speech==2?6:speech==3?8:speech==4?7:0;
+                guest.pose=speech==2?6:speech==3?8:speech==4?7:4;
                 guest.tick=0;
-                say("beachVisit"+std::to_string(speech));
+                beachLines();
                 break;
-            case Exit:guest.pose=0;guest.path={{416,71}};break;
+            case Exit:startBeachWalk(guest,{416,71});break;
             default:break;
         }
     }
@@ -173,6 +207,10 @@ struct Landing {
             nav.closeView();
         }
         if(atlas.caves.searchTicks)atlas.caves.putAway();
+        if(atlas.gate.phase==PlazaGate::Mushrooms){
+            atlas.gate.mushrooms=true;
+            atlas.gate.begin(PlazaGate::Idle);
+        }
         selectedItem=0;
         if(atlas.tribe.phase==VillageVisit::WaitGift)atlas.tribe.clock=isla::ScriptClock::delay(1200);
         if(atlas.tribe.phase==VillageVisit::Escape)atlas.tribe.skipEscape=true;
@@ -183,7 +221,7 @@ struct Landing {
         else if(stage==Title)enter(Approach);
         else if(stage>=Approach&&stage<=Retreat)enter(Arrival);
         else if(stage>=Arrival&&stage<=Exit)enter(Buried);
-        else if(stage==Rise)enter(Free);
+        // LS 201 no instala un salto durante la incorporación.
         else text.clear();
     }
     const Hotspot* hit(Point p,int camera)const{
@@ -198,7 +236,7 @@ struct Landing {
         return nullptr;
     }
     void click(Point p,bool secondary,Actor& hero,Actions& actions,int camera,Location where){
-        if(beforeReply())return;
+        if(beforeReply()||stage==Speech)return;
         if(text.blocksInput()){text.advance();return;}
         if(atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.magnet.busy()||atlas.ghosts.busy()||atlas.cargo.busy())return;
         if(stage==Buried&&p.x>=0){enter(Rise);return;}
@@ -213,43 +251,37 @@ struct Landing {
         if(where==Location::Grove){visit.click(p,secondary,hero,actions,text,pending,order);return;}
         if(mapRegion(where)){
             auto obj=atlas.hit(where,p,gap);
-            if(!gap.rowing){
-                // LS 203 intercepta el clic antes de que SC 33 busque el objeto.
-                if(where==Location::Jungle){
-                    if(visit.fed<5&&visit.onMap(p,hero))pending=2;
-                    else if(!obj)for(const auto& site:jungle::scene.objects)
-                        if((site.id==26||site.id==27||site.id==32)&&site.contains(p)){
-                            pending=site.id;break;
-                        }
-                }
-                if(!pending&&obj)pending=obj->id;
-                // En los cinco mapas SC 114 y SC 115 cambian el límite del
-                // próximo tramo. La clase 10 de 0O usa la posición pulsada.
-                bool approach=obj&&pending==obj->id&&!atlas.edge(pending)&&
-                    pending!=41&&pending!=59&&pending!=69&&pending!=77;
-                auto& motion=atlas.entryWalk;
-                auto& map=atlas.terrain(where);
-                if(!motion){
-                    motion.emplace().reset(hero,*findRoom(int(where)));
-                    motion->trail.current=motion->trail.destination=nearest(map,hero.pos).area;
-                }
-                motion->speed=pending?Point{4,4}:Point{1,1};
-                motion->go(hero,map,approach?obj->approach:p,approach?int(obj->facing):-1);
-                // Las cajas 13–17 siguen visibles para el proyector de LF 2,
-                // pero no comunican con la orilla. B81C agota la orden en dos ciclos.
-                if(where==Location::Jungle&&pending&&motion->trail.destination>=13&&!motion->moving(hero))
-                    remoteTicks=isla::ScriptClock::cycles(2);
-                return;
+            // SC 33 usa la misma marcha para ambos trajes. Solo LS 203
+            // intercepta al mono a pie y la entrada a la grieta se anula en la barca.
+            if(where==Location::Jungle){
+                if(!gap.rowing&&visit.fed<5&&visit.onMap(p,hero))pending=2;
+                else if(!obj)for(const auto& site:jungle::scene.objects)
+                    if((site.id==26||site.id==27||(!gap.rowing&&site.id==32))&&site.contains(p)){
+                        pending=site.id;break;
+                    }
             }
-            if(obj||where!=Location::Jungle){
-                Point dest=obj&&!atlas.edge(obj->id)?obj->approach:p;
-                if(atlas.walk(hero,where,dest)&&obj)pending=obj->id;
-                return;
+            if(!pending&&obj)pending=obj->id;
+            // Clase 10 de 0O. El borde 40 sí tiene punto de acceso y orientación.
+            bool approach=obj&&pending==obj->id&&(!atlas.edge(pending)||pending==40)&&
+                pending!=41&&pending!=59&&pending!=69&&pending!=77;
+            auto& motion=atlas.entryWalk;
+            auto& map=atlas.terrain(where);
+            if(!motion){
+                motion.emplace().reset(hero,*findRoom(int(where)));
+                motion->trail.current=motion->trail.destination=nearest(map,hero.pos).area;
             }
-            for(auto& site:jungle::scene.objects)if((site.id==26||site.id==27)&&site.contains(p)){
-                pending=site.id;gap.row(hero,{156,168});return;
+            motion->speed=pending?Point{4,4}:Point{1,1};
+            motion->go(hero,map,approach?obj->approach:p,approach?int(obj->facing):-1);
+            // SC 33 vuelve a ejecutar el objeto un ciclo después del reposo.
+            // Las cajas 13–17 siguen visibles al proyector de LF 2 a pie. El intento
+            // sin camino ocupa dos ciclos antes de continuar con la salida.
+            if(pending&&pending!=2){
+                if(motion->moving(hero))remoteTicks=isla::ScriptClock::cycles(1)+1;
+                else if(!gap.rowing&&where==Location::Jungle&&motion->trail.destination>=13)
+                    remoteTicks=isla::ScriptClock::cycles(3);
+                else remoteTicks=isla::ScriptClock::cycles(2);
             }
-            gap.row(hero,p);return;
+            return;
         }
         if(int button=Actions::hit(p);button>=0){selectedItem=0;actions.selected=verbs[button].verb;return;}
         if(p.y>=144)return;
@@ -539,10 +571,9 @@ struct Landing {
         }else if(id==26||id==27){
             visit.exitMap();
             where=Location::Beach;
-            hero.pos=nearest(beach::scene.map,gap.rowing?beach::approach271:Point{(hero.pos.x-128)*10,72}).point;
+            hero.pos=walkTarget(beach::scene.map,gap.rowing?beach::approach271:Point{(hero.pos.x-128)*10,72}).point;
             if(gap.rowing)atlas.dock=Location::Beach;
             gap.rowing=false;atlas.sector=Atlas::Foot;
-            hero.facing=Front;
         }else if(id==269&&order==Verb::Walk){
             where=Location::Jungle;
             hero.pos=nearest(jungle::scene.map,{115+hero.pos.x/10,150-hero.pos.x/24}).point;
@@ -603,11 +634,21 @@ struct Landing {
     void step(Actor& hero,Location& where,bool mode4=false){
         step(hero,where,mode4,atlas.caves.random);
     }
-    void step(Actor& hero,Location& where,bool mode4,isla::ScriptRandom& scripts){
+    void step(Actor& hero,Location& where,bool mode4,isla::ScriptRandom& scripts,int cameraCenter=-1){
         bool wasMoving=!hero.path.empty();
+        // SC 35 toma la posición y el rumbo antes de que avancen los actores.
+        auto wakeRoom=where;
+        bool wasRowing=gap.rowing;
+        if(wasRowing){
+            const auto* walk=atlas.entryWalk?&atlas.entryWalk->approach:nullptr;
+            bool underway=!walk||walk->phase<0||walk->phase>=3||walk->keepFrame;
+            atlas.wake.step(where,true,hero,underway);
+        }
         atlas.cargo.stepBunks(where,hero.pos.x);
         measureSpeech(hero,where);
-        advanceScene(hero,where,mode4,scripts);
+        advanceScene(hero,where,mode4,scripts,cameraCenter);
+        // LS 204 lee Var[2] antes del desplazamiento de este ciclo.
+        lights.step(where,cameraCenter<0?hero.pos.x:cameraCenter);
         measureSpeech(hero,where);
         // Retirar los actores en el mismo paso que cambia la sala, incluso tras la presa.
         if(stage!=Flight&&stage!=Title){
@@ -615,7 +656,7 @@ struct Landing {
             else atlas.sky.step(where,hero,atlas.caves.random);
         }
         atlas.caves.animateHead(where,hero,wasMoving);
-        atlas.wake.step(where,gap.rowing,hero);
+        if(!wasRowing||!gap.rowing||wakeRoom!=where)atlas.wake.step(where,gap.rowing,hero);
         atlas.stepVultures(where,gap.rowing,hero.pos);
         atlas.stepLabels(where);
         auto& ghosts=atlas.ghosts;
@@ -626,7 +667,7 @@ struct Landing {
             ghosts.shimmer.step(where,atlas.navigatorTalk.worn&&(!ghosts.busy()||ghosts.patrolling())&&!ghosts.flash,walking);
         }
     }
-    void advanceScene(Actor& hero,Location& where,bool mode4,isla::ScriptRandom& scripts){
+    void advanceScene(Actor& hero,Location& where,bool mode4,isla::ScriptRandom& scripts,int cameraCenter){
         if(sunTurn&&!--sunTurn&&where==Location::River&&hero.path.empty()&&hero.facing==Left)
             hero.facing=Front;
         if(giftTicks){
@@ -666,7 +707,6 @@ struct Landing {
             if(tick%SeaFlight::cycle==0&&!flight.advance(tick/SeaFlight::cycle))enter(Title);
             return;
         }
-        lights.step(where,hero.pos.x);
         if(atlas.shot.busy()){
             if(atlas.shot.step(hero,text,atlas.home.withHerman,bunch!=Bunch::OnPalm,&atlas.caves.random))dropFruit();
             return;
@@ -698,24 +738,43 @@ struct Landing {
             return;
         }
         if(Atlas::ReadMemo::active(text))hero.facing=Atlas::ReadMemo::face(text);
-        if(stage>=Approach&&stage<=Retreat)animal.step();
-        if(stage>=Arrival&&stage<=Exit)guest.step();
+        if(tick%isla::ScriptClock::cycles(1)==0){
+            if(stage==Calls)animal.tick+=5;
+            if(stage==Wait||stage==Speech)guest.tick+=5;
+        }
         switch(stage){
             case Title:if(tick*landingMusic.rate>=landingMusic.length*30)enter(Approach);break;
-            case Approach:if(animal.path.empty())enter(Dance);break;
-            case Dance:if(animal.path.empty())enter(Calls);break;
+            case Approach:if(walked(animal))enter(Dance);break;
+            case Dance:
+                if(walked(animal)){
+                    if(passes==4)enter(Calls);
+                    else{
+                        ++passes;
+                        startBeachWalk(animal,{passes%2?234:294,109});
+                    }
+                }
+                break;
             case Calls:if(tick>=5*callTime)enter(Retreat);break;
-            case Retreat:if(animal.path.empty())enter(Arrival);break;
-            case Arrival:if(guest.path.empty())enter(Wait);break;
-            case Wait:if(tick>=60)enter(Speech);break;
-            case Speech:if(text.empty())enter(speech<3?Wait:speech==3?Speech:Exit);break;
-            case Exit:if(guest.path.empty())enter(Buried);break;
+            case Retreat:if(walked(animal))enter(Arrival);break;
+            case Arrival:if(walked(guest))enter(Wait);break;
+            case Wait:if(tick>=isla::ScriptClock::delay(120))enter(Speech);break;
+            case Speech:
+                if(text.empty())enter(speech<3?Wait:speech==3?Speech:Exit);
+                else if(text.remainingPages()==1){
+                    // LS 202 termina el gesto antes de que se retire el rótulo.
+                    const auto& line=text.current();
+                    if(line.duration==isla::ScriptClock::cycles(1)){guest.pose=5;guest.tick=0;}
+                    else if(line.duration==line.initial){guest.pose=4;guest.tick=0;}
+                }
+                break;
+            case Exit:if(walked(guest))enter(Buried);break;
             case Rise:if(tick>=isla::ScriptClock::cycles(20))enter(Free);break;
             case Free:
                 if(gap.boarding){
                     if(text.empty()){
                         gap.boarding=false;gap.rowing=true;atlas.sector=Atlas::Sea;where=Location::Jungle;
                         hero.pos={156,168};hero.facing=Front;
+                        if(visit.fed<5)visit.returnToTree();
                     }
                     break;
                 }
@@ -747,7 +806,10 @@ struct Landing {
                     if(!atlas.gate.handling(hero))finish(hero,where,mode4);
                     break;
                 }
-                if(atlas.gate.passage(where,hero,pending,text))break;
+                if(atlas.gate.passage(where,hero,pending,text,cameraCenter,atlas.entryWalk?&*atlas.entryWalk:nullptr)){
+                    if(where==Location::HellHall&&atlas.entryWalk&&!atlas.entryWalk->moving(hero))atlas.cancelEntry(hero);
+                    break;
+                }
                 if(where==Location::Plaza&&atlas.gate.step(hero,pending,visit.fed==5,atlas.terrain(where))){
                     atlas.cancelEntry(hero);
                     break;
@@ -771,7 +833,7 @@ struct Landing {
                 else if(mapRegion(where)){
                     // SC 33, 114 y 115. La orden hacia un objeto se cancela al pulsar terreno libre.
                     const int speed=pending?4:1;
-                    if(!gap.rowing&&atlas.entryWalk){
+                    if(atlas.entryWalk){
                         atlas.entryWalk->step(hero,*findRoom(int(where)),atlas.terrain(where));
                         if(!atlas.entryWalk->moving(hero))atlas.cancelEntry(hero);
                     }else hero.stepGrid(speed);
@@ -780,7 +842,7 @@ struct Landing {
                         atlas.enter(hero,where,Location::Fort,Atlas::Foot,{225,127},visit);
                         break;
                     }
-                    if(!gap.rowing&&!atlas.gate.latched&&atlas.monkeyRoom==where){
+                    if(atlas.hasMonkey(where,gap)){
                         visit.mapStep(hero,speed,[&](int count){return atlas.caves.pick(count);},
                                       *findRoom(int(where)),atlas.terrain(where));
                     }

@@ -14,7 +14,7 @@ struct BoatWake {
     std::array<Mark,4> marks{};
     Location region=Location::Beach;
     int elapsed=0;
-    void step(Location room,bool rowing,const Actor& hero){
+    void step(Location room,bool rowing,const Actor& hero,bool underway=true){
         if(!rowing||!mapRegion(room)||room!=region){
             marks={};
             region=room;elapsed=0;
@@ -23,7 +23,7 @@ struct BoatWake {
         for(auto& mark:marks)if(mark.age>=0&&++mark.age==lifetime)mark.age=-1;
         if(++elapsed<interval)return;
         elapsed=0;
-        if(hero.path.empty())return;
+        if(!underway||hero.path.empty())return;
         for(auto& mark:marks)if(mark.age<0){
             mark={hero.pos,hero.facing,0};
             break;

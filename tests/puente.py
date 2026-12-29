@@ -51,6 +51,13 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.add_init_script("""
+        // Comprobar la recarga antes de que SC 156 avance el azar del mapa.
+        const realNow = performance.now.bind(performance);
+        const origin = Date.now() - realNow();
+        let frozen = null;
+        performance.now = () => frozen ?? realNow();
+        Date.now = () => Math.floor(origin + performance.now());
+        window.holdGym = () => { frozen = realNow(); };
         const attach = AudioNode.prototype.connect;
         AudioNode.prototype.connect = function(target,...args) {
             if (target === this.context.destination && !window.lessonAudio) {
@@ -242,13 +249,17 @@ with sync_playwright() as pw:
     result=wait(43,lambda data:data[-50]=='1')
     assert result[3:6]==['136','89','2'],result
     assert result[1]=='23' and result[-65:-61]==['130','130','0','0'],result
-    defeats,practice,first,second=map(int,result[-61].split(':'))
+    registers,sep,phase=result[-61].partition('/')
+    assert sep and phase in ('0','1','2'),result[-61]
+    defeats,practice,first,second=map(int,registers.split(':'))
     assert (defeats,practice)==(0,3) and all(0<n<=0xffffffff and n!=0x80000000 for n in (first,second))
     assert result[9]=='173' and not errors,(result,errors)
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
+    page.evaluate("holdGym()")
     page.click('#load')
-    page.wait_for_timeout(800)
+    page.wait_for_timeout(300)
+    page.evaluate("localStorage.removeItem('isla.coast.save')")
     assert save(43).split()==result
     # ISLA 8 guardaba la clase pero no las frases. La migración reconstruye las dos parejas.
     state=result.copy()
@@ -257,10 +268,13 @@ with sync_playwright() as pw:
     del state[-65:-60]
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
+    page.evaluate("holdGym()")
     load(43,int(result[3]),int(result[4]))
     # ISLA 8 tampoco conservaba los registros de azar de los duelos.
     migrated=result.copy()
     migrated[-61]='0'
-    assert save(43).split()==migrated
+    page.evaluate("localStorage.removeItem('isla.coast.save')")
+    loaded=save(43).split()
+    assert loaded==migrated,[(i,a,b) for i,(a,b) in enumerate(zip(loaded,migrated)) if a!=b]
     print('OK gimnasio, dos cartelas, sonido, guardado actual y migración de ISLA 8',flush=True)
     browser.close()

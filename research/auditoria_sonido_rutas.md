@@ -2,6 +2,8 @@
 
 Esta segunda pasada amplía [la medición de cocina y de efectos](auditoria_sonido.md) y [los resultados por caso](fidelidad/cierre-sonidos.md). La [evidencia numérica](auditoria_sonido_rutas.json) separa las tres rutas de la copia en ejecución, las ocho cargas del jugador, las once acciones de la cartela, los cuatro perfiles de arranque y la salida de Isla. Se guardan tiempos, identificadores y medidas de nivel. No se exportan pistas de audio.
 
+Los niveles del motor en esta nota corresponden a la segunda pasada. La [medición posterior de la mezcla y el reloj](auditoria_sonido_mezcla.md) conserva el contraste antes y después del ajuste de las voces y vuelve a comprobar la salida de SDL.
+
 ## Qué se comparó
 
 La [sonda de la partida](auditoria_sonido_rutas.py) lee una vez por cuadro la cola, las marcas de recurso, la pista del controlador, los tres grupos de efectos y la ranura de SC 156. La función 12B42 conserva el identificador de la partitura multiplicado por cuatro en el desplazamiento 0160 del controlador. Se exige además un puntero distinto de cero. Dos marcas de recurso simultáneas pueden corresponder a una petición que todavía está esperando.
@@ -56,6 +58,8 @@ La [traza aislada de eventos](partituras_ad.py) precede a esta medición y ya co
 
 **Corregidos los controles de la primera cartela.** En la [comparación de once entradas](auditoria_sonido_cartela.py), el botón izquierdo y el derecho, pulsados durante seis o veinticuatro cuadros de vídeo, mantienen la cartela. Lo mismo sucede con Intro. También se ensayaron un clic izquierdo en el ciclo 5 y otro derecho en el 87. Escape sí interrumpe el título. El [control de entrada](../game/rooms/costa.hpp), la [prueba nativa](../tests/costa.cpp) y la [prueba web](../tests/web.py) respetan esta distinción. Se conserva la [verificación de las 92 imágenes](partida_web_inicio.md#l96--cartela).
 
+Una [sonda de entradas adicional](partida_web_controles.py) distingue los dos botones en un mismo ciclo, que sí interrumpen la cartela, de dos clics separados por nueve refrescos, que la mantienen. El [guardado del mirador y la cartela](partida_web_guardado.md) devuelve las pistas 108 y 104 al puntero 153 al cargar. La partida de la cartela tiene 19.254 bytes y la del mirador 19.275 bytes.
+
 | Acción | Ciclos de cartela | Cuadros desde la entrada en 96 hasta 33 |
 |---|---:|---:|
 | Completa, Intro o cualquiera de los seis clics | 92 | 698 |
@@ -65,7 +69,8 @@ La [traza aislada de eventos](partituras_ad.py) precede a esta medición y ya co
 
 En la pasada completa, el cuadro 0 de LF 96 conserva 108. A los 7 cuadros, 99,88 ms, se ve la petición de 104 durante 108. A los 35 cuadros, 499,38 ms, el controlador ya identifica 104. A los 683 cuadros termina. La lectura del controlador abarca 9.245,75 ms. La primera entrada en LF 33 llega en el cuadro 698, a los 9.959,15 ms. Los últimos 255,96 ms con señal después del cambio de sala van seguidos de más de diez segundos de silencio. En los tres saltos la cola dura entre 210,31 y 549,79 ms. No hubo grupos de efectos activos. La salida se mide sobre la mezcla, de modo que no se atribuye la primera muestra a una de las pistas que se relevan.
 
-En Isla 104 termina en la muestra 405.037, a los 9.184,51 ms. La consulta cada tres pasos redondea la espera a 276 pasos y 92 ciclos. A la entrada al muelle el selector deja la música vacía tanto en la ruta completa como al saltar. Los tiempos de carga de la copia y la cola posterior al corte no forman parte del recuento de 92 ciclos.
+En Isla 104 termina en la muestra 405.037, a los 9.184,51 ms. La consulta cada tres pasos redondea la espera a 276 pasos y 92 ciclos. A la entrada al muelle el selector deja la música vacía tanto en la ruta completa como al saltar. Los tiempos de carga de la copia y la cola posterior al corte no forman parte del recuento de 92 ciclos. El [contraste de interrupciones](auditoria_sonido_mezcla.md#r73) explica la diferencia entre el reloj del controlador y las muestras emitidas.
+
 
 ## R105
 

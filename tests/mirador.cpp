@@ -276,14 +276,16 @@ int main(int argc,char** argv){
     CHECK(watchTurn==3&&heroTurn==3)
     CHECK(scene.stairsReached)
     CHECK(scene.hero.pos==nearest(walkmap,approach494).point)
-    Mirador fast;
+    Mirador automatic;
     for(const auto& speech:opening)for(const auto& page:speech){
-        for(int i=0;i<200&&!fast.speaker;++i)fast.step();
-        CHECK(fast.speaker&&fast.line==page)
-        fast.click({0,0});
-        fast.step();
+        for(int i=0;i<200&&!automatic.speaker;++i)automatic.step();
+        CHECK(automatic.speaker&&automatic.line==page)
+        const int wait=automatic.remaining;
+        automatic.click({150,90});
+        CHECK(automatic.remaining==wait)
+        for(int n=0;n<wait;++n)automatic.step();
     }
-    CHECK(!fast.speaker&&fast.line.empty())
+    CHECK(!automatic.speaker&&automatic.line.empty())
     Mirador walk;
     walk.exploreLookout();
     walk.click({154,106});

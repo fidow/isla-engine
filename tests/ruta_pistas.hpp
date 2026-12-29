@@ -224,8 +224,9 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
             if(std::equal(begin,end,frame.pixels.begin()+144*320))return {x,24};
         }
     }
-    // Explorar desde el extremo indicado. Para volver, buscar en el opuesto.
-    if(volver)step=-step;
+    // Al desandar, el brazo reflejado al entrar por 538 identifica el este.
+    // La guía puede indicar esa misma puerta. Las otras se buscan por el oeste.
+    if(volver)step=fromDoor?16:-16;
     auto cave=scan(changedLevel?-step:step);
     if(cave.x>=0)return cave;
     r.check(false,"Localizar el rótulo Ir a cueva con el cursor");

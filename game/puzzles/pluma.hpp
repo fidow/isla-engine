@@ -111,7 +111,7 @@ struct FeatherPuzzle {
                 if(id!=782)say("crewOpening");
             }else if(order==Verb::Walk||(id==761&&order==Verb::Use)){
                 if(id==760)enter(h,room,L::Hull,{74,98},Right);
-                else if(id==761)enter(h,room,L::GhostDeck,{385,122},Left);
+                else if(id==761)enter(h,room,L::GhostDeck,{385,122},Right);
                 else enter(h,room,L::Bunks,{267,103},Left);
             }else refusal(d,order);
             break;

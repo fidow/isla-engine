@@ -1,5 +1,6 @@
 """LS 209 y 208. Espera real de los paseantes y recogida del ídolo durante la charla."""
 from color_vga import vga_bytes
+from reloj_vga import instalar_reloj, comprobar_recarga
 from io import BytesIO
 from pathlib import Path
 from time import monotonic
@@ -34,6 +35,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':1000,'height':750})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#save:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -103,6 +105,16 @@ with sync_playwright() as pw:
                     for x in range(center-9,center+10) for y in range(22,26))
         assert changed>=6,(center,changed)
 
+    # La segunda réplica se recupera con su reloj, la fauna y las dos
+    # palabras de azar, aunque antes de cargar se haya movido a Guybrush.
+    page.evaluate('holdClock()')
+    page.evaluate('gameCycles(0)')
+    kept=save()
+    assert '@WATER' in kept and kept[kept.index('@WATER')+1]=='0',kept
+    click(175,128)
+    page.evaluate('gameCycles(12)')
+    comprobar_recarga(page,kept)
+    assert voices(capture())[1]>baseline[1]+120
     # La réplica no debe consumir la orden ni inmovilizar al protagonista.
     page.keyboard.press('p')
     assert voices(capture())[1]>baseline[1]+120

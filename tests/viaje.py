@@ -1,4 +1,7 @@
-from color_vga import vga_image
+from color_vga import vga_image, vga_bytes
+import json
+from lienzo_320 import preserve_canvas, snapshot
+from tipografia import speech_pattern
 from reloj_vga import instalar_reloj
 from pathlib import Path
 from PIL import Image
@@ -9,6 +12,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':670,'height':590})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    preserve_canvas(page)
     instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
@@ -103,10 +107,50 @@ with sync_playwright() as pw:
     snap('viaje-titulo')
     press('Escape',700)
     snap('viaje-debate')
-    press('Escape',2800)
-    press('Escape')
+    # LS 200 de la cubierta termina con la última intervención de Guybrush.
+    # El primer cuadro con verbos pertenece a LF 7, antes de admitir órdenes.
+    page.evaluate('holdClock()')
+    def ciclos(n):
+        page.evaluate('n => gameCycles(n)',n)
+    page.keyboard.press('Escape')
+    ciclos(2)
+    page.keyboard.press('Escape')
+    for _ in range(24):
+        ciclos(1)
+        if len(set(snapshot(canvas).crop((0,153,146,189)).getdata()))>1:
+            break
+    else:
+        raise AssertionError('No se llegó al camarote')
+    def frase():
+        return snapshot(canvas).crop((0,144,320,152)).tobytes()
+    orden=frase()
+    page.keyboard.press('l')
+    ciclos(0)
+    assert frase()==orden, 'Mirar se admitió antes de devolver el control'
+    ciclos(1)
+    page.keyboard.press('l')
+    ciclos(0)
+    assert frase()!=orden, 'Mirar no se admitió durante la entrada de LF 7'
+    texto=json.loads((root/'game/dialogues/camarote.json').read_bytes())['lost'][0]
+    paleta=[tuple(vga_bytes(c)) for c in json.loads((root/'assets/palettes/0007.json').read_bytes())]
+    patron=speech_pattern(texto,160,60)
+    def perdido():
+        pixeles=snapshot(canvas).load()
+        return all(pixeles[p]==paleta[15 if c==1 else 0] for p,c in patron.items())
+    ciclos(17)
+    assert not perdido(), 'Aviso anticipado'
+    ciclos(1)
+    assert perdido(), 'Falta el aviso al terminar la marcha'
+    page.keyboard.press('Escape')
+    ciclos(17)
+    assert perdido(), 'Escape o el reloj cortaron el aviso'
+    ciclos(1)
+    assert not perdido(), 'El aviso sigue en pantalla tras 18 ciclos'
     snap('viaje-camarote')
-    save(7)
+    record=save(7).split()
+    assert record[3:5]==['160','140'],record
+    page.evaluate('releaseClock()')
+    print('LF 7 · control en 1, aviso del ciclo 19 al 36 y guardado en (160,140)',flush=True)
     press('o')
     click(118,104)
     page.wait_for_timeout(1200)

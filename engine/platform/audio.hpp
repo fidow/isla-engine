@@ -33,17 +33,25 @@ public:
     void update(const Score* track,Effects& effects,bool pause,bool muted,long long offset=-1){
         if(!stream)return;
         if(session!=&effects||current!=track||(silent&&!muted&&offset>=0)){
-            session=&effects;
+            bool transition=session==&effects&&current&&current!=track&&running&&!silent&&!muted&&!pause;
+            int queued=transition?SDL_GetAudioStreamQueued(stream):0;
             SDL_ClearAudioStream(stream);
-            synth.start(track,offset);
+            if(transition)synth.transition(track,offset,queued/int(sizeof(float)));
+            else synth.start(track,offset);
+            session=&effects;
             current=track;
         }
-        if(muted!=silent){silent=muted;SDL_ClearAudioStream(stream);}
+        if(muted!=silent){
+            silent=muted;
+            SDL_ClearAudioStream(stream);
+            if(muted&&!track)synth.start(nullptr);
+        }
         if(muted&&!pause){
             // Descartar avisos puntuales sin reanudarlos al quitar el silencio.
             effects={};
         }
-        if(pause||muted||(!track&&!effects.active()&&SDL_GetAudioStreamQueued(stream)==0)){
+        auto idle=[&](){return !track&&!effects.active()&&!synth.hasVoices();};
+        if(pause||muted||(idle()&&SDL_GetAudioStreamQueued(stream)==0)){
             if(running)SDL_PauseAudioStreamDevice(stream);
             running=false;
             return;
@@ -51,7 +59,7 @@ public:
         std::array<float,512> block;
         int available=SDL_GetAudioStreamQueued(stream);
         for(int i=0;i<8&&available>=0&&available<sampleRate*int(sizeof(float))/12;++i){
-            if(!track&&!effects.active())break;
+            if(idle())break;
             effects.render(synth,block);
             if(!SDL_PutAudioStreamData(stream,block.data(),sizeof(block)))break;
             available+=sizeof(block);

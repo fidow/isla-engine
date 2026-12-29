@@ -7,6 +7,7 @@
 #include "engine/inventory/actions.hpp"
 #include "game/rooms/isla.hpp"
 #include "game/cinematics/fauna.hpp"
+#include "game/cinematics/borde_agua.hpp"
 #include "engine/graphics/room_reveal.hpp"
 #include "engine/graphics/camera.hpp"
 #include "game/cinematics/aire.hpp"
@@ -65,6 +66,12 @@ struct Fall {
     }
     Fauna fauna;
     Passers passers;
+    WaterMargin margin;
+    // La carga y la disolución de LF 42 consumen 40–41 unidades antes
+    // del siguiente turno. En 0412 solo se descuentan 15 de los retardos
+    // de LS 205 y LS 209. Ambos son múltiplos de seis y vencen bajo cero.
+    static constexpr int firstInterval=15;
+    static constexpr int entryCredit=ScriptClock::cycles((firstInterval-1)/ScriptClock::normal);
     void checkMusic(){
         if(theme.tick<0&&!pages.empty()&&pages.current().cue==140)theme.tick=0;
     }
@@ -217,7 +224,11 @@ struct Fall {
             // EN 42 sortea el primer recorrido antes de disolver la pantalla.
             fauna.start(draw);
             leaveCloseup(draw);
-            phase=Tied;player.pos={150,128};player.facing=Front;player.tick=0;break;
+            air=entryCredit;
+            passers.wait-=entryCredit;
+            phase=Tied;player.pos={150,128};player.facing=Front;player.tick=0;
+            resetMargin();
+            break;
         case Oath:hasLetter=true;[[fallthrough]];
         case Reunion:phase=Pier;player.path.clear();player.pos={abducted?160:185,121};player.facing=Front;break;
         case Guard:phase=Ask;wait.open(draw);break;
@@ -287,7 +298,10 @@ struct Fall {
     static constexpr int swordDelay=ScriptClock::delay(30);
     bool swordRemoved()const{return !armed||phase>Ladder||(phase==Ladder&&ticks>=swordDelay);}
     void skip(ScriptRandom& draw){
-        if(phase==Tied){pages.clear();return;}
+        if(phase==Tied){
+            if(!pages.empty())player.tick=0;
+            pages.clear();return;
+        }
         if(phase>=Lift&&phase<=Emerge){
             if(phase==Ladder&&!pages.empty()){pages.clear();ticks=0;}
             return;
@@ -403,14 +417,21 @@ struct Fall {
         auto obj=sea::scene.find(p);
         return obj&&obj->id==950&&!armed?nullptr:obj;
     }
-    void replyInWater(){
-        int id=std::exchange(diveObject,0);
+    int speechObject=0;
+    Verb speechVerb=Verb::Walk;
+    void waterReply(int id,Verb verb){
+        speechObject=id;
+        speechVerb=verb;
         pages.clear();
-        if(id==585&&diveVerb==Verb::Walk)say("tied",true);
-        else if((id==586||id>=944)&&diveVerb==Verb::Look)
+        if(!id)say("air",true);
+        else if(id==585&&verb==Verb::Walk)say("tied",true);
+        else if((id==586||id>=944)&&verb==Verb::Look)
             say(("look"+std::to_string(id)).c_str(),true);
         else if(id>=944)refusal(pages,"reach");
-        else refusal(pages,diveVerb);
+        else refusal(pages,verb);
+    }
+    void replyInWater(){
+        waterReply(std::exchange(diveObject,0),diveVerb);
         if(!pages.empty())passers.playerSpoke();
     }
     void click(Point p,bool secondary,Actions& actions){
@@ -464,12 +485,14 @@ struct Fall {
         }else swimTo(goal);
     }
     void step(tavern::Memory& memory,ScriptRandom& random){
+        const bool wasSilent=pages.empty();
         if(underwater()){
             fauna.step(random);
             // LS 203 puede cancelar LS 209 en su último ciclo o decidir
             // la vuelta de LS 210 antes del primer paso de los paseantes.
             if(phase==Tied&&takingIdol&&diveWait==1)passers.interrupt();
             else passers.step(random,!pages.empty());
+            if(fauna.frame%ScriptClock::cycles(1)==0)updateMargin();
             if(!passers.words.empty())pages.clear();
         }
         if(choiceTicks&&!--choiceTicks)lastChoice=0;
@@ -505,7 +528,11 @@ struct Fall {
                 }
             }
             ++air;
-            if(air==Air::warning)say("air",true);
+            // LS 205 reemplaza incluso una descripción de objeto en curso.
+            if(air==Air::warning)waterReply(0,Verb::Walk);
+            // LS 205 y A2CC lanzan las acciones 4 y 5 al comenzar y terminar
+            // el aviso. Ambas reinician las tres capas de la cabeza y el aire.
+            if(wasSilent!=pages.empty()||air==Air::warning)player.tick=0;
             if(air>=Air::expired){pages.clear();phase=Drowned;takingIdol=false;diveObject=sourceObject=0;player.path.clear();ticks=0;}
             return;
         }
@@ -578,6 +605,25 @@ struct Fall {
         if(phase==Tied||phase==Drowned)order.add(11,144);
         return order;
     }
+    void resetMargin(){
+        margin={};
+        updateMargin();
+    }
+    void updateMargin(){
+        margin.begin();
+        waterOrder().each([&](int actor){
+            if(actor<3||actor>7)return;
+            if(actor==6||actor==7){
+                auto& w=actor==6?passers.a:passers.b;
+                auto colors=passerPalette(w.actor,w.variant,w.shirt,w.trousers,w.hair);
+                margin.costume(w.actor,w.actor.costume,w.variant*5,colors.data(),1);
+            }else fauna.fishCells(actor,[&](auto atlas,auto cell,Point origin,bool flip){
+                margin.cell(atlas,cell,origin,flip,0);
+            });
+            margin.actor(actor);
+        });
+        margin.end();
+    }
     void drawWater(Screen& screen,bool speaking)const{
         fauna.surface(screen);
         waterOrder().each([&](int actor){
@@ -599,6 +645,7 @@ struct Fall {
                 }else Air::draw(screen,diver,air,ticks,speaking);
             }
         });
+        margin.draw(screen);
         passers.drawText(screen);
     }
     void draw(Screen& screen,const Actions& actions)const{

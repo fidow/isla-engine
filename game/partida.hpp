@@ -1,5 +1,7 @@
 #pragma once
 #include "game/rooms/costa.hpp"
+#include "game/guardado_agua.hpp"
+#include "game/partida_inicio.hpp"
 #include "game/viajeros.hpp"
 #include "game/seguimiento_mono.hpp"
 #include <memory>
@@ -35,12 +37,15 @@ inline bool readPortraitSky(std::istream& in,departure::Finale& f){
 }
 // Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
 inline std::string saveGame(const Coast& game){
+    if((game.location==Location::Lookout&&!game.freeWalk&&!game.openingScene.done())
+       ||(game.location==Location::Chapter&&(game.openingSkipped||!game.freeWalk)))
+        return saveOpening(game);
     if(game.mutiny.staging()||game.forwardingUse())return {};
     if(game.location==Location::Lookout&&game.lookoutMoving())return {};
     if(game.location==Location::Dock&&game.dockPath.approach.turnTicks)return {};
     if(game.dockPasser.active()||game.housePath.moving()||game.visitAtHouse.active()||game.pirates.active()||game.ratBusy()||game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.supplies.burning||game.voyage.active()||game.cabin.arrival||game.yard.busy()||game.yard.locked()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
        ||game.shop.door.active()||game.voodoo.active()||game.voodoo.locked()||(game.location==Location::House&&game.house.busy())
-       ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
+       ||(game.plunge.active()&&!pier::waterSave(game))||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
        ||game.location==Location::Ship||game.town.busy()||game.service.blocking()||game.food.arrival||(game.food.air&&game.food.place[Kitchen::Fish]==Kitchen::Counter))return {};
     std::ostringstream out;
     auto& m=game.talk.memory;
@@ -183,13 +188,17 @@ inline std::string saveGame(const Coast& game){
            <<' '<<(int(gap.visited)+2*int(gap.mode4));
         auto& atlas=game.landing.atlas;
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
+        // A bordo, LS 200 puede haber perdido el acceso a la caja 7 sin que
+        // cambie la posición. Recuperar solo el punto reanudaría su paseo.
+        if(game.location==Location::Jungle&&gap.rowing&&m.fed<5&&m.tinyWalk.trail.destination==16)
+            out<<" TINYSEA";
         if(m.earlyFollow&&((game.location==Location::Grove&&m.motion==m.Follow)||m.returning))
             out<<" FIRST43";
         if(game.location==Location::Grove&&m.motion==m.Follow)
             departure::writeFollower(out,m.ape,m.apeWalk,m.followTick);
         else if(game.location==Location::Plaza&&m.fed==5&&!atlas.gate.latched&&!atlas.gate.arrival)
             departure::writeFollower(out,atlas.gate.ape,atlas.gate.apeWalk,atlas.gate.followTick);
-        else if(game.location==atlas.monkeyRoom&&!gap.rowing&&!atlas.gate.latched&&(m.fed==5||m.following||m.returning)){
+        else if(atlas.hasMonkey(game.location,gap)&&(m.fed==5||m.following||m.returning)){
             if(m.returning){
                 const auto& r=*m.returning;
                 out<<" LS202 "<<r.resume<<' '<<r.wait<<' '<<r.origin.x<<' '<<r.origin.y;
@@ -374,6 +383,20 @@ inline std::string saveGame(const Coast& game){
     unsigned windows=0;
     for(int i=0;i<10;++i)if(town.lights[i])windows|=1u<<i;
     if(windows||town.lightsWait!=300)out<<" @WINDOWS "<<windows<<' '<<town.lightsWait;
+    if(game.location==Location::Shore&&game.cablePalette.colorTime)
+        out<<" @CYCLE "<<game.cablePalette.colorTime;
+    if((game.location==Location::Maze||game.location==Location::HellHall)&&
+       game.landing.lights.previous==game.location){
+        auto& lights=game.landing.lights;
+        out<<" @CYCLE "<<lights.cursor<<' '<<lights.phase<<' '<<lights.slow<<' '<<lights.fast;
+    }
+    if(game.location==Location::Maze||game.location==Location::HellHall||game.location==Location::Cliff){
+        auto& guide=game.landing.atlas.caves;
+        if(guide.equipped&&guide.headFacing==game.hero.facing&&
+           guide.headPose==guide.guidePose(game.location,game.hero))
+            out<<" @GUIDE "<<guide.headTick;
+    }
+    if(game.plunge.active())pier::writeWater(out,game);
     game.trail.write(out);
     out<<'\n';
     return out.str();
@@ -386,7 +409,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     std::string magic;
     int version,room,face,guard;
     Point pos;
-    if(!(in>>magic>>version>>room>>pos.x>>pos.y>>face>>guard
+    if(!(in>>magic>>version>>room))return {};
+    in>>std::ws;
+    if(magic=="ISLA"&&version==23&&in.peek()=='@'){
+        if(!readOpening(in,room,*game))return {};
+        return game;
+    }
+    if(!(in>>pos.x>>pos.y>>face>>guard
          >>game->doorOpen>>game->chapterShown>>game->purse.balance
          >>m.met>>m.realName>>m.alias>>m.occupation>>m.busy>>m.visitors>>m.blind
          >>m.identityAsked>>m.governorAsked))return {};
@@ -815,8 +844,9 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(version<23||in.eof()||in.peek()!='@'||data.compare(size_t(in.tellg()),11,"@MELEEORDER")!=0)return true;
         std::string tag;
         int count;
-        // Hasta 26 referencias distintas y otras cuatro tarjetas de Stan.
-        if(!(in>>tag>>count)||tag!="@MELEEORDER"||count<1||count>30)return false;
+        // Hasta 26 referencias distintas, otras cuatro tarjetas de Stan
+        // y las copias retenidas tras usar la chimenea del bar.
+        if(!(in>>tag>>count)||tag!="@MELEEORDER"||count<1||count>30+game->yard.remnants)return false;
         townOrder.resize(count);
         for(auto& id:townOrder)if(!(in>>id))return false;
         in>>std::ws;
@@ -875,7 +905,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         bool roaming=!in.eof()&&data.compare(size_t(in.tellg()),5,"ROAM ")==0;
         if(roaming){
             int facing,count;
-            if(room!=2||m.fed>=5||!(in>>tag>>m.pause>>facing>>count)||m.pause< -1||m.pause>35||
+            if(room!=2||m.fed>=5||!(in>>tag>>m.pause>>facing>>count)||m.pause< -ScriptClock::cycles(2)||m.pause>35||
                facing<0||facing>3||count<0||count>320*200||(count&&m.pause>0))return {};
             m.tiny.facing=Direction(facing);
             for(int i=0;i<count;++i){
@@ -967,6 +997,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 if(!in.eof()){
                     auto& water=atlas.water;
                     if(!(in>>tag))return {};
+                    if(tag=="TINYSEA"){
+                        if(room!=2||!gap.rowing||m.fed>=5||!m.tiny.path.empty()||!(in>>tag))return {};
+                        m.tinyWalk.trail.destination=16;
+                    }
                     if(tag=="FIRST43"){
                         // Al devolver el control en LF 21 aún no se ha
                         // ejecutado SC 43. El primer paso inicia su reloj.
@@ -990,7 +1024,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                             auto& gate=atlas.gate;
                             if(!companion||gate.arrival||!departure::readFollower(in,gate.ape,gate.apeWalk,
                                     gate.followTick,departure::plaza::scene,true))return {};
-                        }else if(room!=monkey||gap.rowing||(!m.following&&!m.returning)||
+                        }else if(room!=monkey||(gap.rowing&&(room!=2||m.fed!=5))||(!m.following&&!m.returning)||
                                  !departure::readFollower(in,m.tiny,m.tinyWalk,m.followTick,*findRoom(room),false))return {};
                         if(m.returning&&m.returning->resume>=0&&
                            (m.followTick+m.returning->resume)%ScriptClock::cycles(2))return {};
@@ -1431,6 +1465,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             }else if(gap.rowing)atlas.sector=departure::Atlas::Sea;
             if(!atlas.valid(Location(room),atlas.sector,gap.rowing))return {};
         }else if(room==18)return {};
+        if(roaming&&m.pause< -1&&m.tinyWalk.trail.destination!=16)return {};
         if(!valid(*findRoom(int(game->landing.atlas.monkeyRoom)),m.tiny.pos))return {};
     }else if(onIsland&&room!=20&&room!=2)return {};
     if(room==int(Location::Dock)&&!in.eof()&&in.peek()=='P'){
@@ -1636,6 +1671,37 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         for(int i=0;i<10;++i)street.lights[i]=(windows&(1<<i))!=0;
         in>>std::ws;
     }
+    if(version>=23&&!in.eof()&&data.compare(size_t(in.tellg()),6,"@CYCLE")==0){
+        std::string tag;
+        if(!(in>>tag)||tag!="@CYCLE")return {};
+        if(room==int(Location::Shore)){
+            auto& time=game->cablePalette.colorTime;
+            if(!(in>>time)||time<0||time>=isla::ScriptClock::cycles(2))return {};
+        }else if(room==int(Location::Maze)||room==int(Location::HellHall)){
+            auto& lights=game->landing.lights;
+            lights.previous=Location(room);
+            if(!(in>>lights.cursor>>lights.phase>>lights.slow>>lights.fast)||
+               lights.cursor<0||lights.cursor>=lights.period(lights.previous)||
+               lights.phase<0||lights.phase>=isla::ScriptClock::cycles(1)||
+               lights.slow<0||lights.slow>=6||lights.fast< -1||lights.fast>=3||
+               (lights.previous==Location::Maze&&lights.fast!=lights.slow%3))return {};
+        }else return {};
+        in>>std::ws;
+    }
+    std::optional<int> savedGuide;
+    if(version>=23&&!in.eof()&&data.compare(size_t(in.tellg()),6,"@GUIDE")==0){
+        std::string tag;
+        int age;
+        int minimum=room==int(Location::HellHall)?-isla::ScriptClock::cycles(1):0;
+        if(!(in>>tag>>age)||tag!="@GUIDE"||!game->landing.atlas.caves.equipped||
+           !departure::CaveLighting::underground(Location(room))||age<minimum||age>1000000000)return {};
+        savedGuide=age;
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&data.compare(size_t(in.tellg()),6,"@WATER")==0){
+        if(!pier::readWater(in,*game,room))return {};
+        in>>std::ws;
+    }
     if(version>=23&&!in.eof()&&in.peek()=='@'){
         if(!game->shop.away||!game->trail.read(in,forest))return {};
         in>>std::ws;
@@ -1708,6 +1774,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==12&&game->landing.atlas.gate.held)game->hero.pose=12;
     game->guard.facing=Direction(guard);
     game->location=Location(room);
+    if(room==159)game->landing.atlas.wedding.finale.placeHero(game->hero);
+    if(savedGuide){
+        auto& guide=game->landing.atlas.caves;
+        guide.headFacing=game->hero.facing;
+        guide.headPose=guide.guidePose(game->location,game->hero);
+        guide.headTick=*savedGuide;
+    }
     if(!townOrder.empty()&&!game->restoreTownOrder(townOrder))return {};
     if(onIsland&&!game->restoreLuggage(luggage))return {};
     if(!islandOrder.empty()&&!game->restoreIslandOrder(islandOrder))return {};
@@ -1729,6 +1802,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     }
     if(game->followsHero())game->screen.camera=savedFollow<0?
         game->followCamera.initial(pos.x,here.background.width):savedFollow;
+    if(room==135&&savedFollow<0&&pos.x>=299)game->screen.camera=160;
     if(room==int(Location::Dock)){
         game->dockPath.reset(game->hero,here);
         if(dockArea>=0){
@@ -1764,6 +1838,8 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
 inline std::unique_ptr<Coast> loadPlayerGame(const std::string& data){
     auto game=loadGame(data);
     if(!game)return {};
+    if(game->plunge.underwater())game->plunge.resetMargin();
+    if(game->location==Location::Chapter)game->chapterTicks=chapterDuration();
     auto* song=game->music();
     if(song==&endingMusic||song==&creditsMusic){
         int tick=song==&endingMusic?0:pier::PierMusic::loopAt;

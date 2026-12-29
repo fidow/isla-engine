@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 F = ROOT / "research/fidelidad"
 MATRIX = ROOT / "FIDELITY.md"
-BASE = "1.3.15"
+BASE = "1.3.16"
 OLD = frozenset(
     map(
         int,
@@ -232,8 +232,8 @@ def recorded(routes, places):
         require(table and len(table) == len(by_id), f"Filas repetidas en {base}")
         return by_id
 
-    pairs = rows("parejas-1.3.15.csv", "ruta")
-    images = rows("imagenes-1.3.15.csv", "sala")
+    pairs = rows("parejas-1.3.16.csv", "ruta")
+    images = rows("imagenes-1.3.16.csv", "sala")
     require(set(pairs) == set(routes), "La medición no cubre las 24 rutas")
     require(set(map(int, images)) <= set(places), "Ubicación de imagen desconocida")
     count = 0
@@ -303,9 +303,9 @@ def make():
         "",
         f"**Cobertura funcional de referencia** · Las [partidas nativas y web de {BASE}](research/fidelidad/rutas-{BASE}.json) visitan {len(visits)}/87 ubicaciones ({pct(len(visits), 87)}). Hay [12 recorridos con 36 recargas internas](research/fidelidad/tripulaciones-{BASE}.json). La cobertura de escenas mide visitas. El porcentaje de contraste directo mide filas cerradas.",
         "",
-        f"**Medición directa de 1.3.15** · Las [24 parejas](research/fidelidad/parejas-1.3.15.csv) llegan a los créditos. En los {count} puntos coinciden la vista correspondiente, los doblones, los reclutas y todo el inventario en orden. "
-        f"El [análisis visual](research/fidelidad/imagenes-1.3.15.csv) contiene {len(images)}/87 ubicaciones y {sum(int(r['cuadro_identico']) for r in images.values())} fotogramas idénticos de pantalla completa, incluido el puntero. "
-        "Cada ubicación puede tener otras pruebas específicas. [Método y límites](research/fidelidad/partidas-completas-vga.md#cruce-de-1315).",
+        f"**Medición directa de 1.3.16** · Las [24 parejas](research/fidelidad/parejas-1.3.16.csv) llegan a los créditos. En los {count} puntos coinciden la sala lógica, los doblones, los reclutas y todo el inventario en orden. En {sum(int(r['posicion']) for r in pairs.values())} coinciden también la posición, la orientación y la cámara. "
+        f"El [análisis visual](research/fidelidad/imagenes-1.3.16.csv) contiene {len(images)}/87 ubicaciones y {sum(int(r['cuadro_identico']) for r in images.values())} fotogramas idénticos de pantalla completa, incluido el puntero. "
+        "Cada ubicación puede tener otras pruebas específicas. [Método y límites](research/fidelidad/partidas-completas-vga.md#cruce-de-1316).",
         "",
         f"**Discrepancias de esta auditoría** · {len(bugs)} detectadas, {fixes} corregidas y contrastadas, {len(bugs) - fixes} abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas {sum(state('R' + str(i)) not in DONE for i in OLD)} de esas 78.",
         "",
@@ -350,7 +350,7 @@ def make():
         "",
         "Se usan los identificadores de Location. La misma sala de datos puede tener entradas, objetos y guiones distintos. Las visitas corresponden a los dos recorridos base. Cada ubicación exige cotejar la entrada, los cambios y la salida, con fondos y paletas, máscaras y objetos, personajes, animaciones, cámara, voces de sonido, diálogos, acciones, inventario, guardado y tiempos que correspondan. También cuentan los primeros planos, transiciones y escenas intermedias de sus guiones.",
         "",
-        "Las columnas de imágenes dan los pares de capturas disponibles y los que tienen el mismo pie, orientación, cámara y sala en la matriz de 1.3.15. Un cero solo se refiere a esta serie.",
+        "Las columnas de imágenes dan los pares de capturas disponibles y los que tienen el mismo pie, orientación, cámara y sala en la matriz de 1.3.16. Un cero solo se refiere a esta serie.",
         "",
         "| ID | Ubicación | Visitas internas | Imágenes | Misma vista | Contraste directo |",
         "|---|---|---:|---:|---:|---|",
@@ -364,7 +364,7 @@ def make():
         "",
         "C representa a Carla, M a Meathook y O a Otis. Se conservan los dos órdenes de las pruebas de la primera parte de las rutas del motor. Cada recorrido requiere marcas equivalentes de sala, puzles, inventario, final, créditos, tiempos acumulados y azar. Una instantánea del emulador solo facilita la repetición. Para las recargas hay que usar la función de guardado de cada juego.",
         "",
-        "Se cuentan marcas, inventarios idénticos en cantidad y orden, y posiciones con orientación y cámara coincidentes. Se muestra la serie de 1.3.15.",
+        "Se cuentan marcas, inventarios idénticos en cantidad y orden, y posiciones con orientación y cámara coincidentes. Se muestra la serie de 1.3.16.",
         "",
         "| ID | Salida | Reclutamiento | Partida | Marcas | Inventarios | Posiciones | Contraste directo |",
         "|---|---|---|---|---:|---:|---:|---|",

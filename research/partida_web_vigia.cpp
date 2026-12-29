@@ -34,10 +34,16 @@ int main(int argc,char** argv){
     if(argc!=4)return 1;
     const std::string_view route=argv[1];
     const int count=std::atoi(argv[2]),phase=std::atoi(argv[3]);
-    const bool map=route=="mapa";
+    const bool absent=route=="vacio"||route=="nadie";
+    const bool trials=absent||route=="carta"||route=="pregunta"||route=="respuesta";
+    const bool map=trials||route=="mapa";
     auto game=debug::create(debug::destinations[map?debug::Map:debug::DockStart]);
     if(!game)return 2;
     auto& g=*game;
+    if(trials){
+        debug::trials(g);
+        g.plunge.hasLetter=!absent;
+    }
     g.screen.camera=0;
     g.hero.pos=map?island::approach868:Point{9,76};
     if(!map)g.dockPath={};
@@ -45,7 +51,18 @@ int main(int argc,char** argv){
     for(int t=0;t<180&&g.location!=Location::Lookout;++t)g.step();
     if(g.location!=Location::Lookout)return 3;
     cycles(g);
-    if(!map&&route!="muelle"){
+    if(trials&&route!="vacio"&&route!="carta"){
+        cycles(g,41);
+        g.click({103,83},true);
+        cycles(g);
+        if(route=="respuesta"){
+            for(int t=0;t<300&&!g.talk.active();++t)cycles(g);
+            for(int t=0;t<300&&g.talk.active();++t)cycles(g);
+            if(!g.talk.memory.governorAsked||g.talk.active())return 5;
+            g.click({103,83},true);
+            cycles(g);
+        }
+    }else if(!map&&route!="muelle"){
         cycles(g,41);
         g.click({103,83},true);
         cycles(g);

@@ -520,6 +520,68 @@ def retorno(r):
             print(hex(pc), ciclo, resultado, tramos(r.estados, 29, 203), descenso)
 
 
+def guardado_agua(r):
+    """F5 mientras hablan Nick y su compañero. La copia de juego es temporal."""
+    from guardado_vga import cargar, grabar
+    g = r.g
+    sala(g, 42)
+    g.step(6633)
+    comprobar(g.hero == (150, 128) and 'Nick' in g.speech, ('primera frase', g.status()))
+    cuadros = []
+
+    def medir(g):
+        s = g.read()
+
+        def u(i, n=2):
+            return int.from_bytes(s[i:i+n], 'little')
+
+        actores = [(u(0x3d1a+2*i), u(0x3d8e+2*i)) for i in range(3, 8)]
+        texto = s[0x2fd2:0x30d1].partition(b'\0')[0].decode('cp850') if u(0x7736) else ''
+        cuadros.append((g.frame, u(0x7746), (u(0x3d1c), u(0x3d90)), texto,
+                        (u(0x544c,4), u(0x5564,4)), u(0x6066+11*4), actores,
+                        g.a.rgb().getpixel((0, 19))))
+
+    g.observers.append(medir)
+    medir(g)
+    tamano = grabar(g, 3).stat().st_size
+    g.click(175, 128, after=3390)
+    comprobar(g.hero == (175, 128) and g.actor(6)['x'] == 355, ('control negativo', g.status()))
+    cargar(g, 3)
+    g.observers.remove(medir)
+    traza = [grupo[max(0, len(grupo)-2)] for _, filas in groupby(cuadros, key=lambda a: a[1])
+             for grupo in [list(filas)]]
+    r.guardar('guardado', traza)
+    vuelta = next(i for i, fila in enumerate(traza) if i and fila[1] < traza[i-1][1])
+    previo = next(i for i, fila in enumerate(traza[:vuelta]) if fila[1] == traza[vuelta][1])
+    # La actualización de la sala no restaura a la vez el texto y los actores.
+    # Se coteja el primer turno completo después del menú y de la recarga.
+    antes, despues = traza[previo+1], traza[vuelta+1]
+    comprobar(antes[2:] == despues[2:] and despues[2] == (150, 128), ('turno tras F5', antes, despues))
+    comprobar(despues[6][-2:] == [(170, 26), (190, 26)] and 'Nick' in despues[3], despues)
+    print('F5 en LF 42', tamano, 'bytes, aire', despues[5], 'azar', despues[4],
+          'borde antes y después', traza[0][-1], despues[-1])
+
+    # Mirar el ídolo durante el último segundo anterior a la advertencia.
+    g.restore(r.destino('inicio'))
+    g.step(33800)
+    g.wait(lambda: 0 < g.w(0x6066+11*4) <= 110, 1500, 1)
+    textos = []
+
+    def frase(g):
+        if not textos or g.speech != textos[-1][2]:
+            textos.append((g.frame, g.w(0x6066+11*4), g.speech, g.actor(1)['pose']))
+
+    g.observers.append(frase)
+    g.key('l', after=21)
+    g.click(127, 120, after=720)
+    g.observers.remove(frase)
+    r.guardar('aviso', textos)
+    visibles = [t for t in textos if t[2]]
+    comprobar(len(visibles) == 2 and 'tope de puerta' in visibles[0][2]
+              and 'respirar' in visibles[1][2] and visibles[1][1] == 0, ('aviso', textos))
+    print('El aviso sustituye la descripción en', visibles[1][0]-visibles[0][0], 'refrescos')
+
+
 def escalera(r):
     """Comparar la escalada de LF 42 y la reaparición de LF 83 sin saltos."""
     g = r.g
@@ -552,15 +614,11 @@ def escalera(r):
 
 
 def contrastar_video(registro, ciclos, originales, cursores, ruta):
-    """Contrastar las dos ventanas del fondo y del paso sobre el muelle."""
+    """Contrastar los píxeles de la escena de LF 42 a igual reloj."""
     muestras = []
     total = cursor = borde = errores = 0
-    previo = -2
     with ruta.open('rb') as src:
         for t, original, (x, y) in zip(ciclos, originales, cursores, strict=True):
-            if t != previo+1:
-                historia = [dict() for _ in range(144)]
-            previo = t
             cuadro = np.fromfile(src, dtype=np.uint8, count=320*144*3).reshape((144, 320, 3))
             dif = (cuadro != original).any(axis=2)
             total += dif.size
@@ -573,35 +631,51 @@ def contrastar_video(registro, ciclos, originales, cursores, ruta):
                 punta = (trazo == trazo[:, :1]).all(axis=1) & np.isin(trazo[:, 0], (85, 170, 255))
                 cursor += np.count_nonzero(dif[inicio:fin, x] & punta)
                 dif[inicio:fin, x] &= ~punta
-            # Ciertos trajes reflejados escriben en X=320. La copia conserva
-            # parte del rebose en la columna cero hasta redibujar esa franja.
-            # Admitir como persistencia solamente un valor anterior de esa
-            # misma celda en la ventana actual. Guardar la fila y el ciclo.
-            lateral = []
-            for fila in np.flatnonzero(dif[:, 0]).tolist():
-                origen = historia[fila].get(bytes(original[fila, 0]))
-                comprobar(origen is not None, ('borde nuevo en LF 42', t, fila))
-                lateral.append((fila, origen))
-            for fila, rgb in enumerate(cuadro[:, 0]):
-                historia[fila][bytes(rgb)] = t
+            # El primer píxel de cada fila también tiene que coincidir.
+            lateral = np.flatnonzero(dif[:, 0]).tolist()
             borde += len(lateral)
-            dif[:, 0] = False
             n = int(dif.sum())
             errores += n
             muestras.append([t, lateral, n])
         comprobar(not src.read(1), 'imágenes de sobra')
     registro.guardar('diferencias', muestras)
     print(total, 'píxeles de LF 42,', cursor, 'de cursor,', borde, 'distintos en X=0 y',
-          errores, 'diferencias en el interior')
+          errores, 'diferencias totales sin cursor')
     comprobar(not errores, ('vídeo LF 42', [m for m in muestras if m[2]][:5]))
 
 
-def agotar(r, sonda):
+def contrastar_paseo_libre(muestra, fijo, primera, charla):
+    """Separar la salida de los dos figurantes de los sorteos de los peces."""
+    for j, indice, origen, destino in ((3, 14, 170, 355), (4, 21, 190, -25)):
+        real = [v[4][j][:3] for v in muestra]
+        isla = [v[indice:indice+3] for v in fijo]
+
+        def salida(filas):
+            return next(i for i in range(charla, len(filas)) if filas[i][0] != origen)
+
+        a, b = salida(real), salida(isla)
+        comprobar(real[primera:min(a, b)] == isla[primera:min(a, b)],
+                  ('entrada y espera del actor', j+3))
+        # La trayectoria de salida se compara desde el primer paso de
+        # cada marcha. Los instantes de ese paso se informan por separado.
+        def marcha(filas, inicio):
+            fin = next(i for i in range(inicio, len(filas)) if filas[i][0] == destino)
+            return filas[inicio:fin+1]
+
+        comprobar(marcha(real, a) == marcha(isla, b), ('salida del actor', j+3, a, b))
+        print('Paseante', j+3, 'primer paso al irse, original e Isla', a, b)
+
+
+def agotar(r, sonda, aire=False):
     """Una lectura atómica por cuadro durante la inactividad bajo el muelle."""
     g = r.g
     sala(g, 42)
     cuadros = []
-    ciclos = [*range(179), *range(889, 1349)]
+    if aire:
+        ciclos = [*range(4700, 4860), *range(5390, 5406), *range(5691, 5706),
+                  *range(5840, 5861), *range(5990, 6140)]
+    else:
+        ciclos = [*range(179), *range(889, 1349)]
     elegidos = set(ciclos)
     fotos = []
     raton = []
@@ -628,20 +702,24 @@ def agotar(r, sonda):
         refresco += 1
         actores = [[coord(0x3d1a+2*n), coord(0x3d8e+2*n), s[0x4e24+n],
                     s[0x7672+n], s[0x5be7+n]] for n in range(3, 8)]
-        cuadros.append((g.frame, u(0x7746), u(0x544c, 4), u(0x5564, 4),
-                        actores, u(0x5978), u(0x7762)))
+        fila = (g.frame, u(0x7746), u(0x544c, 4), u(0x5564, 4), actores, u(0x5978), u(0x7762))
+        if aire:
+            # Paleta local del traje 38, elevación del actor y PC de LS 205.
+            fila += (s[0x557a+4], s[0x557a+12], coord(0x2080), u(0x6002+4*11))
+        cuadros.append(fila)
 
     observar(g)
     g.observers.append(observar)
     g.step(44000)
     g.observers.remove(observar)
-    r.guardar('agua', cuadros)
+    r.guardar('aire' if aire else 'agua', cuadros)
     # En el primer cuadro de un ciclo las ranuras pueden estar a medio ejecutar.
     # El último a veces coincide con el comienzo del ciclo siguiente. Se elige
     # siempre el penúltimo, sin consultar el resultado del motor.
     grupos = [list(filas) for _, filas in groupby(cuadros, key=lambda v: v[1])]
-    comprobar(len(grupos) >= 6006 and min(map(len, grupos[:6006])) >= 2, 'muestreo de VAR 11')
-    muestra = [filas[-2] for filas in grupos[:6006]]
+    limite = 6140 if aire else 6006
+    comprobar(len(grupos) >= limite and min(map(len, grupos[:limite])) >= 2, 'muestreo de VAR 11')
+    muestra = [filas[-2] for filas in grupos[:limite]]
     semillas = cuadros[0][2:4]
     deltas = [(b[1]-a[1]) % 65536 for a, b in zip(muestra, muestra[1:])]
     print('Semillas iniciales', semillas, 'estados de fauna', len(muestra))
@@ -652,7 +730,7 @@ def agotar(r, sonda):
     def trazar(video=None):
         cmd = [str(sonda.resolve()), *map(str, semillas)]
         if video:
-            cmd.extend(('--pulsos', str(video)))
+            cmd.extend(('--aire' if aire else '--pulsos', str(video)))
         datos = subprocess.check_output(cmd, input=' '.join(map(str, deltas)).encode())
         return [list(map(int, linea.split())) for linea in datos.splitlines()]
 
@@ -662,9 +740,21 @@ def agotar(r, sonda):
 
     # Diferenciar la reproducción con reloj fijo de la comparación a igual reloj.
     fijo = trazar()
-    print('Primera diferencia a seis unidades en la semilla y en los actores',
-          next((i for i, v in enumerate(muestra) if list(v[2:4]) != fijo[i][1:3]), None),
-          next((i for i, v in enumerate(muestra) if mar(v) != fijo[i][3:14]), None))
+    # Se aplica el intervalo limitado de entrada. Antes de que comience
+    # la charla no hay retardos adicionales de impresión.
+    primera = next(i for i, v in enumerate(muestra) if v[4][3][4] == 42)
+    charla = next(i for i, v in enumerate(muestra) if v[5])
+    for i, v in enumerate(muestra[:charla+1]):
+        comprobar([*v[2:4], *mar(v)] == fijo[i][1:14], ('entrada', i, v, fijo[i]))
+        if i >= primera:
+            for j, indice in ((3, 14), (4, 21)):
+                comprobar(v[4][j][:3] == fijo[i][indice:indice+3], ('primer paseo', i, j))
+    comprobar(primera == 899 and charla == 924, ('inicio de LS 208', primera, charla))
+    print('Reloj del motor, primer paseo y charla', primera, charla)
+    contrastar_paseo_libre(muestra, fijo, primera, charla)
+    print('Primera diferencia después de presentar la sala en la semilla y en la fauna',
+          next((i for i, v in enumerate(muestra[:len(fijo)]) if list(v[2:4]) != fijo[i][1:3]), None),
+          next((i for i, v in enumerate(muestra[:len(fijo)]) if mar(v) != fijo[i][3:14]), None))
     salida = g.path(r.destino('video.npz'))
     np.savez_compressed(salida, ciclos=ciclos, raton=raton, fotos=fotos)
     with TemporaryDirectory(dir=salida.parent) as tmp:
@@ -675,6 +765,10 @@ def agotar(r, sonda):
     for i, (v, propio) in enumerate(zip(muestra, medido, strict=True)):
         comparar = [i, *v[2:4], *mar(v)]
         comprobar(comparar == propio[:14], ('mar', i, comparar, propio[:14]))
+        if aire:
+            comprobar(list(v[7:10]) == propio[36:39], ('paleta y elevación', i, v[7:10], propio[36:39]))
+            if i > 1400:
+                comprobar((v[5]+5)//6*3 == propio[33], ('aviso', i, v[5], propio[33]))
         for actor, indice in ((v[4][3], 14), (v[4][4], 21)):
             if actor[4] == 42:
                 comprobar(actor[:3] == propio[indice:indice+3],
@@ -687,12 +781,16 @@ def agotar(r, sonda):
             voz += int(reloj > 0)
     print('A igual reloj coinciden', len(muestra), 'estados,', n, 'posiciones en pantalla y',
           voz, 'ciclos de voz activa')
+    if aire:
+        print('LS 205. Aviso, tres colores, ahogo y flotación',
+              [next(i for i, v in enumerate(muestra) if v[10] == pc)
+               for pc in (0x4a, 0x58, 0x63, 0x6e, 0x83, 0x184)])
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('caso', choices=('recorrido', 'pacto', 'perros', 'sheriff', 'callejon',
-                                         'esfera', 'primera', 'agua', 'escalera', 'iglesia', 'credito', 'elaine',
+    parser.add_argument('caso', choices=('guardado_agua', 'recorrido', 'pacto', 'perros', 'sheriff', 'callejon',
+                                         'esfera', 'primera', 'agua', 'aire', 'escalera', 'iglesia', 'credito', 'elaine',
                                          'retorno', 'jarra', 'paseo'))
     parser.add_argument('inicio', type=Path)
     parser.add_argument('--salida', type=Path, default=ROOT/'build/vga-pueblo')
@@ -709,14 +807,14 @@ def main():
             r.visita()
         elif args.caso == 'primera':
             callejon(r, adivina=True)
-        elif args.caso == 'agua':
-            agotar(r, args.sonda)
+        elif args.caso in ('agua', 'aire'):
+            agotar(r, args.sonda, args.caso == 'aire')
         elif args.caso == 'iglesia':
             callejon(r, templo=True, sonda=args.sonda)
         elif args.caso == 'credito':
             pagare(g, r.marca)
         else:
-            dict(pacto=pacto, perros=perros, sheriff=sheriff, escalera=escalera, elaine=elaine, callejon=callejon,
+            dict(guardado_agua=guardado_agua, pacto=pacto, perros=perros, sheriff=sheriff, escalera=escalera, elaine=elaine, callejon=callejon,
                  retorno=retorno, jarra=jarra, paseo=paseo,
                  esfera=esfera)[args.caso](r)
 

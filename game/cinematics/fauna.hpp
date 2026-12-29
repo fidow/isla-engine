@@ -128,12 +128,10 @@ struct Fauna {
         const int cycle=frame/ScriptClock::cycles(1);
         screen.tile(*waves[cycle%5],{0,40},0);
     }
-    void drawActor(Screen& screen,int actor)const{
+    template<class Emit>
+    void fishCells(int actor,Emit emit)const{
         const int cycle=frame/ScriptClock::cycles(1);
-        if(actor==8){
-            Actor decor{sea::algae,{220,120},Front,{},5*cycle};
-            decor.render(screen,0,255,0);
-        }else if(actor==5){
+        if(actor==5){
             // Las acciones 2 a 6 tienen celdas idénticas a ambos lados.
             // Muestrear a la derecha conserva la acción 7 también al volver.
             Actor group{sea::shoal,shoal,Right,{school.to},5*(cycle-shoalStart)};
@@ -145,14 +143,25 @@ struct Fauna {
             Point offset{};
             for(int index:cells)if(index>=0){
                 auto cell=sea::shoal.cells.at(index).positioned(offset);
-                screen.draw(sea::shoal.atlas,cell,shoal,speed<0&&!sea::shoal.keepOrientation,255,0,0);
+                emit(sea::shoal.atlas,cell,shoal,speed<0&&!sea::shoal.keepOrientation);
             }
         }else{
             const auto& f=fish[actor-3];
             auto view=f.pose==2&&f.facing!=Left?Right:f.facing;
             Actor swimmer{sea::fish,f.pos,view,{},5*f.age,f.pose};
-            swimmer.render(screen,0,255,0);
+            Point offset{};
+            for(int index:swimmer.sampleLayers(sea::fish))if(index>=0)
+                emit(sea::fish.atlas,sea::fish.cells.at(index).positioned(offset),f.pos,view==Left&&!sea::fish.keepOrientation);
         }
+    }
+    void drawActor(Screen& screen,int actor)const{
+        if(actor==8){
+            int cycle=frame/ScriptClock::cycles(1);
+            Actor decor{sea::algae,{220,120},Front,{},5*cycle};
+            decor.render(screen,0,255,0);
+        }else fishCells(actor,[&](auto atlas,auto cell,Point origin,bool flip){
+            screen.draw(atlas,cell,origin,flip,255,0,0);
+        });
     }
 };
 }

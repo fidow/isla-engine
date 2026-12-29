@@ -10,7 +10,7 @@
     },
     "R73": {
       "estado": "I",
-      "nota": "research/auditoria_sonido_rutas.md"
+      "nota": "research/partida_web_portada.md"
     },
     "R87": {
       "estado": "I",
@@ -45,7 +45,7 @@
     },
     "R199": {
       "estado": "I",
-      "nota": "research/partida_web.md"
+      "nota": "research/partida_web_guardado.md"
     },
     "R200": {
       "estado": "I",
@@ -53,22 +53,22 @@
     },
     "R201": {
       "estado": "I",
-      "nota": "research/auditoria_sonido_rutas.md"
+      "nota": "research/auditoria_sonido_mezcla.md"
     },
     "R202": {
       "estado": "I"
     },
     "L38": {
       "estado": "I",
-      "nota": "research/partida_web_vigia.md"
+      "nota": "research/partida_web_guardado.md"
     },
     "L96": {
       "estado": "I",
-      "nota": "research/auditoria_sonido_rutas.md"
+      "nota": "research/partida_web_guardado.md"
     },
     "L33": {
       "estado": "I",
-      "nota": "research/partida_web_inicio.md"
+      "nota": "research/auditoria_pueblo.md"
     },
     "L51": {
       "estado": "I",
@@ -84,7 +84,7 @@
     },
     "H-OMC-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "L32": {
       "estado": "I",
@@ -120,7 +120,7 @@
     },
     "L57": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#d006-y-d007--guardián-del-puente"
+      "nota": "research/fidelidad/ampliacion-duelos.md"
     },
     "R139": {
       "estado": "C",
@@ -146,7 +146,7 @@
       "nota": "research/fidelidad/partidas-vga.md#r115--excavación"
     },
     "R141": {
-      "estado": "C",
+      "estado": "I",
       "original": "research/contraste_comercio_seguimiento.py",
       "motor": "research/contraste_comercio_seguimiento.cpp",
       "medida": "3 salidas y 8.190 píxeles de actor aislado",
@@ -175,31 +175,31 @@
     },
     "L12": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "L2": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+      "nota": "research/auditoria_litoral.md"
     },
     "L3": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+      "nota": "research/auditoria_litoral.md"
     },
     "L4": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "L5": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+      "nota": "research/auditoria_litoral.md"
     },
     "L6": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "L21": {
       "estado": "I",
-      "nota": "research/auditoria_isla.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "L72": {
       "estado": "I",
@@ -215,11 +215,11 @@
     },
     "R113": {
       "estado": "I",
-      "nota": "research/auditoria_azar_tienda.py"
+      "nota": "research/auditoria_comercio.md"
     },
     "L30": {
       "estado": "I",
-      "nota": "research/auditoria_azar_tienda.py"
+      "nota": "research/auditoria_comercio.md"
     },
     "L61": {
       "estado": "I",
@@ -227,11 +227,11 @@
     },
     "H-COM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-OMC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "R69": {
       "estado": "V",
@@ -245,7 +245,7 @@
       "nota": "research/auditoria_mar.md"
     },
     "R65": {
-      "estado": "C",
+      "estado": "I",
       "original": "research/auditoria_mar_pasos.py",
       "motor": "research/auditoria_mar_pasos.cpp",
       "medida": "Con tinta se compararon 24 órdenes de inventario y ocho sobre el escenario. El barrido de marcha incluye 48 destinos y 860 cambios coincidentes con cámara, posición, orientación y reloj.",
@@ -270,7 +270,7 @@
     },
     "L59": {
       "estado": "I",
-      "nota": "research/fidelidad/ciclos-vga.md#compras-y-cartas"
+      "nota": "research/auditoria_comercio.md"
     },
     "L37": {
       "estado": "I",
@@ -329,15 +329,15 @@
     },
     "H-MCO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-CMO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-MOC-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "R147": {
       "estado": "C",
@@ -361,7 +361,7 @@
     },
     "L209": {
       "estado": "I",
-      "nota": "research/auditoria_comercio.md"
+      "nota": "research/fidelidad/bosque-vga.md"
     },
     "R143": {
       "estado": "I",
@@ -397,43 +397,47 @@
     },
     "H-CMO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "H-COM-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "H-MOC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "H-OCM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-CMO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-MCO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-OCM-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "L212": {
-      "estado": "I",
-      "nota": "research/fidelidad/ampliacion-duelos.md"
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 212. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
     },
     "R117": {
-      "estado": "I",
+      "estado": "C",
       "original": "research/recorrido_vga_azar.py",
       "motor": "game/rooms/luciernagas.hpp",
-      "medida": "Dos luciérnagas en las 20 salas del bosque. Se confrontan 5.249 muestras con posición, destino, velocidad y fase de luz, incluidos los intervalos apagados y el contador cero.",
+      "medida": "Dos luciérnagas en las 20 salas del bosque. Se confrontan 5.249 muestras con posición, destino, velocidad y fase de luz, incluidos los intervalos apagados y el contador cero. La composición contrasta 896 cuadros de sala, los cruces con el jugador y las máscaras delante de los árboles.",
       "regresion": "tests/isla.cpp",
-      "nota": "research/fidelidad/ampliacion-duelos.md"
+      "nota": "research/fidelidad/bosque-vga.md"
     },
     "R51": {
       "estado": "I",
@@ -445,7 +449,7 @@
     },
     "R198": {
       "estado": "I",
-      "nota": "research/auditoria_sonido_rutas.md"
+      "nota": "research/auditoria_sonido_mezcla.md"
     },
     "L83": {
       "estado": "I",
@@ -468,8 +472,12 @@
       "nota": "research/auditoria_final.md"
     },
     "R135": {
-      "estado": "I",
-      "nota": "research/auditoria_sonido_rutas.md"
+      "estado": "C",
+      "original": "research/auditoria_final_fuegos.py",
+      "motor": "research/auditoria_final_fuegos.cpp",
+      "medida": "4.800 comparaciones por ciclo y dos tramos de 300 ciclos capturados. En otras tres partidas se cotejan 52 ataques de AD 17 a 20, la prioridad de las peticiones y el silencio en créditos. Las medidas de amplitud se conservan en R198.",
+      "regresion": "tests/efectos.cpp",
+      "nota": "research/auditoria_sonido_mezcla.md#r135"
     },
     "R75": {
       "estado": "I",
@@ -489,7 +497,7 @@
     },
     "L16": {
       "estado": "I",
-      "nota": "research/auditoria_isla.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "L20": {
       "estado": "I",
@@ -497,11 +505,11 @@
     },
     "L25": {
       "estado": "I",
-      "nota": "research/auditoria_isla.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "L80": {
       "estado": "I",
-      "nota": "research/auditoria_isla.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "L130": {
       "estado": "I",
@@ -529,7 +537,7 @@
     },
     "L48": {
       "estado": "I",
-      "nota": "research/auditoria_mar.md"
+      "nota": "research/auditoria_final.md"
     },
     "L31": {
       "estado": "I",
@@ -557,47 +565,47 @@
     },
     "H-CMO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "H-MCO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "H-MOC-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "H-OCM-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "H-OMC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-COM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-COM-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-MCO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-MOC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-OCM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "T-OMC-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
     },
     "L78": {
       "estado": "I",
@@ -642,6 +650,162 @@
       "medida": "Aviso en el ciclo 19, 23 ciclos visibles y dos accesos de 117 y 90 ciclos. Se cotejaron las cuatro respuestas, la salida, el paso por 863 y cinco capturas de la calle con sus ventanas.",
       "regresion": "tests/debug.cpp",
       "nota": "research/auditoria_final.md"
+    },
+    "R125": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "L7": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "R63": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "L53": {
+      "estado": "I",
+      "nota": "research/auditoria_pueblo.md"
+    },
+    "L39": {
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
+    },
+    "L65": {
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
+    },
+    "L18": {
+      "estado": "I",
+      "nota": "research/auditoria_litoral.md"
+    },
+    "L43": {
+      "estado": "I",
+      "nota": "research/fidelidad/ampliacion-duelos.md"
+    },
+    "L64": {
+      "estado": "I",
+      "nota": "research/fidelidad/ampliacion-duelos.md"
+    },
+    "L201": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 201. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L202": {
+      "estado": "I",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L203": {
+      "estado": "I",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L204": {
+      "estado": "C",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 204. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "tests/pueblo.cpp",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L205": {
+      "estado": "I",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L206": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 206. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L207": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 207. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L208": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 208. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L210": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 210. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L211": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 211. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L213": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 213. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L214": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 214. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L215": {
+      "estado": "I",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L216": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 216. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L217": {
+      "estado": "I",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L218": {
+      "estado": "I",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L219": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 219. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
+    },
+    "L220": {
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 220. Coinciden la composición desde dos posiciones, las salidas y los accesos, los objetos interactivos y los cuadros de luz. Desglose de cada vista y orden en la tabla de LF 58.",
+      "regresion": "research/recorrido_vga_bosque.json",
+      "nota": "research/fidelidad/bosque-vga.md"
     }
   },
   "fallos": {
@@ -1371,7 +1535,7 @@
         "R163"
       ],
       "estado": "D",
-      "observacion": "La posición y la variable 11 influyen en la entrada de los paseantes. La secuencia de la copia difiere de la generada en Isla."
+      "observacion": "La entrada y el saludo ya coinciden en los ciclos 899 y 924. Con el reloj libre, la vuelta comienza en 1.298, 1.299, 1.299, 1.294 y 1.291 en cinco copias frente a 1.303 en Isla. Con los intervalos observados coincide todo el trayecto."
     },
     "D073": {
       "casos": [
@@ -1736,8 +1900,10 @@
         "L33",
         "R163"
       ],
-      "estado": "D",
-      "observacion": "En tres inmersiones la copia dejó 1.849 trazas de las salidas de peces reflejados en la columna X=0. Cada una conserva el píxel anterior. Isla vuelve a pintar esa columna."
+      "estado": "C",
+      "observacion": "En tres inmersiones la copia dejó 1.849 trazas de las salidas de peces reflejados en la columna X=0. Cada una conserva el píxel anterior. Isla vuelve a pintar esa columna.",
+      "comparacion": "research/auditoria_vga_pueblo.py",
+      "regresion": "tests/guardado_agua.hpp"
     },
     "D110": {
       "casos": [
@@ -1764,8 +1930,10 @@
         "L38",
         "L96"
       ],
-      "estado": "D",
-      "observacion": "El original admite guardar y restaurar durante el saludo del mirador y el rótulo del capítulo. El motor rechaza ambos puntos."
+      "estado": "C",
+      "observacion": "El original admite guardar y restaurar durante el saludo del mirador y el rótulo del capítulo. El motor rechaza ambos puntos.",
+      "comparacion": "research/partida_web_guardado.py",
+      "regresion": "tests/costa.cpp"
     },
     "D113": {
       "casos": [
@@ -1773,8 +1941,10 @@
         "R113",
         "L38"
       ],
-      "estado": "D",
-      "observacion": "Al seguir al tendero se interrumpe la música 114 en el mirador. La toma de la copia la conserva durante los tres bucles y el cambio al mapa."
+      "estado": "C",
+      "observacion": "Al seguir al tendero se interrumpe la música 114 en el mirador. La toma de la copia la conserva durante los tres bucles y el cambio al mapa.",
+      "comparacion": "research/auditoria_sonido_rutas.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D114": {
       "casos": [
@@ -1782,46 +1952,58 @@
         "L65",
         "L48"
       ],
-      "estado": "D",
-      "observacion": "La fase, el orden de actualización y los intervalos de los ciclos de paleta difieren en las cuevas y en la orilla."
+      "estado": "C",
+      "observacion": "La fase, el orden de actualización y los intervalos de los ciclos de paleta difieren en las cuevas y en la orilla.",
+      "comparacion": "research/auditoria_final_cuevas.py",
+      "regresion": "tests/debug.cpp"
     },
     "D115": {
       "casos": [
         "R123",
         "L59"
       ],
-      "estado": "D",
-      "observacion": "Al quemar las cinco tarjetas de Stan y comprar otra, el original vuelve a mostrar cinco referencias pero la variable 277 vale uno. El motor solo muestra una."
+      "estado": "C",
+      "observacion": "Al quemar las cinco tarjetas de Stan y comprar otra, el original vuelve a mostrar cinco referencias pero la variable 277 vale uno. El motor solo muestra una.",
+      "comparacion": "research/auditoria_regalos_stan.py",
+      "regresion": "tests/ruta_comercio.hpp"
     },
     "D116": {
       "casos": [
         "L209"
       ],
-      "estado": "D",
-      "observacion": "Abrir y Cerrar el cartel activan el puente en el motor. La copia rechaza esas órdenes."
+      "estado": "C",
+      "observacion": "Abrir y Cerrar el cartel activan el puente en el motor. La copia rechaza esas órdenes.",
+      "comparacion": "research/recorrido_vga_bosque.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D117": {
       "casos": [
         "L64"
       ],
-      "estado": "D",
-      "observacion": "Al llegar del bosque el protagonista aparece de espaldas en lugar de mirar al frente."
+      "estado": "C",
+      "observacion": "Al llegar del bosque el protagonista aparece de espaldas en lugar de mirar al frente.",
+      "comparacion": "research/recorrido_vga_bosque.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D118": {
       "casos": [
         "R117",
         "L209"
       ],
-      "estado": "D",
-      "observacion": "Las luciérnagas se dibujan por delante de los árboles al pasar por una zona cubierta por la máscara 1."
+      "estado": "C",
+      "observacion": "Las luciérnagas se dibujan por delante de los árboles al pasar por una zona cubierta por la máscara 1.",
+      "comparacion": "research/recorrido_vga_bosque.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D119": {
       "casos": [
         "L20",
         "R125"
       ],
-      "estado": "D",
-      "observacion": "Al llegar a la playa tras el vuelo, los pies del mono llegan a (294,106). El motor lo dirigía a (294,109) y el momento de recuperar el mando difiere."
+      "estado": "C",
+      "observacion": "Al llegar a la playa tras el vuelo, los pies del mono llegan a (294,106). El motor lo dirigía a (294,109) y el momento de recuperar el mando difiere.",
+      "comparacion": "research/auditoria_mar_vuelo.py",
+      "regresion": "tests/llegada_playa.py"
     },
     "D120": {
       "casos": [
@@ -1847,38 +2029,48 @@
         "L30",
         "R113"
       ],
-      "estado": "D",
-      "observacion": "Acceder por 401 coloca al jugador en (80,126) en la copia. La primera orden de crédito empieza en otra posición en el motor."
+      "estado": "C",
+      "observacion": "Acceder por 401 coloca al jugador en (80,126) en la copia. La primera orden de crédito empieza en otra posición en el motor.",
+      "comparacion": "research/auditoria_marcha_stan.py",
+      "regresion": "tests/ruta_stan.hpp"
     },
     "D123": {
       "casos": [
         "L59",
         "R113"
       ],
-      "estado": "D",
-      "observacion": "El primer menú de Stan aparece con los pies en (370,104) y la cámara en 296. Al negociar se debe llegar a (428,42) de espaldas con cámara 296 o 264 según la visita."
+      "estado": "C",
+      "observacion": "El primer menú de Stan aparece con los pies en (370,104) y la cámara en 296. Al negociar se debe llegar a (428,42) de espaldas con cámara 296 o 264 según la visita.",
+      "comparacion": "research/auditoria_marcha_stan.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D124": {
       "casos": [
         "L53"
       ],
-      "estado": "D",
-      "observacion": "Al entrar al despacho por 473 o 633 el original deja al héroe en (91,97) de frente. El motor lo hace caminar a (114,108)."
+      "estado": "C",
+      "observacion": "Al entrar al despacho por 473 o 633 el original deja al héroe en (91,97) de frente. El motor lo hace caminar a (114,108).",
+      "comparacion": "research/auditoria_vestibulo.py",
+      "regresion": "tests/mansion.py"
     },
     "D125": {
       "casos": [
         "L7"
       ],
-      "estado": "D",
-      "observacion": "La entrada al camarote mantiene el control desde el inicio de la marcha hasta que termina la frase. La orientación final, el reloj y las órdenes durante el trayecto difieren."
+      "estado": "C",
+      "observacion": "La entrada al camarote mantiene el control desde el inicio de la marcha hasta que termina la frase. La orientación final, el reloj y las órdenes durante el trayecto difieren.",
+      "comparacion": "research/auditoria_mar_camarote.py",
+      "regresion": "tests/sopa.cpp"
     },
     "D126": {
       "casos": [
         "L33",
         "R163"
       ],
-      "estado": "D",
-      "observacion": "F5 admite guardar durante la conversación bajo el agua, recupera posiciones, aire, voces y azar. El motor impide guardar durante toda la inmersión."
+      "estado": "C",
+      "observacion": "F5 admite guardar durante la conversación bajo el agua, recupera posiciones, aire, voces y azar. El motor impide guardar durante toda la inmersión.",
+      "comparacion": "research/auditoria_vga_pueblo.py",
+      "regresion": "tests/guardado_agua.hpp"
     },
     "D127": {
       "casos": [
@@ -1892,8 +2084,10 @@
       "casos": [
         "R73"
       ],
-      "estado": "D",
-      "observacion": "Entre las cartelas 8 y 9 del prólogo se borran 4.288 posiciones de tinta dos muestras antes de que el original sustituya el texto."
+      "estado": "C",
+      "observacion": "Entre las cartelas 8 y 9 del prólogo se borran 4.288 posiciones de tinta dos muestras antes de que el original sustituya el texto.",
+      "comparacion": "research/partida_web_portada.py",
+      "regresion": "tests/mirador.cpp"
     },
     "D129": {
       "casos": [
@@ -1901,15 +2095,19 @@
         "L96",
         "R199"
       ],
-      "estado": "D",
-      "observacion": "En el saludo la entrada individual de teclado o ratón adelanta una página. El original espera. Ambos botones juntos saltan la secuencia del mirador o el capítulo."
+      "estado": "C",
+      "observacion": "En el saludo la entrada individual de teclado o ratón adelanta una página. El original espera. Ambos botones juntos saltan la secuencia del mirador o el capítulo.",
+      "comparacion": "research/partida_web_controles.py",
+      "regresion": "tests/costa.cpp"
     },
     "D130": {
       "casos": [
         "L65"
       ],
-      "estado": "D",
-      "observacion": "La cámara no conserva el centro del ciclo anterior al activar la iluminación del pasillo. Recargar en (791,122) cambia hasta 47 píxeles del navegante."
+      "estado": "C",
+      "observacion": "La cámara no conserva el centro del ciclo anterior al activar la iluminación del pasillo. Recargar en (791,122) cambia hasta 47 píxeles del navegante.",
+      "comparacion": "research/auditoria_final_cuevas.py",
+      "regresion": "tests/debug.cpp"
     },
     "D131": {
       "casos": [
@@ -1920,16 +2118,185 @@
         "L6",
         "L18"
       ],
-      "estado": "D",
-      "observacion": "Las órdenes de la barca pierden el último ciclo de SC 33. Al detenerse la estela y al llegar a la grieta difieren el reloj o la posición."
+      "estado": "C",
+      "observacion": "Las órdenes de la barca pierden el último ciclo de SC 33. Al detenerse la estela y al llegar a la grieta difieren el reloj o la posición.",
+      "comparacion": "research/auditoria_litoral.py",
+      "regresion": "tests/mapa_mono.hpp"
     },
     "D132": {
       "casos": [
         "L204",
         "L215"
       ],
+      "estado": "C",
+      "observacion": "En el bosque el aviso de cambio de disco y la vuelta a la bifurcación tras caminar sin mapa difieren de la copia.",
+      "comparacion": "research/recorrido_vga_bosque.py",
+      "regresion": "tests/pueblo.cpp"
+    },
+    "D133": {
+      "casos": [
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6"
+      ],
       "estado": "D",
-      "observacion": "En el bosque el aviso de cambio de disco y la vuelta a la bifurcación tras caminar sin mapa difieren de la copia."
+      "observacion": "Durante 344 ciclos de navegación se midieron 682 píxeles de estela que la copia oculta al consultar una máscara fuera de sus límites. Isla dibuja la estela completa."
+    },
+    "D134": {
+      "casos": [
+        "L209",
+        "R143"
+      ],
+      "estado": "D",
+      "observacion": "Al alejarse del cartel del bosque, el tendero muestra una pose de marcha dos pasos antes de tiempo. En el paso 67 cambian 811 píxeles."
+    },
+    "D135": {
+      "casos": [
+        "L60"
+      ],
+      "estado": "C",
+      "observacion": "Al mostrar las dos preguntas del entrenamiento, las capas de ambos actores olvidan el último golpe. Cambian 1.219 píxeles de la vista.",
+      "comparacion": "research/recorrido_vga_preguntas.json",
+      "regresion": "tests/pueblo.cpp"
+    },
+    "D136": {
+      "casos": [
+        "L38",
+        "R199"
+      ],
+      "estado": "C",
+      "observacion": "El saludo de la gobernadora comenzaba al alcanzar (154,106), un ciclo antes de reanudarse SC 2 en la copia.",
+      "comparacion": "research/partida_web_carta.py",
+      "regresion": "tests/costa.cpp"
+    },
+    "D137": {
+      "casos": [
+        "L38",
+        "R113"
+      ],
+      "estado": "D",
+      "observacion": "Siguiendo al tendero, Isla entra al mapa en el ciclo 64 y la copia aún presenta al protagonista en (312,73)."
+    },
+    "D138": {
+      "casos": [
+        "L43"
+      ],
+      "estado": "D",
+      "observacion": "La llegada por el acceso 593 coloca al protagonista en (96,132) en vez de (92,143)."
+    },
+    "D139": {
+      "casos": [
+        "L64"
+      ],
+      "estado": "D",
+      "observacion": "Al usar la X antes de seleccionar objeto, el original espera un segundo objeto y admite la pala. Faltan las respuestas a órdenes rechazadas."
+    },
+    "D140": {
+      "casos": [
+        "R63",
+        "L7",
+        "L14",
+        "L19",
+        "L48"
+      ],
+      "estado": "D",
+      "observacion": "En el mapa y la receta, Dar espera destinatario en la copia y otros ocho verbos muestran un rechazo. El motor abre ambos documentos."
+    },
+    "D141": {
+      "casos": [
+        "L57"
+      ],
+      "estado": "D",
+      "observacion": "La acción 10 del guardián del puente ignora 42 píxeles de máscara de primer plano."
+    },
+    "D142": {
+      "casos": [
+        "L43"
+      ],
+      "estado": "D",
+      "observacion": "El ciclo de once celdas del puro consume 55 pasos en el motor y alrededor de 33 en la copia."
+    },
+    "D143": {
+      "casos": [
+        "L135",
+        "R29"
+      ],
+      "estado": "D",
+      "observacion": "De vuelta a la calle, el motor suprime parte de la subida y entra en (750,128). El original recorre 27 ciclos de escalera y entra desde (762,129)."
+    },
+    "D144": {
+      "casos": [
+        "L39"
+      ],
+      "estado": "D",
+      "observacion": "En siete posiciones de reposo de espaldas difieren de 6 a 12 píxeles de la cabeza del personaje."
+    },
+    "D145": {
+      "casos": [
+        "L39"
+      ],
+      "estado": "D",
+      "observacion": "Al terminar el barrido alto desde la izquierda con el actor en (326,53), 86 píxeles cambian al recomponer la primera columna de franjas. Muestra 35026 de H-CMO-continua-f, cueva_2_1."
+    },
+    "D146": {
+      "casos": [
+        "L80",
+        "L4",
+        "L6",
+        "L16"
+      ],
+      "estado": "D",
+      "observacion": "En los 24 pares del fuerte, la presa y la fuga, la posición coincide y la dirección difiere. En la terraza puede cambiar también la posición de llegada."
+    },
+    "D147": {
+      "casos": [
+        "L21"
+      ],
+      "estado": "D",
+      "observacion": "Las cinco entregas de fruta de las 24 rutas ocurren desde posiciones distintas. Falta aislar la influencia del punto de clic y del destino del mono."
+    },
+    "D148": {
+      "casos": [
+        "L12"
+      ],
+      "estado": "D",
+      "observacion": "La sala arranca con cámara 0 en las 24 marcas de la copia y con 64 en el motor. Al acercarse a la nariz el origen de la cámara no conserva las franjas de ocho píxeles."
+    },
+    "D149": {
+      "casos": [
+        "L25"
+      ],
+      "estado": "D",
+      "observacion": "Al recibir la llave el protagonista está en (477,140) en la copia y (480,139) en el motor. La cámara difiere también en los 24 perfiles."
+    },
+    "D150": {
+      "casos": [
+        "R65",
+        "L14",
+        "L19"
+      ],
+      "estado": "D",
+      "observacion": "En cocina y cubierta hay 607 respuestas distintas en 832 combinaciones. En 418 se conserva un segundo objeto activo que debería consumirse al terminar la orden."
+    },
+    "D151": {
+      "casos": [
+        "R163",
+        "L33"
+      ],
+      "estado": "D",
+      "observacion": "La fauna diverge por primera vez en los ciclos 938, 1.033, 925, 1.035 y 963 según la semilla. Los tiempos de texto de la copia duran de seis a diez unidades por ciclo. También difieren el aviso y el ahogo entre seis y ocho ciclos."
+    },
+    "D152": {
+      "casos": [
+        "R141",
+        "L218",
+        "L203",
+        "L202"
+      ],
+      "estado": "D",
+      "observacion": "Al seguir al tendero, su traje tapa 22, 537 y 632 píxeles de vegetación respectivamente. La copia respeta la máscara 1."
     }
   },
   "internas": {}

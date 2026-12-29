@@ -1,5 +1,6 @@
 """Comprueba el paseo opcional del muelle y la restauración de la sesión con F9."""
 from color_vga import vga_image
+from reloj_vga import instalar_reloj
 from base64 import b64decode
 from io import BytesIO
 from pathlib import Path
@@ -28,6 +29,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':960,'height':750},has_touch=True)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -58,12 +60,15 @@ with sync_playwright() as pw:
     key('F8')
     key('i')
     key('7')
+    page.evaluate('holdClock()')
     page.keyboard.press('F8')
 
     samples=[]
     opened=False
-    until=monotonic()+7
-    while monotonic()<until:
+    # Muestrear un ciclo de tres pasos por iteración. El tiempo de
+    # transferir y leer cada PNG no forma parte del paseo de LS 200.
+    for cycle in range(71):
+        page.evaluate('gameCycles(1)')
         image=frame()
         if camera(image,688):
             tile=image.crop((8,80,48,136))
@@ -73,21 +78,22 @@ with sync_playwright() as pw:
             # Fuera de la puerta, solo el transeúnte debe alterar el fondo.
             bounds=ImageChops.difference(image.crop(strip),east.crop(strip)).getbbox()
             if bounds and bounds[3]-bounds[1]>15:
-                samples.append((monotonic(),strip[0]+(bounds[0]+bounds[2])/2))
+                samples.append((cycle/10,strip[0]+(bounds[0]+bounds[2])/2))
         elif samples and camera(image,144):
             break
-        page.wait_for_timeout(30)
     else:
         raise AssertionError(('No se recuperó la cámara del muelle',samples,errors))
+    page.evaluate('releaseClock()')
     assert opened,'No se vio la puerta 437 abierta'
     positions=[x for _,x in samples]
     assert len(set(positions))>=12 and min(positions)<90 and max(positions)>250,positions
-    # Ambos sentidos son válidos. Cuatro píxeles por ciclo a 30 Hz.
+    # Grupo D de panoramas.py. 49 o 51 ciclos de 100 ms y tres de puerta.
+    assert cycle+1 in (52,54),(cycle+1,samples)
     distance=positions[-1]-positions[0]
     assert abs(distance)>160 and all((b-a)*(1 if distance>0 else -1)>=-5
                                      for a,b in zip(positions,positions[1:])),positions
     speed=abs(distance)/(samples[-1][0]-samples[0][0])
-    assert 85<speed<155,(speed,positions)
+    assert 57<speed<66,(speed,positions)
 
     # La puerta queda fuera de plano al volver. Caminar hasta verla de nuevo.
     for left in (288,432,576,688):

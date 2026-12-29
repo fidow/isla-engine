@@ -139,8 +139,12 @@ with sync_playwright() as pw:
     key('r')
     page.click('#load')
     loaded=snap('aldea-puerta-carga',debug=True)
-    assert crop(door,(168,88,200,120))==crop(loaded,(168,88,200,120))
-    tap(181,110)
+    # Al volver desde la devolución del ídolo la cámara queda en la franja 18.
+    # Hay que pulsar la puerta en coordenadas de pantalla tras cargar.
+    left=18*8
+    rect=(168-left,88,200-left,120)
+    assert crop(door,rect)==crop(loaded,rect)
+    tap(181-left,110)
     page.wait_for_timeout(1300)
     unlocked=snap('aldea-interior',debug=True)
     assert crop(unlocked,(0,40,70,111))==crop(hut,(0,40,70,111))

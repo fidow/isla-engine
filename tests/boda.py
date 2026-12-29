@@ -113,9 +113,14 @@ with sync_playwright() as pw:
     assert crop(street,(10,30,70,130))==crop(restored,(10,30,70,130))
     assert crop(street,(165,162,300,171))==crop(restored,(165,162,300,171))
     tap(80,100)
-    page.wait_for_timeout(1800)
+    # LS 211. El trayecto al invitado lleva 25 ciclos. La pregunta
+    # aparece después del saludo. Esperar al menú si el navegador va lento.
+    page.wait_for_timeout(3300)
     key('Escape')
-    prompt('invitacion')
+    for _ in range(24):
+        question=view('invitacion')
+        if len(set(question.crop((0,145,300,169)).getdata()))>1:break
+    else:raise AssertionError('No apareció la pregunta de la invitación')
     for i,k in enumerate('112121'):
         key(k)
         key('Escape')
@@ -126,8 +131,8 @@ with sync_playwright() as pw:
     # La conversación y el uso directo dejan la calle libre en el mismo encuadre.
     assert crop(direct,(70,81,120,128))==crop(free,(70,81,120,128))
     assert crop(direct,(157,162,300,171))==crop(free,(157,162,300,171))
-    tap(21,77)
-    high=view('alta',6200)
+    tap(4,77)  # Centro 320. El arco 459 está en el borde de la pantalla.
+    high=view('alta',8100)
     assert crop(high,(10,30,260,90))!=crop(free,(10,30,260,90))
     key('o')
     tap(64,92)

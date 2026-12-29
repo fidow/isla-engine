@@ -50,6 +50,18 @@ static void probarEntradas(Recorrido& principal){
             r.check(copia->hero.pos==isla::Point{585,53}&&copia->hero.facing==isla::Left,
                     "Terminar el paseo hacia la izquierda");
         }
+        // Reconocer la entrada por la silueta incluso si la guía señala
+        // esa misma puerta. Guardar la cabeza permite desandar el camino.
+        auto regreso=lookout::loadGame(inicio);
+        r.check(bool(regreso),"Recuperar el vestíbulo para desandar");
+        regreso->landing.atlas.caves.random=estado;
+        Recorrido vuelta{*regreso};
+        vuelta.alterna=true;
+        vuelta.world(944,85);vuelta.wait();
+        auto entrada=pistas::buscarCueva(vuelta,true);
+        vuelta.item(311,'u');vuelta.wait();
+        vuelta.check(!regreso->landing.atlas.caves.equipped,"Guardar al navegante");
+        vuelta.go(entrada.x,entrada.y,65);
         int destino=m.nextStep(copia->hero.pos),lado=m.side;
         auto objetivo=m.door(m.target);
         r.check(objetivo&&(destino==m.target||(!m.visible(*objetivo)&&m.crossing(destino))),

@@ -1,5 +1,6 @@
 """LS 214–217. La rata huye tras cinco acercamientos y la conversación lo recuerda."""
 from color_vga import vga_bytes
+from reloj_vga import comprobar_recarga, instalar_reloj
 from io import BytesIO
 import json
 from pathlib import Path
@@ -38,6 +39,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':960,'height':750})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#save:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -137,20 +139,10 @@ with sync_playwright() as pw:
     paid=slot()
     i=paid.index('GANG')
     assert paid[i+1:i+4]==['32','1','5'] and int(paid[9])==int(restored[9])+2,paid
-    # Reiniciar también antes de cargar las actas. Si falla la restauración
-    # no debe quedar una partida residente con ese inventario.
-    page.reload()
-    page.wait_for_selector('#load:enabled',timeout=60000)
-    page.wait_for_timeout(500)
-    page.keyboard.press('v')
-    page.click('#load')
-    page.wait_for_timeout(550)
-    page.click('#save')
+    # Recargar sin consumir pasos. El generador de SC 156, la calle y
+    # las luces siguen avanzando aunque no se pulse ninguna tecla.
+    comprobar_recarga(page,paid)
     loaded=slot()
-    assert loaded[2:5]==paid[2:5] and loaded[9]==paid[9],loaded
-    k=loaded.index('GANG')
-    assert loaded[k+1:k+4]==paid[i+1:i+4]
-    assert [s for s in paid if ':3:' in s]==[s for s in loaded if ':3:' in s]
     canvas.click(position=point(87,193))
     canvas.click(position=point(272,156))
     message=frame()

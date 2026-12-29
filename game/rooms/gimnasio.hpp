@@ -169,7 +169,8 @@ struct Training {
     static constexpr int exchangeSteps=6*cycle;
     int age=0;
     int exchangeAge()const{return action()==LastHit?age:age%exchangeSteps;}
-    int exchangeTick()const{return 5*std::min(5,exchangeAge()/cycle);}
+    int exchangeTick()const{return 5*(exchangeAge()/cycle);}
+    int afterLastHit=-1;
     bool paired=false;
     duel::Swordplay::Exchange move{};
     Dialogue orders;
@@ -215,7 +216,7 @@ struct Training {
     }
     void lesson(){
         using enum Cue;
-        current=Speech;orders.clear();paired=false;
+        current=Speech;orders.clear();paired=false;afterLastHit=-1;
         studentWalk={};coachWalk={};
         pupil.pos={67,123};pupil.facing=Right;pupil.path={{134,123}};
         coach.pos={140,123};coach.facing=Left;coach.path={{200,123}};
@@ -300,6 +301,8 @@ struct Training {
     }
     void animateLesson(audio::Effects& effects){
         auto a=action();
+        if(current==LastHit&&a!=current)afterLastHit=0;
+        else if(afterLastHit>=0&&afterLastHit<3*cycle)++afterLastHit;
         if(a!=current){
             if(current==Announce)effects.stop(sounds::effect0050);
             if(current==RollIn){effects.stop(sounds::effect0023);parkMachine();}
@@ -517,6 +520,24 @@ struct Training {
         auto a=action();
         Actor studentFrame=pupil;
         Actor tutor=coach;
+        if(afterLastHit>=0){
+            // SC 57, 14BC. La acción 16 termina al séptimo cuadro. La
+            // parada 15 sigue moviendo dos capas durante la primera frase.
+            // Hablar y callar solo sustituyen parte de esas dos posturas.
+            int voice=talking?(pages.current().initial-pages.current().duration)/cycle:0;
+            int frame=7+afterLastHit/cycle;
+            std::array<Actor::ActionSample,3> playerPose={{
+                {move.feet,0,6},{move.blade,0,6},{player?4:5,0,voice}
+            }};
+            std::array<Actor::ActionSample,4> devicePose={{
+                {move.opponent,0,frame},{move.parry,0,frame},{4,0,voice},{5,0,0}
+            }};
+            auto samples=std::span<const Actor::ActionSample>(devicePose);
+            if(talking&&!player)samples=samples.first(3);
+            studentFrame.renderActions(screen,0,255,0,pupil.costume,0,nullptr,false,0,0,{},true,-1,playerPose);
+            device.renderActions(screen,0,255,0,device.costume,0,nullptr,false,0,0,{},true,-1,samples);
+            return;
+        }
         if(a==DrawSword){studentFrame.pose=12;studentFrame.tick=5*(age/cycle);}
         if(striking()){
             studentFrame.pose=move.feet;studentFrame.tick=exchangeTick();

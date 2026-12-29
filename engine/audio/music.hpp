@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
+#include <numbers>
 #include <cstddef>
 #include <span>
 
@@ -67,43 +69,88 @@ struct Oscillator {
         }
     }
 };
-// Síntesis propia de dos operadores. Los tiempos de envolvente son aproximados.
+// Envolvente del operador. Cada 32 niveles se reduce la amplitud a la mitad.
+struct OperatorEnvelope {
+    int attack=0,hold=0;
+    float decay=0,release=0,sustain=0;
+    bool fixed=false;
+    void play(Operator op,int pitch){
+        int ar=op.attackDecay>>4,sl=op.sustainRelease>>4;
+        int ksr=(pitch>>9)>>((op.characteristics&16)?0:2);
+        auto rate=[&](int nibble){
+            constexpr double unit=49716.*std::numbers::ln2/32/8192;
+            if(!nibble)return 0.f;
+            return float(std::ldexp(unit,std::min(15,nibble+(ksr>>2)))*(1+.25*(ksr&3))/sampleRate);
+        };
+        attack=ar==15?0:int(sampleRate*(.002+.001*std::exp2((15-ar)*.65)));
+        decay=rate(op.attackDecay&15);
+        release=rate(op.sustainRelease&15);
+        fixed=(op.characteristics&32)!=0;
+        sustain=float(std::exp2(-(sl==15?31:sl)/2.));
+        hold=std::numeric_limits<int>::max();
+        if(!sl)hold=0;
+        else if(decay>0)hold=int(std::ceil(-std::log(sustain)/decay));
+    }
+    float at(int age,int off)const{
+        int pressed=std::min(age,off);
+        float value;
+        if(pressed<attack)value=float(pressed)/attack;
+        else if(pressed-attack<hold)value=std::exp(-decay*(pressed-attack));
+        else if(fixed)value=sustain;
+        else value=sustain*std::exp(-release*(pressed-attack-hold));
+        return age>off?value*std::exp(-release*(age-off)):value;
+    }
+};
+
 struct Voice {
     Oscillator mod,carrier;
-    int age=0,releaseAt=0,attack=0,tail=0;
-    float gain=0,sustain=0,decay=0,envelope=0;
+    OperatorEnvelope modulation,volume;
+    int age=0,releaseAt=0,tail=0;
+    static constexpr int maxTail=4*sampleRate;
     bool additive=false;
+    int feedback=0;
+    float previous=0,last=0;
     void play(Note n,const Instrument& patch,int samples){
         const int pitch=n.pitch();
         double hz=std::ldexp((pitch&1023)*49716.,(pitch>>10)-20);
         mod=Oscillator(patch.modulator,hz);
         carrier=Oscillator(patch.carrier,hz);
+        // Atenuación por registro de frecuencia y bloque, en pasos de 3/16 dB.
+        constexpr int rates[]={0,2,1,4};
+        constexpr int curve[]={0,24,32,37,40,43,45,47,48,50,51,52,53,54,55,56};
+        int ksl=std::max(0,curve[(pitch>>6)&15]-8*(7-(pitch>>10)));
+        auto adjust=[&](Oscillator& tone,Operator op){
+            tone.level*=float(std::exp2(-ksl*rates[(op.level>>6)&3]/32.));
+        };
+        adjust(mod,patch.modulator);
+        adjust(carrier,patch.carrier);
+        modulation.play(patch.modulator,pitch);
+        volume.play(patch.carrier,pitch);
         age=0;
-        // El controlador AD escribe los niveles del instrumento tal cual,
-        // sin aplicar el byte de velocidad de la exportación MIDI.
-        gain=.20f;
-        attack=int(sampleRate*(.002+.001*std::exp2((15-(patch.carrier.attackDecay>>4))*.65)));
         releaseAt=samples;
-        tail=sampleRate*(18+12*(15-(patch.carrier.sustainRelease&15)))/1000;
-        sustain=(patch.carrier.characteristics&32)?float(std::exp2(-(patch.carrier.sustainRelease>>4)/2.)):0;
-        decay=float(std::exp(-std::exp2((patch.carrier.attackDecay&15)*.64)/sampleRate));
         additive=patch.feedback&1;
-        envelope=1;
+        feedback=(patch.feedback>>1)&7;
+        previous=last=0;
+        // Liberar al caer más de 80 dB. El límite cubre la caída más
+        // lenta del banco y acota la búsqueda al restaurar una partida.
+        auto rate=additive?std::min(modulation.release,volume.release):volume.release;
+        tail=rate>0?int(std::min(double(maxTail),std::ceil(9.25/rate))):maxTail;
     }
     bool active()const{return age<releaseAt+tail;}
     float sample(){
         if(!active())return 0;
-        if(age>=attack)envelope*=decay;
-        const int pressed=std::min(age,releaseAt);
-        float amp=pressed<attack?float(pressed)/attack:sustain+(1-sustain)*envelope;
-        if(age>=releaseAt)amp*=float(releaseAt+tail-age)/tail;
+        double bias=feedback?(last+previous)*std::ldexp(4*tau,feedback-9):0.;
+        float m=mod.next(bias)*modulation.at(age,releaseAt);
+        previous=last;
+        last=m;
+        float s=carrier.next(additive?0:m*4*tau)*volume.at(age,releaseAt);
         ++age;
-        float m=mod.next();
-        float s=additive?.5f*(m+carrier.next()):carrier.next(m*4.5f);
-        return gain*amp*s;
+        constexpr float gain=.25f/std::numbers::sqrt2_v<float>;
+        return gain*(additive?m+s:s);
     }
 };
 class Synth {
+    const Score* source=nullptr;
     const Score* score=nullptr;
     long long position=0,base=Score::lead,next=0;
     size_t cursor=0;
@@ -128,43 +175,54 @@ public:
     // Reconstruye las voces activas en una posición de la partitura sin
     // sintetizar cada muestra anterior al cargar una partida.
     void start(const Score* music,long long offset=0){
-        score=music;
+        source=score=music;
         position=cursor=0;
         voices={};
         if(!score)return;
         base=Score::lead;
-        if(score->loop&&offset>sampleRate){
-            // Incluye el final de la vuelta anterior si todavía puede sonar
-            // alguna cola. Ninguna envolvente alcanza un segundo de caída.
-            auto pulse=score->pulses(offset-sampleRate);
+        if(score->loop&&offset>Voice::maxTail){
+            // Incluye las voces que todavía pueden sonar de la vuelta anterior.
+            auto pulse=score->pulses(offset-Voice::maxTail);
             if(pulse>base)base+=(pulse-base)/score->period*score->period;
         }
         schedule();
         if(offset<=0)return;
-        auto advance=[&](int count){
-            for(auto& v:voices)if(v.active()){
-                int steps=std::min(count,v.releaseAt+v.tail-v.age);
-                int decaySteps=std::clamp(v.age+steps-v.attack,0,steps);
-                if(decaySteps)v.envelope*=float(std::pow(double(v.decay),decaySteps));
-                for(auto* op:{&v.mod,&v.carrier})op->phase=std::fmod(op->phase+op->delta*steps,tau);
-                v.age+=steps;
-            }
-        };
-        long long from=next;
+        // Solo la última pulsación de cada ranura puede seguir sonando.
+        // Avanzar sus operadores reproduce también el historial de realimentación.
+        std::array<long long,9> pressed{};
         while(score&&next<offset){
-            advance(int(next-from));
-            from=next;
+            if(cursor<score->notes.size())pressed[score->notes[cursor].slot]=next;
             event();
         }
-        if(offset>from)advance(int(std::min<long long>(offset-from,music->length+sampleRate)));
+        for(size_t i=0;i<voices.size();++i){
+            auto& v=voices[i];
+            auto elapsed=offset-pressed[i];
+            if(elapsed>=v.releaseAt+v.tail)v={};
+            else while(v.age<elapsed)v.sample();
+        }
         position=offset;
+    }
+    bool hasVoices()const{
+        for(auto& voice:voices)if(voice.active())return true;
+        return false;
+    }
+    void transition(const Score* music,long long offset=0,int queued=0){
+        // Al cambiar de sala se elimina la cola de SDL. Las voces se sueltan
+        // desde la última muestra consumida, no desde el final de ese búfer.
+        if(queued>0&&source)start(source,std::max(0LL,position-queued));
+        auto old=voices;
+        start(music,offset);
+        for(size_t i=0;i<voices.size();++i)if(!voices[i].active()&&old[i].active()){
+            voices[i]=old[i];
+            voices[i].releaseAt=std::min(voices[i].age,voices[i].releaseAt);
+        }
     }
     float sample(){
         while(score&&next<=position)event();
         ++position;
         float mix=0;
         for(auto& voice:voices)if(voice.active())mix+=voice.sample();
-        return mix/(1.f+std::abs(mix));
+        return std::clamp(mix,-1.f,1.f);
     }
     void render(std::span<float> out){for(float& v:out)v=sample();}
 };

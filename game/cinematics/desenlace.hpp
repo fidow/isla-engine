@@ -62,6 +62,16 @@ struct Finale {
         static const Venue dock{83,&pier::scene,island::approach872,{185,121},{140,121},{345,121},936,"dockRival"};
         return id==43?gymHall:id==32?lane:id==83?dock:yard;
     }
+    // SC 130, 0436–0465. La máquina usa la posición propia del traje.
+    // Al levantarse se recupera el punto de juego indicado por SC 125.
+    static constexpr Point machineSpot{247,102};
+    void placeHero(Actor& hero)const{
+        if(stage>=Inside&&stage<=Rising){
+            hero.pos=machineSpot;hero.facing=Back;
+        }else if(stage==Ready){
+            hero.pos=venue(site).hero;hero.facing=Left;
+        }
+    }
     int site=59,destination=59,spin=6;
     bool initialYard=true;
     static constexpr unsigned initialSeed=9;
@@ -624,8 +634,8 @@ struct Finale {
             else if(stage>=Greeting)actor(stage==Greeting?groom:angry,225,105,Right,stage==Greeting?0:stage==Fall?10:tick<35?7:tick<69?8:9,clock);
         }else if(stage<=Rising){
             int pose=stage==Trapped?10:stage==Rising?11:tick<20?6:tick<130?(tick/12%2?7:8):tick<165?9:10;
-            actor(trapped,247,102,Back,pose,tick);
-            actor(machine,247,102,Back,pose,tick);
+            actor(trapped,machineSpot.x,machineSpot.y,Back,pose,tick);
+            actor(machine,machineSpot.x,machineSpot.y,Back,pose,tick);
             if(stage!=Inside)actor(groom,243,104,Right,0,clock);
         }else if(stage==Ready||stage==Retry){
             int step=tick/cycle;

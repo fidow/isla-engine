@@ -146,16 +146,24 @@ struct Catacombs {
         if(hero.path.empty())strideTick=-1;
         else if(!wasMoving||strideTick<0||hero.facing!=headFacing)strideTick=0;
         else if(strideTick<1000000000)++strideTick;
-        if(next!=headPose||hero.facing!=headFacing)headTick=0;
+        // SC 109, 0013. La orden de reposo se dibuja al detener los pies.
+        // WaitForActor no entrega el rumbo del pasillo hasta el ciclo siguiente.
+        if(room==L::HellHall&&wasMoving&&hero.path.empty())
+            headTick=-isla::ScriptClock::cycles(1);
+        else if(next!=headPose||hero.facing!=headFacing)headTick=0;
         else if(headTick<1000000000)++headTick;
         headPose=next;
         headFacing=hero.facing;
     }
     Actor::OverlayTime guideTime(int pose,const Actor& hero)const{
         if(searchPose()&&!turnTicks)return Actor::OverlayTime::script(searchAge());
-        int age=headPose==pose&&headFacing==hero.facing?headTick:0;
+        int age=headPose==pose&&headFacing==hero.facing?std::max(0,headTick):0;
         int stride=hero.path.empty()?-1:std::max(0,strideTick);
-        return Actor::OverlayTime::script(age,stride);
+        auto time=Actor::OverlayTime::script(age,stride);
+        // Un giro entre dos tramos puede reiniciar la acción 2 y terminar
+        // mirando en la misma dirección. La fase real la conserva WalkCycle.
+        if(!hero.path.empty()&&hero.walkFrame>=0)time.stride=hero.walkFrame;
+        return time;
     }
     // Bit 545 se comparte entre el primer uso (SC107) y la entrada (LS212).
     bool explained=false,emptySearchSeen=false,watchHall=false;
@@ -878,8 +886,19 @@ struct Catacombs {
         const auto& area=m.areas.at(nearest(m,hero.pos).area);
         int scale=r.actorScale(area,hero.pos.y);
         int pose=guidePose(l,hero);
+        // LS 202 conserva al actor quieto al desplazar la última franja.
+        // LS 203 lo vuelve a dibujar al sustituir la mitad de la sala.
+        auto time=guideTime(pose,hero);
+        bool carried=false;
+        if(cave&&pan&&!side&&!s.camera&&!walking(hero)&&hero.facing==Left&&
+           equipped&&text.empty()&&time.frame>0){
+            // Si cambia una capa de la cabeza se repinta el traje entero.
+            auto previous=time;--previous.frame;
+            carried=hero.sampleLayers(navigator,0,false,pose,0,{},true,time)==
+                    hero.sampleLayers(navigator,0,false,pose,0,{},true,previous);
+        }
         hero.render(s,0,scale,area.depth,!text.empty(),equipped?&navigator:nullptr,
-                    pose,0,guideTime(pose,hero));
+                    pose,0,time,carried);
         if(pan)return;
         if(!text.empty()){
             if(text.current().voice==Voice::Player)s.actorSpeech(text.current().text,hero.pos,15);
