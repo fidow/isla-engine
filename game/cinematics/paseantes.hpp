@@ -9,12 +9,14 @@ struct Passers {
     enum class Phase { Waiting, Enter, Talk, Pause, Bye, Leave, Done };
     using enum Phase;
     Phase phase=Waiting;
+    bool entered=false;
     struct Walker {
         Actor actor{street::pedestrian,{},Front,{}};
         WalkCycle walk;
         int variant=0,shirt=0,trousers=0,hair=0;
         void draw(Screen& screen)const{
-            drawPasser(screen,actor,variant,shirt,trousers,hair,255,0);
+            // En LF 42 el primer plano contiene los postes y el canto del muelle.
+            drawPasser(screen,actor,variant,shirt,trousers,hair,255,1);
         }
     };
     Walker a,b;
@@ -28,6 +30,7 @@ struct Passers {
     }
     void enter(ScriptRandom& random){
         phase=Enter;
+        entered=true;
         for(auto* w:{&a,&b}){
             w->variant=random(5);
             w->shirt=random(15);
@@ -92,7 +95,9 @@ struct Passers {
         else say(line+1);
     }
     int color()const{return line==9||line%2==0?13:11;}
-    bool present()const{return phase!=Waiting&&phase!=Done;}
+    // LS 210 los deja en LF 42 al terminar, más allá del borde del cuadro.
+    // Los dos siguen contando en el orden de dibujo si llegaron a entrar.
+    bool present()const{return entered;}
     void drawText(Screen& screen)const{
         if(!words.empty())screen.fixedSpeech(words.current().text,160,8,color());
     }

@@ -42,6 +42,23 @@ La primera entrada procede del recorrido continuo. La segunda procede de la mism
 
 **Diferencia medida de reloj.** La partida consume 40 o 41 unidades al presentar la sala. El programa limita esa espera a 15, mientras que Isla a velocidad nominal descuenta seis. En las tres partidas los paseantes entran en 899 en vez de 901 y los registros de azar difieren desde ese momento. Las esperas del banco también se acortan cuando se tarda más en presentar el texto. Esto explica el primer cambio de posición de cada fila de la tabla. El juego conserva su paso fijo. La modalidad de pulsos medidos se limita a la investigación.
 
+### Cruce completo sobre el muelle y animación submarina
+
+[La sonda de vídeo](auditoria_vga_pueblo.py) registra 639 cuadros de la escena de 320 × 144 en cada una de las tres partidas. Se miden los ciclos 0–178 y 889–1.348. El segundo intervalo contiene ambas marchas completas y las quince páginas. Para evitar barridos parciales se usa siempre el cuarto refresco del siguiente ciclo de VAR 11. [El ejecutable de contraste](auditoria_pueblo.cpp) dibuja los mismos ciclos desde la semilla inicial y aplica la salida del DAC de Isla. El resultado se conserva localmente en `video.npz` y `diferencias.json`.
+
+- **Muelle.** El plano 1 tapa las piernas tras los postes y el canto de la madera. En el ciclo 910 de la primera entrada faltaba ocultar 187 píxeles. La [paleta individual](../game/rooms/vestuario.hpp) en 556A + 16 × actor usa 255 para conservar el color del traje, según BCF4–BD05. El índice 13 del actor 7 conserva el color 216 en X=254 y 255 de la primera fila. La [regresión](../tests/pueblo.cpp) comprueba las 25 posiciones de entrada y los dos colores que conserva la variante cero.
+- **Buceador.** En el primer ciclo se veían nueve píxeles del nudo sobre el ídolo. EN 42 asigna clase 149 al actor 11. [La cuerda](../game/cinematics/muelle.hpp) respeta ahora la máscara. Las capas 10, 11 y 12 del traje 38 avanzan cada tres pasos. La prueba nativa cubre las 264 fases del periodo conjunto de 6, 8 y 11 cuadros.
+- **Banco de peces.** LS 207 vuelve a lanzar la acción 2 en cada cruce. Las acciones 3 a 7 de [los compañeros del banco](../game/cinematics/fauna.hpp) conservan sus propios relojes. En la primera partida la capa de la acción 5 iniciada en cero sigue en marcha al empezar el segundo cruce en 103. La acción 3 se ejecuta también al llegar a la meta en 174. La capa de la acción 7, definida solo hacia la derecha, sigue visible al volver hacia la izquierda en 390. Se comprobaron los registros del actor 5 en 688C + 130 × actor y los píxeles de los cruces.
+- **Peces grandes.** Los dos muestran el primer cuadro de reposo durante la espera inicial. En la segunda entrada, ciclos 140–145, el pez 3 nada hacia abajo. La orden vertical de la acción 2 reanuda el ciclo de la capa horizontal. En la tercera entrada, ciclo 144, ambos peces están en Y=97. El banco espera en (−50,67) y sigue contando en B83E. El orden medido es 5, 4, 3, 8, 1, 11. El pez 3 tapa al 4 en (204,93). Los paseantes también permanecen en la lista después de salir por los bordes.
+
+| Entrada | Píxeles registrados | Punta del cursor | Persistencia en X=0 | Otras diferencias |
+| --- | ---: | ---: | ---: | ---: |
+| Primera | 29.445.120 | 1.911 | 1.825 | 0 |
+| Segunda | 29.445.120 | 1.911 | 0 | 0 |
+| Tercera | 29.445.120 | 1.906 | 24 | 0 |
+
+**Límite del borde.** El cursor de la partida en (75,148) entra hasta la línea 141. Solo se separan los tres grises de ese trazo en su X medida. La copia conserva también píxeles de trajes reflejados en la primera columna hasta que se actualiza esa zona. En los 1.849 casos se exige que ese mismo píxel haya tenido el mismo color en un cuadro anterior de Isla durante la ventana actual. La nota de diferencias conserva la fila y el último ciclo con ese color. Por ejemplo, los tres píxeles de las filas 19, 20 y 24, visibles en 903, persisten hasta 1.318 en la copia. Isla recompone el fondo en cada cuadro.
+
 ### Reloj de la regresión del muelle
 
 [La prueba web](../tests/muelle.py) controla el tiempo que recibe SDL. Cada avance normal añade tres pasos y, durante la disolución final, los incrementos de 25 ms permiten muestrear sin perder un paso. Se conservan las comprobaciones del texto, el encuadre, los bloques, el inventario y la recarga. Esta prueba contrasta dos compilaciones de Isla.
@@ -128,6 +145,8 @@ OC 475 mantiene a SC 156 suspendido mientras LS 201 alimenta a los perros. Se mi
 ## R157
 
 **Medido de forma continua en el original.** Desde las marcas de entrada en el despacho hasta el retorno a control o elección, la [ruta sin saltos](ruta_vga_otis.py) registra acción, texto y señal de salida juntos. El primer robo abarca 11.796 cuadros y 8.078.692 muestras estéreo. El segundo, con lima, abarca 7.646 cuadros y 5.236.494 muestras estéreo. LS 208 se observa en las ranuras 5, 6 y 7 sin forzar la terminación de los efectos. [El contraste de poses y órdenes](fidelidad/despacho.md) mantiene aisladas las llamadas para comparar sus operandos con Isla. Una pose sustituida en el mismo ciclo sigue sin tener un fotograma independiente. Los extremos del PCM acreditan la actividad de la mezcla, sin distinguir por sí solos cada instrumento.
+
+[La ruta completa de la web](../tests/despacho.py) parte con la puerta abierta. En la ejecución nativa de Isla la salida se produce en el paso 4.267. La prueba de Chromium comprueba que en 4.266 no se puede guardar, avanza un ciclo, deja terminar las dos páginas sin pulsar Escape ni hacer clic y comprueba la recuperación del control y el botín.
 
 ## R187
 

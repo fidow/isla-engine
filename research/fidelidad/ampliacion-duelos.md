@@ -88,3 +88,34 @@ Con `tests/isla.cpp` compilado, el primer comando contrasta las firmas conservad
 python -B -X utf8 research/recorrido_vga_azar.py build/isla.exe --repetir research/recorrido_vga_azar.json
 python -B -X utf8 research/recorrido_vga_azar.py build/isla.exe --mapas build/partidas/inicio build/partidas/base-tripulacion build/partidas/H-CMO-continua-f build/partidas/T-MCO-recargas-e build/partidas/T-COM-continua-c build/partidas/H-OCM-continua-e --tesoro build/partidas/H-CMO-continua-f
 ```
+
+### Orden de la salida de LF 58
+
+**Corregido.** En el paso de 218 a 215 el protagonista llega a (152,78) en el cuadro 208230. SC 2 sigue en la ranura 1 en 02DE. El cambio de sala empieza en 208239 y conserva todavía los registros (4037028768,2431810203). Al terminar las dos inicializaciones se observan 12 avances y en 208248 aparece el decimotercero con Var[100] = 232. De 215 a 220 se midieron la llegada a (−20,110) en 209330, el cambio en 209339 y Var[100] = 27 en 209349. [La marcha](../../game/rooms/costa.hpp) espera al inicio del ciclo siguiente antes de ejecutar la salida. Primero se cargan las luces y después avanza SC 156, sin actualizar las luces antiguas ni adelantar las nuevas. [La prueba integrada](../../tests/isla.cpp) usa las tres fases posibles del clic de 218 a 215 y comprueba 180 reanudaciones por fase.
+
+## R87. Viajeros y saludo en la sala 49
+
+**Comparación directa.** La [sonda de viajeros](../recorrido_vga_viajeros.py) toma [ocho trayectos](../recorrido_vga_viajeros.json) de 218 a 85 hasta que un viajero se acerca al protagonista y empieza la conversación en 49. Cinco tienen un viajero y tres tienen tres. En cada entrada el motor recibe los registros previos a EN, la posición de llegada, las orientaciones anteriores y el último rival. Se comparan simultáneamente posición, orientación, destino o espera y los registros de azar. Las observaciones de la copia se consumen por orden y no se reutilizan entre ciclos.
+
+- **Corregido.** [LS 202](../../game/rooms/camino.hpp) proyecta el inicio del trayecto, avanza con velocidad (1,1) y resuelve el giro antes de ocultar al viajero. Un inicio demasiado cercano al protagonista puede dejar visible al actor en espera de otro sorteo. Coinciden los 604 ciclos, con 1.120 estados individuales. Se observaron 43 esperas fuera de sala y un reintento visible.
+- **Corregido.** Los seis valores de Var[359] entre 2 y 7 aparecen en la muestra. LS 200 cede en 0000 antes de elegir el saludo en 000C. Entre ambos se ejecuta SC 156. Los ocho rivales, los registros al entrar y las frases con sus registros coinciden. El texto se identificó entre 39 y 85 cuadros después de entrar, incluida la carga. Se vieron tres de los cuatro saludos. En seis casos el sorteo inmediato daba otro saludo.
+- **Guardado funcional de Isla.** La [regresión](../../tests/isla.cpp) guarda y restaura cuatro secuencias de marcha, incluida la reaparición de un viajero demasiado cerca de (71,86). El [lector](../../game/viajeros.hpp) reconstruye el tramo desde su origen, orientación, destino y tiempo transcurrido. Usa los bloques opcionales `/W` y `/F`. Una partida antigua con `/R` puede continuar hasta que se asigne otro recorrido. Se rechazan tramos inválidos. La [prueba web](../../tests/camino.py) espera al saludo y comprueba las respuestas, el desplazamiento del menú y la retirada.
+- **Comprobación funcional.** Se completaron los seis órdenes de incorporación por ambos finales en [el recorrido de Isla](../../tests/recorrido.cpp), con recargas y sin ellas. Los 24 recorridos validaron 18.284 puntos de guardado. No se modificaron las rutas para obtener estos resultados.
+- **Limitación.** Las ocho capturas comienzan en 218. No se ha establecido la sincronía de todos los sorteos previos, ni figuran todos los colores, nombres ni los píxeles de los viajeros en esta comparación. El control de 35 ciclos en [el ensayo de ranuras](../reloj_guiones.md#comparación-de-los-duelos-con-viajeros-y-carla) sigue dependiendo de liberar artificialmente una ranura durante un ataque.
+
+```text
+python -B -X utf8 research/recorrido_vga_viajeros.py build/isla.exe --repetir research/recorrido_vga_viajeros.json
+python -B -X utf8 research/recorrido_vga_viajeros.py build/isla.exe --inicio build/partidas/inicio --tesoro build/partidas/H-CMO-continua-f build/partidas/H-OCM-continua-e build/partidas/H-MCO-recargas build/partidas/T-COM-continua-c build/partidas/T-MCO-recargas-e build/partidas/T-OMC-recargas-b build/partidas/T-MOC-continua-b
+```
+
+## R91. Lección y anuncio de la máquina
+
+**Comparación directa.** La [sonda](../recorrido_vga_gimnasio.py) parte de `compras.estado`, completa el entrenamiento por teclado y ratón y comprueba la vuelta al mapa 85 con el indicador 19 y las respuestas 2 y 8. En los [datos de la sesión](../recorrido_vga_gimnasio.json), la ranura 2 de SC 156 pasa de 2 a 130 durante la llamada y de nuevo al apartarse. Sigue activa durante el primer plano en 76 y la clase en 60. Las filas de `sc156` contienen cuadro, sala, ranura, estado y desplazamiento decimal de SC 57.
+
+**Corregido.** En otra ejecución desde SC 57 en 1307 se mide el anuncio antes de la entrada de la máquina. La marca del efecto 50 dura 3.467,146 ms. En 131E se borran la marca y el mensaje. El maestro parte de X 210, abandona la pantalla por X 400 y entra la máquina hasta X 194 en 137E. [Isla](../../game/rooms/gimnasio.hpp) esperaba 150 pasos cuando no había salida de sonido, frente a los 104 que dura la mezcla a 44.100 Hz. La [regresión en pueblo](../../tests/pueblo.cpp) compara la misma secuencia sin dispositivo y con 1.470 muestras por paso. En ambos casos avanza a la pausa al cabo de 104 pasos, unos 3.467 ms.
+
+**Limitación de audio.** El [comparador](../auditoria_sonido_vga.py) mide la mezcla de la partida frente al efecto reproducido de forma aislada en el motor. En el primer segundo, el pico de las ventanas de 1/300 s es −12,715 y −12,834 dB, el nivel eficaz −16,133 y −15,645 dB, respectivamente. Con el umbral 0,0003, la última ventana audible acaba en 3.463,333 y 3.440 ms. Es una toma y no acredita que coincida cada muestra. Las liberaciones de recursos de EX 43 y EX 60 y los controles adicionales de Isla conservan el [límite previo](cierre-duelos.md#r91).
+
+```text
+python -B -X utf8 research/recorrido_vga_gimnasio.py build/auditoria_sonido.exe build/partidas/H-CMO-continua-f
+```

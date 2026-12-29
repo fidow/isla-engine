@@ -125,12 +125,26 @@ def capturar(g, indice, datos):
     finally:
         g.observers.remove(comparar)
     texto = enunciado(g)
+    salida = [g.room, *g.hero, g.camera]
+    if g.room == entrada[1] == 72 and texto:
+        # LS 201 imprime antes de continuar la marcha. Para esta comparación
+        # interesa el último estado del ciclo de la frase, como en el resto.
+        instante = g.var(11)
+        for _ in range(40):
+            if g.var(11) != instante:
+                break
+            comparar(g)
+            salida = [g.room, *g.hero, g.camera]
+            g.step()
+        else:
+            raise RuntimeError("El reloj se detuvo durante la primera frase")
     if g.room != entrada[1]:
         g.step(95)
+        salida = [g.room, *g.hero, g.camera]
     if nombre == "mar_pueblo_0":
         g.snapshot("mar_pueblo_1")
     return dict(name=nombre, inputs=entrada, records=cuadros,
-                salida=[g.room, *g.hero, g.camera], voz=texto)
+                salida=salida, voz=texto)
 
 
 def leer_vga(carpeta):
@@ -186,10 +200,7 @@ def revisar(fila, motor):
     prueba, accion, fase = sintetizar(nativo, sala)
     esperado = fila["salida"]
     final = [motor[-1][1], motor[-1][2], motor[-1][3], motor[-1][5]]
-    diferencia = None if respuesta is None or accion is None else respuesta - accion
-    # El capitán interrumpe una marcha ya iniciada. El núcleo registra la
-    # voz al inicio del ciclo siguiente antes de volver a mover al personaje.
-    reloj_ok = (respuesta == accion) or (sala == 72 and diferencia == 1)
+    reloj_ok = respuesta == accion
     return dict(caso=indice, estado=fila["name"], sala=sala, objeto=objeto,
                 cambios=len(ruta) - 1, demora_entrada=retraso, fase_nativa=fase,
                 vga=ruta, isla=prueba, respuesta_vga=respuesta, respuesta_isla=accion,

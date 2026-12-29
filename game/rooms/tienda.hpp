@@ -30,17 +30,19 @@ struct Shop {
     static constexpr int afterBellEntry=isla::ScriptClock::delay(30);
     int waitForRemark=firstRemark;
     bool caughtLeaving=false;
+    // Compatibilidad de @BROWSE y @SHOP. Las partidas nuevas toman los
+    // sorteos del estado compartido de los guiones.
     unsigned remarkSeed=30;
-    // EN elige la presencia del tendero una vez por visita, nunca al cargar.
     static constexpr unsigned initialSeed=7919;
     unsigned visitSeed=initialSeed;
     bool errand=false;
     int greeting=0,bellDelay=0;
     bool greetingMessage=false;
-    void arrive(bool following){
+    bool afterBell=false;
+    void arrive(bool following,int draw){
         quiet();
-        bool absent=isla::drawSeeded(visitSeed,4)==0;
-        away=following||absent;
+        afterBell=false;
+        away=following||draw==0;
         owner.path.clear();owner.pos={289,135};owner.facing=Left;owner.tick=0;
         greeting=away?0:isla::ScriptClock::delay(60);
     }
@@ -98,7 +100,7 @@ struct Shop {
         remarks.clear();
         waitForRemark=firstRemark;
     }
-    void browseStep(bool busy){
+    template<class Random> void browseStep(bool busy,Random&& random){
         if(away||(active()&&menu!=Menu::Greeting)){quiet();return;}
         if(greeting){
             if(--greeting==0){greet();waitForRemark=firstRemark;}
@@ -111,9 +113,6 @@ struct Shop {
         }
         if(waitForRemark>0)--waitForRemark;
         if(waitForRemark||busy||!remarks.empty())return;
-        auto random=[this](int n){
-            return isla::drawSeeded(remarkSeed,n);
-        };
         int kind;
         Cue cue;
         do{kind=random(13)+1;cue=comments[kind-1];}
@@ -136,6 +135,12 @@ struct Shop {
     template<class Random> void enter(Random random){
         quiet();
         if(!safe)safe=CreditPuzzle::generate(random);
+    }
+    // EN 30:0094 llama a LS 205 solo en la primera visita. El sorteo
+    // de presencia en 00A1 se ejecuta también durante el viaje a Carla.
+    void visit(bool following,isla::ScriptRandom& random){
+        enter([&](int n){return random(n);});
+        arrive(following,random(4));
     }
     void write(std::ostream& out)const{
         out<<' '<<referred<<' '<<askedJob<<' '<<away<<' '<<rang<<' '<<(safe&&safe->claimed());
@@ -281,6 +286,7 @@ struct Shop {
     bool interruptedTrip=false;
     void collect(Actor& hero,bool travelling){
         quiet();
+        afterBell=false;
         menu=Menu::Collect;
         interruptedTrip=travelling;
         ownerWalk.reset(owner,scene);
@@ -337,6 +343,9 @@ struct Shop {
     }
     void begin(){
         using enum Cue;
+        // LS 207 aún ocupa la primera ranura cuando inicia LS 211.
+        // Al terminar esa conversación LS 212 queda después de SC 156.
+        afterBell=menu==Menu::ComeBack;
         // LS 211 espera a que acabe LS 200. Las páginas que ya se ven
         // conservan su duración al pasar a la conversación.
         if(greeting){menu=Menu::Greeting;return;}

@@ -1,5 +1,7 @@
 // Ejecutable local para cotejar la inmersión y las luces de la iglesia.
 #include "game/debug.hpp"
+#include "engine/graphics/video_vga.hpp"
+#include <fstream>
 #include <iostream>
 
 using namespace lookout;
@@ -51,7 +53,12 @@ int main(int argc,char** argv){
     dive.armed=true;
     Actions actions;
     auto& memory=world.barTalk.memory;
-    bool pulsos=argc==4&&std::string_view(argv[3])=="--pulsos";
+    bool pulsos=(argc==4||argc==5)&&std::string_view(argv[3])=="--pulsos";
+    std::ofstream video;
+    if(pulsos&&argc==5){
+        video.open(argv[4],std::ios::binary);
+        if(!video)return 4;
+    }
     bool original=argc==3||pulsos;
     Retardo banco,visita,pausa;
     int mensaje=0;
@@ -81,6 +88,21 @@ int main(int argc,char** argv){
                  <<" "<<pair.words.remainingPages();
         if(pulsos)std::cout<<" "<<(pair.words.empty()?0:pair.words.current().duration);
         std::cout<<"\n";
+        // Dos ventanas completas. La primera incluye dos salidas del banco
+        // de peces y la segunda las marchas de ida y vuelta sobre el muelle.
+        if(video.is_open()&&(t<179||(t>=889&&t<1349))){
+            dive.draw(world.screen,actions);
+            std::array<unsigned char,320*144*3> rgb;
+            auto p=rgb.begin();
+            for(int i=0;i<320*144;++i){
+                auto color=isla::displayVga(world.screen.pixels[i]);
+                *p++=static_cast<unsigned char>(color>>16);
+                *p++=static_cast<unsigned char>(color>>8);
+                *p++=static_cast<unsigned char>(color);
+            }
+            video.write(reinterpret_cast<const char*>(rgb.data()),rgb.size());
+            if(!video)return 5;
+        }
         if(t==6005||dive.phase==Dive::Lift)break;
         if(pulsos){
             int unidades;

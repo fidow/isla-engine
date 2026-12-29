@@ -327,6 +327,7 @@ inline std::string saveGame(const Coast& game){
     if(game.location==Location::Dock&&game.dockCamera.contains(game.hero.pos.x))
         out<<" DOCK "<<game.dockCamera.entry;
     game.shop.writeBrowse(out,game.location==Location::Store);
+    if(game.location==Location::Store&&!game.shop.away&&game.shop.afterBell)out<<" @AFTERBELL";
     if(game.shop.visitSeed!=store::Shop::initialSeed)out<<" @SHOP "<<game.shop.visitSeed;
     if(game.shop.errand)out<<" @ERRAND";
     if(game.shop.askedFile||game.shop.askedSpray)
@@ -368,6 +369,11 @@ inline std::string saveGame(const Coast& game){
     if(game.townList&&!game.onIsland()&&!departure::onShip(game.location))out<<" @MELEELIST "<<game.townOffset();
     if(game.initialHead&&Coast::townHeadRoom(game.location))out<<" @HEAD1";
     game.writeCargo(out);
+    // LS 209 solo avanza en la calle baja. Al volver en la boda, LF 35
+    // conserva los dibujos que se dejaron encendidos en la primera parte.
+    unsigned windows=0;
+    for(int i=0;i<10;++i)if(town.lights[i])windows|=1u<<i;
+    if(windows||town.lightsWait!=300)out<<" @WINDOWS "<<windows<<' '<<town.lightsWait;
     game.trail.write(out);
     out<<'\n';
     return out.str();
@@ -1450,6 +1456,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(!game->shop.readBrowse(in,room==int(Location::Store)))return {};
         in>>std::ws;
     }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),10,"@AFTERBELL")==0){
+        std::string tag;
+        if(!(in>>tag)||tag!="@AFTERBELL"||room!=int(Location::Store)||game->shop.away||
+           !game->shop.rang||game->shop.greeting||game->shop.greetingMessage)return {};
+        game->shop.afterBell=true;
+        in>>std::ws;
+    }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),5,"@SHOP")==0){
         std::string tag;
         long long seed;
@@ -1612,6 +1625,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@CARGO")==0){
         if(!departure::onShip(Location(room))||!game->readCargoOrder(in))return {};
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&data.compare(size_t(in.tellg()),8,"@WINDOWS")==0){
+        std::string tag;
+        int windows;
+        auto& street=game->town;
+        if(!(in>>tag>>windows>>street.lightsWait)||tag!="@WINDOWS"||windows<0||windows>=1024||
+           street.lightsWait<1||street.lightsWait>450)return {};
+        for(int i=0;i<10;++i)street.lights[i]=(windows&(1<<i))!=0;
         in>>std::ws;
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'){

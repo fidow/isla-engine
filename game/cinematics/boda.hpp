@@ -2,6 +2,7 @@
 #include "engine/core/random.hpp"
 #include "engine/animation/walk.hpp"
 #include "game/cinematics/desenlace.hpp"
+#include "game/rooms/pueblo.hpp"
 
 namespace lookout::departure {
 // LF 78, LS 200. Las ocho posiciones conservan el último dibujo elegido.
@@ -152,7 +153,8 @@ struct Wedding {
     // Guybrush reaparezca a la derecha del borde de la pantalla.
     isla::RoomWalk pierWalk;
     ExitWalk pirate;
-    bool pierHint=false,pierPreview=false;
+    bool pierHint=false;
+    int pierDice=0;
     Point call{};
     void pierStep(Actor& h,L& l,Dialogue& d){
         if(tick++%Clock::cycles(1))return;
@@ -198,12 +200,10 @@ struct Wedding {
                 if(h.facing==Left){
                     h.facing=Front;
                     say(d,"pier006C",7);
-                    d.say(Voice::Other,U"",0,isla::TextSpeed::ticks(1)+Clock::cycles(1));
+                    // La espera 0081 ya admite una respuesta de SC 14.
+                    d.say(Voice::Other,U"",0,Clock::cycles(1));
                 }else{start(PierTalk);return;}
             }else if(h.facing==Front&&c>29)h.facing=Right;
-            // Los verbos ya están dibujados durante la última espera de LS 204.
-            if(c>29&&h.facing==Right&&!d.empty()&&d.current().text.empty()&&
-               d.current().duration<=isla::TextSpeed::ticks(1))pierPreview=true;
             for(int i=0;i<Clock::cycles(1)&&!pirate.steps.empty();++i)
                 pirate.step(pierGhost,pier::scene);
         }
@@ -283,7 +283,7 @@ struct Wedding {
     }
     bool busy()const{return phase!=Free||pending!=0||(finale.active()&&!finale.resting());}
     void start(Phase p){
-        pierPreview=false;
+        if(p==PierTalk)pierDice=0;
         if(p==ChurchEntry)churchAge=0;
         if(p==Ceremony)guestExit={};
         if(p==ChurchEntry||p==Objection||p==AltarEntry)churchWalk={};
@@ -329,7 +329,6 @@ struct Wedding {
             return out;
         };
         switch(phase){
-        case Stop:if(!pierPreview)return {};[[fallthrough]];
         case PierTalk:return list({"pier00BF","pier011A","pier016B","pier01BC"});
         case Invitation:return list({"guest0072","guest00B9","guest00FF","guest015F"});
         case Proof:return list({"guest022B","guest0260","guest02C5"});
@@ -450,6 +449,14 @@ struct Wedding {
         l=next;h.pos=nearest(findRoom(int(l))->map,pos).point;
         h.path.clear();h.pose=0;h.facing=face;start(Free);
     }
+    // La ranura 2 se congela con cutscene y vuelve al ciclo de
+    // SC 156 tras endCutscene. EN 78 mantiene LS 200 en otra ranura.
+    bool freezesScripts(const Actor& h,L l)const{
+        if(l==L::Church)return phase==ChurchEntry||(phase==Ceremony&&guestExit.age<0);
+        if(l==L::ReturnDock)return phase==Stop||
+            (phase==Free&&pending==863&&!pierClear&&!pierWalk.moving(h));
+        return false;
+    }
     void step(Actor& h,L& l,Dialogue& d){step(h,l,d,lights.ceremony);}
     void step(Actor& h,L& l,Dialogue& d,isla::ScriptRandom& random){
         if(l==L::Church){
@@ -468,6 +475,9 @@ struct Wedding {
         if(l==L::ReturnDock){
             if(phase==Free||phase==Stop)pierStep(h,l,d);
             else if(phase==PierExit)leavePier(d);
+            // LS 204, 0200 sigue sorteando hasta que SC 14 deposita
+            // la respuesta en la variable 193, después de leerla.
+            if((phase==PierTalk||(phase==PierExit&&!tick))&&pierDice++%Clock::cycles(1)==0)random(2);
             return;
         }
         if(!d.empty()&&phase!=ApproachGuest&&!(phase==Free&&pending==459))return;
@@ -612,16 +622,18 @@ struct Wedding {
     }
     bool showsBag(L l,const Dialogue& d)const{
         if(l==L::Altar||finale.active())return false;
-        if(phase==Stop)return !pierPreview;
+        if(phase==Stop)return true;
         if(phase==ChurchEntry||(phase==Ceremony&&!d.empty()))return true;
         return phase==Free&&(d.empty()||(l==L::ReturnDock&&pending==863));
     }
-    void draw(Screen& s,const Actor& h,L l,const Dialogue& d,const Actions& actions,int clock)const{
+    void draw(Screen& s,const Actor& h,L l,const Dialogue& d,const Actions& actions,int clock,
+              const std::array<bool,10>& windows={})const{
         if(finale.active()){finale.draw(s,actions,d,clock);return;}
         auto& r=*findRoom(int(l));
         s.camera=std::clamp(h.pos.x-160,0,r.background.width-320);
         s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
         int who=d.empty()?-1:d.current().pose;
+        if(l==L::ReturnStreet)Town::streetLights(s,windows);
         if(l==L::ReturnDock){
             if(pierClear||(phase==PierExit&&tick>=stain))s.tile(pier::stain,{208,120},0);
             if(phase==Stop)pirate.figure(pierGhost).render(s,0,255,false,who==7);
@@ -705,7 +717,7 @@ struct Wedding {
             panel.draw(s,hit(l,{panel.cursor.x+s.camera,panel.cursor.y}),{2,2,3,14,11});
             return;
         }
-        if(!d.empty()&&!pierPreview)return;
+        if(!d.empty())return;
         for(auto& c:choices(s)){
             int y=c.y;
             int ink=overChoice(c,s,actions.cursor)?14:2;

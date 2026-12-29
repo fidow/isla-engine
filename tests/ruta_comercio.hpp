@@ -495,7 +495,7 @@ static int traceTrade(){
     }
     store::Shop arrivals;
     for(int n=0;n<40;++n){
-        arrivals.arrive(false);
+        arrivals.arrive(false,isla::drawSeeded(arrivals.visitSeed,4));
         std::cout<<"absent "<<arrivals.visitSeed<<' '<<arrivals.away<<'\n';
     }
     for(int mask=0;mask<8;++mask){
@@ -503,7 +503,7 @@ static int traceTrade(){
         comments.caughtLeaving=mask&1;comments.blade.paid=mask&2;comments.spade.paid=mask&4;
         for(int i=0;i<40;++i){
             comments.waitForRemark=1;
-            comments.browseStep(false);
+            comments.browseStep(false,[&](int n){return isla::drawSeeded(comments.remarkSeed,n);});
             CHECK(!comments.remarks.empty());
             std::cout<<"remark "<<mask<<' '<<comments.remarks.current().cue<<' '
                      <<comments.waitForRemark<<' '<<comments.remarkSeed<<'\n';
@@ -582,7 +582,7 @@ static int traceTrade(){
         }
     }
     store::Shop shop;
-    shop.arrive(false);
+    shop.arrive(false,1);
     std::cout<<"greeting "<<shop.greeting<<' '<<shop.waitForRemark<<'\n';
     shop.away=true;shop.bell();
     for(int i=1;i<=180;++i){

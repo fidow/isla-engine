@@ -89,7 +89,7 @@ La posición 110,84 separa las zonas de ambos actores. Falta comprobar si una mi
 
 **Corregido.** [El registro de marcha](auditoria_mar_pasos.py) compara el último estado de cada VAR[11] con [la traza del motor](auditoria_mar_pasos.cpp). El núcleo a veces se detiene entre las escrituras de X e Y de un mismo paso. Se conservan las muestras crudas en `mar_pasos_fuente.json`. En `mar_pasos.json` se informa de la demora inicial del botón y se alinea el primer desplazamiento al ciclo 1. Se compara cada cambio con el instante, X, Y, orientación y cámara juntos. La llegada se comprueba aparte, al asentarse la sala nueva.
 
-En 48 órdenes coincidieron los 859 cambios y los 48 destinos. Se midieron 15 respuestas o cambios de sala. En 14 coincidió también el ciclo. Al interrumpir el capitán la marcha en LF 72, el texto se observa en el núcleo al inicio del ciclo 13, antes del siguiente desplazamiento. Isla lo inserta al terminar el 12. Ambos están en (200,120). La sonda registra expresamente el margen de un ciclo para esa sala. Faltaría muestreo dentro del ciclo para equiparar la presentación del texto.
+En 48 órdenes coincidieron los 860 cambios y los 48 destinos. Se midieron 15 respuestas o cambios de sala que también coincidieron en el ciclo. Para LF 72 se completa el ciclo del primer texto a fin de incluir el desplazamiento que se produce después de la impresión. [La prueba de alarma](#r200--alarma-en-el-camarote) continúa hasta devolver el control.
 
 Los ocho casos de `tierra` contrastan también la frase o la sala tras Usar tinta. El contador indica los ciclos hasta el primer texto o el cambio de sala.
 
@@ -107,6 +107,21 @@ Los ocho casos de `tierra` contrastan también la frase o la sala tras Usar tint
 [Las órdenes de la isla](../game/cinematics/playa.hpp) usaban una zancada por paso en varias salas. Ahora [el recorrido a pie](../game/rooms/archipielago.hpp) respeta los tres pasos por avance, la proyección del acceso al objeto y el giro final. Al leer el cartel 995 se llega a (436,124). Al salir por 575 con la presa intacta se llega a (225,165), tras la proyección del destino (227,162). La pasarela de 747 añade la espera de OC 746 antes de la cubierta.
 
 [La cámara](../game/rooms/costa.hpp) mantiene la zona central y recorre franjas de ocho píxeles. En LF 20, caminando desde (344,105) hacia (284,122) permanece en 184, mientras que hacia (470,113) está en 224 al detenerse el personaje y termina en 304. [La prueba de restauración](../tests/debug.cpp) guarda y recupera durante ese barrido. En LF 25, LS 209 lleva el borde a cero cuando el actor cruza al oeste de 260. Desde (329,137) el primer avance de la cámara es en el ciclo 11, tras pasar por X 257. Se contrastaron además las cámaras de LF 11, 15, 69, 75 y 77. Los estados de partida se fijan en los puntos registrados. No se midieron todos los posibles redireccionamientos de una orden ya en marcha.
+
+## R200 · Alarma en el camarote
+
+**Corregido.** [La sonda de LS 201](auditoria_mar_alarma.py) restaura `camarote_fantasma`, cambia la espera previa al clic y ejecuta dos tipos de orden. Se puede andar hacia (147,125) o intentar coger la llave en (149,63). Cada marcha inicia su primer avance en el ciclo 1. Se tomaron 70 órdenes hasta obtener las 16 parejas de frases, cuatro por cuatro. La distribución depende de los sorteos de SC 156 previos a la alarma. Se conserva la primera toma de cada pareja. [La prueba de Isla](auditoria_mar_alarma.cpp) usa los dos registros de la copia en el primer ciclo de congelación, antes de los dos sorteos de LS 201.
+
+Hubo 1.276 muestras coincidentes de posición, orientación y texto de ambos actores. Se normaliza el signo `^` de la fuente como puntos suspensivos. Desde la primera cesión de LS 201 se compararon 1.116 estados de bloqueo y 840 pares de registros del generador durante la congelación. Al devolver el control puede reanudarse SC 156. El intervalo de la medición del generador acaba antes de esa devolución. En el ciclo 9 Isla ya reserva la interrupción. En la copia la bandera de entrada baja al ejecutarse el guion en el 10. Se ensayó la tecla L al cruzar el umbral y con demoras de uno a siete fotogramas, tanto caminando como al intentar recoger la llave. Ninguna de las 16 órdenes cambió el verbo. Isla también rechaza la orden al cruzar el umbral. [La sonda de LS 202](auditoria_final_barco.py) cubre el acceso anterior, incluido el momento de la interrupción. Los valores siguientes son ciclos del guion.
+
+| Primera respuesta en LS 201 | Aparece | Se retira | Aparece la segunda | Vuelve el control |
+| --- | ---: | ---: | ---: | ---: |
+| 0048 | 13 | 37 | 48 | 57 |
+| 006F | 13 | 54 | 65 | 74 |
+| 00BA | 13 | 41 | 52 | 61 |
+| 00EA | 13 | 38 | 49 | 58 |
+
+[La escena](../game/puzzles/iman.hpp) conserva el giro del capitán de izquierda a frente y derecha, y el de Guybrush en sentido inverso. En el ciclo 9 se cruza X 180, en el 10 se inicia la orden de vuelta y en el 13 se imprime la primera frase antes de mover los pies de X 200 a 208. Los dos botones del ratón dejan la frase en pantalla. El primer paso de regreso del capitán coincide con la segunda línea. [La regresión nativa](../tests/debug.cpp) verifica que la tecla L aún no cambia el verbo al octavo ciclo y sí al noveno, con la línea a la vista. Antes se esperaba a que desapareciera. Las cuatro duraciones observadas de la segunda frase, en orden de guion, son 19, 32, 29 y 21 ciclos. La comparación de estas duraciones corresponde a la velocidad de texto normal.
 
 ## R63 · Ranuras del primer plano
 
@@ -164,12 +179,14 @@ Las sondas requieren la copia local en `MONKEY`, las dependencias de las sondas 
 $generados = "build/isla-windows-x64"
 cl.exe /nologo /std:c++20 /utf-8 /bigobj /EHsc /permissive- /MD /DNDEBUG /Od /I. /I"$generados" research/auditoria_mar.cpp /Fo:build/auditoria_mar.obj /Fe:build/auditoria_mar.exe /link /STACK:33554432
 cl.exe /nologo /std:c++20 /utf-8 /bigobj /EHsc /permissive- /MD /DNDEBUG /Od /I. /I"$generados" research/auditoria_mar_pasos.cpp /Fo:build/auditoria_mar_pasos.obj /Fe:build/auditoria_mar_pasos.exe /link /STACK:33554432
+cl.exe /nologo /std:c++20 /utf-8 /bigobj /EHsc /permissive- /MD /DNDEBUG /Od /I. /I"$generados" research/auditoria_mar_alarma.cpp /Fo:build/auditoria_mar_alarma.obj /Fe:build/auditoria_mar_alarma.exe /link /STACK:33554432
 python -B -X utf8 research/auditoria_mar.py build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_olla.py build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_vapor.py build/auditoria_mar.exe
 python -B -X utf8 research/partida_completa_vga.py --ruta tripulacion --orden OCM --estados --salida build/partidas --hasta desembarco
 python -B -X utf8 research/auditoria_mar_vivo.py --salida build/partidas --exe build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_pasos.py --salida build/partidas --exe build/auditoria_mar_pasos.exe
+python -B -X utf8 research/auditoria_mar_alarma.py --salida build/partidas --exe build/auditoria_mar_alarma.exe
 python -B -X utf8 research/auditoria_mar_perfiles.py build/partidas --exe build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_efectos.py build/partidas build/sonido.exe
 ```

@@ -242,7 +242,8 @@ struct VillageVisit {
                 break;
         }
     }
-    Direction hostFacing()const{
+    Direction hostFacing(int i)const{
+        if(phase==Escape)return i==0?Right:i==1?escapeHost:Left;
         if(phase!=Trick||trick!=Distract||clock<2*cycle)return Left;
         return clock<3*cycle||clock>=7*cycle?Front:Right;
     }
@@ -334,6 +335,7 @@ struct VillageVisit {
     static constexpr int panStart=isla::ScriptClock::delay(30),panEnd=264;
     int segment=0,escapeCamera=0;
     isla::WalkCycle escapeWalk;
+    Direction escapeHost=Left;
     bool skipEscape=false;
     int escapeScale()const{return segment<4?38:75;}
     void escape(Actor& hero,L& room){
@@ -342,11 +344,22 @@ struct VillageVisit {
         escaped=true;room=L::Village;west=false;
         hero.pos={299,102};hero.facing=Back;
         hero.path.clear();
-        escapeWalk={};segment=escapeCamera=doorTicks=0;skipEscape=false;
+        escapeWalk={};segment=escapeCamera=doorTicks=0;escapeHost=Left;skipEscape=false;
         begin(Escape);
     }
     void escapeStep(Actor& hero,L& room,Dialogue& text){
         if(skipEscape){hero.walkFrame=-1;text.clear();leave(hero,room);return;}
+        // SC 99, 01E0. El segundo anfitrión se vuelve hacia el tercero
+        // y mantiene la mirada incluso si acaba la última frase antes de salir.
+        if(text.remainingPages()==2){
+            if(text.current().duration<=cycle)escapeHost=Right;
+            else if(text.current().duration<=2*cycle)escapeHost=Front;
+        }else if(text.remainingPages()==1)escapeHost=Right;
+        // LS 210 espera una pasada al llegar a (559,107) antes de parar SC 99.
+        if(segment==int(std::size(waypoints))){
+            if(clock>=cycle){text.clear();leave(hero,room);}
+            return;
+        }
         if(!segment&&clock<=cycle+pauseOutside)return;
         if(segment==1&&clock<=pauseOutside){
             if(clock==cycle)hero.facing=Front;
@@ -362,12 +375,16 @@ struct VillageVisit {
         }
         escapeWalk.step(hero,escapeScale());
         if(!hero.path.empty())return;
-        if(++segment==int(std::size(waypoints))){text.clear();leave(hero,room);return;}
-        if(segment==1)clock=0;
+        ++segment;
+        if(segment==1||segment==int(std::size(waypoints)))clock=0;
     }
     static void escapeDialogue(Dialogue& text){
-        for(int i=0;i<int(lines.at("villageEscape").size());++i)
+        // Las dos primeras páginas forman una impresión. Cada AE 02 posterior
+        // deja un ciclo sin texto. Antes de la última hay otras dos cesiones.
+        for(int i=0;i<int(lines.at("villageEscape").size());++i){
+            if(i>=2)text.say(Voice::Other,U"",-1,(i==7?3:1)*cycle);
             say(text,"villageEscape",i==2||i==4||i>=6?4:5,i);
+        }
     }
     // SC 102. Tras cerrar 314 se ve desde fuera el cerrojo de cada captura.
     static constexpr int doorSpeech=12*cycle,doorExit=20*cycle;
@@ -765,7 +782,7 @@ struct VillageVisit {
                 }
                 if(who==5-i)++pose;
                 if(phase==PassIdol&&!i&&clock<3*cycle)pose=22;
-                Actor{villagers,p,escaping&&!i?Right:hostFacing(),{},tick,pose}.render(s,0,255,false);
+                Actor{villagers,p,hostFacing(i),{},tick,pose}.render(s,0,255,false);
             }
         }
         int scale=escaping?escapeScale():room.actorScale(room.map.areas.at(nearest(room.map,hero.pos).area),hero.pos.y);

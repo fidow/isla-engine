@@ -224,7 +224,9 @@ struct Training {
         sequence(DrawSword,5*cycle);sequence(Solo,3*exchangeSteps);
         say(wow,false,1);say(waste,false,1);sequence(Repeat,2*exchangeSteps);
         say(yesCoach,false,1);sequence(Reposition,4*cycle);say(know,false,1);say(introduce,false,1);
-        speak(Voice::Other,lines.at(Cue::machine).front(),210,1,150,Announce);
+        // SC 57, 130B. Sin dispositivo no avanzan las muestras del efecto 50.
+        // Limitar la espera a sus 104 pasos a 30 Hz, como con la mezcla activa.
+        speak(Voice::Other,lines.at(Cue::machine).front(),210,1,104,Announce);
         sequence(Wait,isla::ScriptClock::delay(30));
         for(auto& text:lines.at(question))speak(Voice::Player,text,134,1,0,Leave);
         sequence(Leave,1); // Esperar al maestro si la lectura es rápida.

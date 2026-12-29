@@ -139,6 +139,7 @@ class Auditoria:
                                 break
                     g.wait(lambda: bool(g.speech),1000)
                     check(g.room == 21 and g.speech.startswith(replies.get(key,"No puedo coger")), door,key,g.status())
+                    check(g.hero == ((52,81) if door == 279 else (304,98)), door,key,g.status())
                 observed.append((door,key,g.room,g.hero,g.speech[:15]))
         return observed
 
@@ -320,7 +321,7 @@ class Auditoria:
         check(turn == [3,0,2] and xyz(g, 1)[3] == 4, turn, g.status())
         return {"primera": first, "giro": turn, "segunda": xyz(g, 1)}
 
-    def video(self, prefix, finish, limit):
+    def video(self, prefix, finish, limit, observe=None):
         """Huella de todos los cuadros RGB y muestras del fundido y del texto."""
         g = self.g
         start = g.frame
@@ -331,6 +332,8 @@ class Auditoria:
         sha = hashlib.sha256()
         while g.frame - start < limit:
             image = g.a.rgb()
+            if observe is not None:
+                observe(image)
             sha.update(image.tobytes())
             tick = g.frame - start
             if not rooms or rooms[-1][1] != g.room:
@@ -369,14 +372,63 @@ class Auditoria:
                 "control": g.hero, "cuadros": g.frame - start + 1,
                 "maximos_rgb": light, "sha256_rgb": sha.hexdigest()}
 
-    def fuga(self):
+    def fuga(self, fast=False):
         g = self.g
-        g.restore("isla_tablon").click(115,130,after=0)
-        data = self.video("fuga", lambda: g.room == 6 and g.control == (1,1), 3800)
+        prefix = "fuga_rapida" if fast else "fuga"
+        g.restore("isla_tablon")
+        if fast:
+            for _ in range(3):
+                g.key("=", after=32)
+        check(g.w(0x777a) == (0 if fast else 3), "velocidad")
+        g.click(115,130,after=0)
+        empty_band = None
+        started = False
+        pauses = []
+        last_frame = {}
+        control_at = None
+        visible = False
+
+        def observe(image):
+            nonlocal empty_band, started, control_at, visible
+            if g.room == 6 and g.control == (1,1) and g.var(32) == 33:
+                if control_at is None:
+                    control_at = g.frame
+                    self.shot(prefix + "_mando")
+                visible = image.getbbox() is not None
+                return
+            if g.room != 25 or g.camera != 264:
+                return
+            x, y = g.hero
+            band = image.crop((0,13,320,38)).tobytes()
+            if g.w(0x5978):
+                started = True
+            elif not started:
+                empty_band = band
+            elif 99 in slots(g) and band == empty_band and (not pauses or pauses[-1][0] != x):
+                pauses.append((x, g.actor(4)["face"]))
+                self.shot(f"{prefix}_pausa_{x}")
+            if (x,y) in ((558,107),(559,107)) and slots(g).get(210, (0,0))[1] == 67:
+                # Conservar el último barrido completo antes de la siguiente posición.
+                pixels = image.crop((276,82,308,113)).tobytes()
+                last_frame[x] = hashlib.sha256(pixels).hexdigest()
+
+        data = self.video(prefix, lambda: visible, 3800, observe)
+        data["cuadros_mando_hasta_imagen"] = g.frame - control_at
         check([r for _,r in data["salas"]] == [27,25,6], data)
         check(data["camara"] == list(range(0,272,8)) + [0], data)
-        check(len(data["turnos"]) == 5 and data["turnos"][-1][4].startswith("Sí, pero"), data)
-        check(g.hero == (126,64) and len(data["paginas"]) == 6, data)
+        check(g.hero == (126,64), data)
+        check(len(last_frame) == 2 and last_frame[558] != last_frame[559], last_frame)
+        data["pasos_finales"] = last_frame
+        data["pausas"] = pauses
+        if fast:
+            check(len(data["turnos"]) == 7 and data["turnos"][-1][4].startswith("No te ofen"), data)
+            check([p[1] for p in data["paginas"]] == [60]*8, data)
+            check(pauses == [(379,0),(392,0),(405,0),(418,0),(431,0),(443,0),(444,2),(446,1),(459,1)], pauses)
+        else:
+            check(len(data["turnos"]) == 5 and data["turnos"][-1][4].startswith("Sí, pero"), data)
+            check([p[1] for p in data["paginas"]] == [147,168,114,132,183,309], data)
+            check(pauses == [(418,0),(441,0),(468,0),(509,0)], pauses)
+            data["rapida"] = self.fuga(True)
         return data
 
     def favor(self):

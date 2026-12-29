@@ -50,13 +50,13 @@ def motion(exe):
     return table
 
 
-def render(game, exe, rows, coins):
+def render(game, exe, rows, coins=None):
     out = game.path("motor.rgba")
-    cmd = [exe, "--iglesia", out, str(coins)]
+    cmd = [exe, "--llegadas", out] if coins is None else [exe, "--iglesia", out, str(coins)]
     data = "".join(" ".join(map(str, row)) + "\n" for row in rows)
     task = run(cmd, input=data, capture_output=True, check=True, text=True)
     state = [list(map(int, row.split())) for row in task.stdout.splitlines()]
-    packed = np.fromfile(out, dtype="<u4").reshape(len(rows), 200, 320)
+    packed = np.fromfile(out, dtype="<u4").reshape(-1, 200, 320)
     rgb = np.stack([(packed >> n).astype(np.uint8) for n in (16, 8, 0)], axis=-1)
     return state, rgb
 
@@ -76,7 +76,7 @@ def docks(g, restore, table):
 
         def sample():
             a, b = g.actor(1), g.actor(7)
-            menu = g.var(3) == 0 and g.control[1] and g.var(32) == 14 and g.var(229) == 53
+            menu = g.var(32) == 14 and b["room"] == 83
             return [g.frame, signed(a["x"]), a["face"], b["x"] if b["room"] == 83 else -1,
                     g.speech[:20], int(menu), g.w(0x5108), g.w(0x536C)]
 
@@ -94,6 +94,10 @@ def docks(g, restore, table):
             if phrase == 1:
                 require((cx, cy, pixels) == (130, 50, 387), ("LS 205", rows[-1]))
         require([v[1:6] for v in rows] == table[x], ("LF 83", x, len(rows), len(table[x])))
+        # Aunque Var[3] todavía marque la frase vacía de 0081, la
+        # respuesta ya se acepta desde el primer ciclo del menú.
+        g.key("3", after=29)
+        require(g.speech.startswith("¿Quires ver"), ("respuesta inmediata", x, g.speech))
         paths[x] = rows
     return paths
 
@@ -101,7 +105,8 @@ def docks(g, restore, table):
 def throw(g, restore, table):
     replies = {}
     for n in range(1, 5):
-        restore("pirata_muelle").key(str(n), after=6)
+        restore("pirata_muelle").key(str(n), after=0)
+        g.wait(lambda: g.actor(1)["pose"] == 4 and g.w(0x5978) > 0, 100, 1)
 
         def sample():
             a, b = g.actor(1), g.actor(7)
@@ -115,7 +120,7 @@ def throw(g, restore, table):
         script = table[100+n]
         start = next(i for i, row in enumerate(rows) if row[4] == 6)
         action = next(i for i, row in enumerate(script) if row[3] == 6)
-        require([r[1:6] for r in rows[start:]] == script[action:], ("LS 204", n, start, action))
+        require([r[1:6] for r in rows] == script, ("LS 204", n, start, action))
         replies[n] = dict(lectura=[start, action], muestras=rows)
     return replies
 
@@ -130,7 +135,8 @@ def church(g, restore, exe):
         hero, guest = g.actor(1), g.actor(7)
         candles = sum((g.b(0x456A + 829+i) >> 4) << i for i in range(8))
         return [g.frame, g.var(11), signed(hero["x"]), hero["y"], hero["face"],
-                signed(guest["x"]), guest["room"], g.var(32), g.control[1], candles, g.mouse]
+                signed(guest["x"]), guest["room"], g.var(32), g.control[1], candles, g.mouse,
+                *g.rng, g.w(0x5978)]
 
     def done(row):
         return row[6] != 78 and row[7] == 14 and row[8]
@@ -138,7 +144,8 @@ def church(g, restore, exe):
     for state, image in frames(g, 2400, sample, done):
         states.append(state)
         images.append(image)
-    table, engine = render(g, exe, [[r[9]] for r in states], coins)
+    first = states[0]
+    table, engine = render(g, exe, [[len(states), first[9], first[11], first[12]]], coins)
     start = next(i for i, row in enumerate(states) if row[6] == 78 and row[7] == 14)
     require(len(states)-start == 25, ("número de cuadros de LS 203", start, len(states)))
     report = []
@@ -148,12 +155,21 @@ def church(g, restore, exe):
             require(state[5] == row[5], ("invitado", i, state, row))
         elif i < start:
             require(row[6] == -1, ("inicio de LS 203", i, row))
-        diff = different(shot, model, state[-1])
+        require([state[9], *state[11:13]] == row[7:10], ("velas y azar", i, state, row))
+        diff = different(shot, model, state[10])
         changed = [int(stripe.sum()) for stripe in (diff[:96], diff[96:144], diff[144:])]
         report.append([state, row, changed])
         if i >= start:
-            require(not diff.any(), ("ceremonia", i, changed))
-    return dict(inicio=start, saldo=coins, ciclos=report)
+            require(not diff[96:].any(), ("invitado y menú", i, changed))
+            if diff[:96].any():
+                # Puede mezclarse el final del barrido anterior al entrar
+                # en el menú. Se conserva el recuento en el informe.
+                previous = different(shot, engine[i-1], state[10])
+                require(not (previous & diff).any(), ("fondo y velas", i, changed))
+    intro = [(i, s[-1]) for i, s in enumerate(states[:start]) if i and s[-1] > states[i-1][-1]]
+    speech = [i for i, r in enumerate(table) if i and r[4] >= 0 and table[i-1][4] != r[4]]
+    require([i for i, _ in intro] == speech, ("páginas", intro, speech))
+    return dict(inicio=start, saldo=coins, paginas=intro, ciclos=report)
 
 
 def baggage(g, restore):
@@ -185,14 +201,31 @@ def baggage(g, restore):
                 results[verb+first+second] = g.speech
     return results
 
+def arrivals(g, restore, exe):
+    inputs, images, cursors = [], [], []
+    checks = {}
+    for name in ("pirata_muelle", "tras_muelle"):
+        restore(name).step(3)
+        mask = sum((g.b(0x456A + 462+i) >> 4) << i for i in range(10))
+        inputs.append([g.room, *g.hero, g.actor(1)["face"], g.var(194), mask])
+        images.append(np.asarray(g.a.rgb().convert("RGB")))
+        cursors.append(g.mouse)
+    require(inputs[0][-1] == inputs[1][-1], ("conservar ventanas", inputs))
+    _, engine = render(g, exe, inputs)
+    for state, shot, model, mouse in zip(inputs, images, engine, cursors, strict=True):
+        diff = different(shot, model, mouse)
+        checks[state[0]] = [state, int(diff[:144].sum()), int(diff[144:].sum())]
+        require(not diff.any(), ("llegada", state, checks[state[0]][1:]))
+    return checks
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("motor")
     parser.add_argument("partida", type=Path)
     parser.add_argument("--prefijo", default="")
     parser.add_argument("--salida", type=Path, default=Path("build/privado/auditoria_boda"))
-    parser.add_argument("--casos", nargs="+", choices=("muelle", "respuestas", "iglesia", "bolsa"),
-                        default=("muelle", "respuestas", "iglesia", "bolsa"))
+    parser.add_argument("--casos", nargs="+", choices=("muelle", "respuestas", "iglesia", "bolsa", "llegadas"),
+                        default=("muelle", "respuestas", "iglesia", "bolsa", "llegadas"))
     args = parser.parse_args()
     args.salida.mkdir(parents=True, exist_ok=True)
     table = motion(args.motor)
@@ -206,6 +239,7 @@ def main():
             "respuestas": lambda: throw(game, restore, table),
             "iglesia": lambda: church(game, restore, args.motor),
             "bolsa": lambda: baggage(game, restore),
+            "llegadas": lambda: arrivals(game, restore, args.motor),
         }
         for case in args.casos:
             audit = dispatch[case]()

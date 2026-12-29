@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from partida_vga import Partida
@@ -550,13 +551,65 @@ def escalera(r):
     comprobar(final[3:5] == (245, 121), ('final', final))
 
 
+def contrastar_video(registro, ciclos, originales, cursores, ruta):
+    """Contrastar las dos ventanas del fondo y del paso sobre el muelle."""
+    muestras = []
+    total = cursor = borde = errores = 0
+    previo = -2
+    with ruta.open('rb') as src:
+        for t, original, (x, y) in zip(ciclos, originales, cursores, strict=True):
+            if t != previo+1:
+                historia = [dict() for _ in range(144)]
+            previo = t
+            cuadro = np.fromfile(src, dtype=np.uint8, count=320*144*3).reshape((144, 320, 3))
+            dif = (cuadro != original).any(axis=2)
+            total += dif.size
+            # El cursor en cruz cruza la franja baja del fondo de 144 líneas.
+            # Solo se cuentan los tres tonos del trazo en su posición leída.
+            inicio = max(y-7, 0)
+            fin = min(y+8, 144)
+            if 0 <= x < 320 and inicio < fin:
+                trazo = original[inicio:fin, x]
+                punta = (trazo == trazo[:, :1]).all(axis=1) & np.isin(trazo[:, 0], (85, 170, 255))
+                cursor += np.count_nonzero(dif[inicio:fin, x] & punta)
+                dif[inicio:fin, x] &= ~punta
+            # Ciertos trajes reflejados escriben en X=320. La copia conserva
+            # parte del rebose en la columna cero hasta redibujar esa franja.
+            # Admitir como persistencia solamente un valor anterior de esa
+            # misma celda en la ventana actual. Guardar la fila y el ciclo.
+            lateral = []
+            for fila in np.flatnonzero(dif[:, 0]).tolist():
+                origen = historia[fila].get(bytes(original[fila, 0]))
+                comprobar(origen is not None, ('borde nuevo en LF 42', t, fila))
+                lateral.append((fila, origen))
+            for fila, rgb in enumerate(cuadro[:, 0]):
+                historia[fila][bytes(rgb)] = t
+            borde += len(lateral)
+            dif[:, 0] = False
+            n = int(dif.sum())
+            errores += n
+            muestras.append([t, lateral, n])
+        comprobar(not src.read(1), 'imágenes de sobra')
+    registro.guardar('diferencias', muestras)
+    print(total, 'píxeles de LF 42,', cursor, 'de cursor,', borde, 'distintos en X=0 y',
+          errores, 'diferencias en el interior')
+    comprobar(not errores, ('vídeo LF 42', [m for m in muestras if m[2]][:5]))
+
+
 def agotar(r, sonda):
     """Una lectura atómica por cuadro durante la inactividad bajo el muelle."""
     g = r.g
     sala(g, 42)
     cuadros = []
+    ciclos = [*range(179), *range(889, 1349)]
+    elegidos = set(ciclos)
+    fotos = []
+    raton = []
+    ciclo = -1
+    refresco = 0
 
     def observar(g):
+        nonlocal ciclo, refresco
         s = g.read()
 
         def u(i, n=2):
@@ -565,6 +618,14 @@ def agotar(r, sonda):
         def coord(i):
             return int.from_bytes(s[i:i+2], 'little', signed=True)
 
+        if not cuadros or cuadros[-1][1] != u(0x7746):
+            ciclo += 1
+            refresco = 0
+        # La imagen del ciclo anterior queda estable en el cuarto refresco.
+        if sonda and ciclo-1 in elegidos and refresco == 3:
+            fotos.append(np.asarray(g.a.rgb().crop((0, 0, 320, 144))))
+            raton.append((u(0x3d74), u(0x3eaa)))
+        refresco += 1
         actores = [[coord(0x3d1a+2*n), coord(0x3d8e+2*n), s[0x4e24+n],
                     s[0x7672+n], s[0x5be7+n]] for n in range(3, 8)]
         cuadros.append((g.frame, u(0x7746), u(0x544c, 4), u(0x5564, 4),
@@ -588,10 +649,10 @@ def agotar(r, sonda):
     if not sonda:
         return
 
-    def trazar(medido):
+    def trazar(video=None):
         cmd = [str(sonda.resolve()), *map(str, semillas)]
-        if medido:
-            cmd.append('--pulsos')
+        if video:
+            cmd.extend(('--pulsos', str(video)))
         datos = subprocess.check_output(cmd, input=' '.join(map(str, deltas)).encode())
         return [list(map(int, linea.split())) for linea in datos.splitlines()]
 
@@ -600,12 +661,18 @@ def agotar(r, sonda):
         return actores[0][:4] + actores[1][:4] + actores[2][:3]
 
     # Diferenciar la reproducción con reloj fijo de la comparación a igual reloj.
-    fijo = trazar(False)
+    fijo = trazar()
     print('Primera diferencia a seis unidades en la semilla y en los actores',
           next((i for i, v in enumerate(muestra) if list(v[2:4]) != fijo[i][1:3]), None),
           next((i for i, v in enumerate(muestra) if mar(v) != fijo[i][3:14]), None))
+    salida = g.path(r.destino('video.npz'))
+    np.savez_compressed(salida, ciclos=ciclos, raton=raton, fotos=fotos)
+    with TemporaryDirectory(dir=salida.parent) as tmp:
+        video = Path(tmp)/'isla.rgb'
+        medido = trazar(video)
+        contrastar_video(r, ciclos, fotos, raton, video)
     n = voz = 0
-    for i, (v, propio) in enumerate(zip(muestra, trazar(True), strict=True)):
+    for i, (v, propio) in enumerate(zip(muestra, medido, strict=True)):
         comparar = [i, *v[2:4], *mar(v)]
         comprobar(comparar == propio[:14], ('mar', i, comparar, propio[:14]))
         for actor, indice in ((v[4][3], 14), (v[4][4], 21)):

@@ -1,6 +1,52 @@
+// SC 99 y LS 210. La partida aporta las posiciones al imprimirse cada
+// página y en las pausas entre órdenes. A velocidad máxima se ven las ocho.
+static void checkVillageEscape(){
+    using namespace departure;
+    using namespace debug;
+    struct Sample {int tick,x,page;Direction face=Left;}; // 0 pausa, -1 final del diálogo.
+    constexpr Sample normal[]={
+        {216,356,1},{291,385,2},{375,418,0},{378,419,3},{435,441,0},{438,442,4},
+        {504,468,0},{507,469,5},{600,509,0},{603,511,6},{675,559,6}};
+    constexpr Sample fast[]={
+        {216,356,1},{246,368,2},{276,379,0},{279,380,3},{309,392,0},{312,393,4},
+        {342,405,0},{345,406,5},{375,418,0},{378,419,6},{408,431,0},{411,433,7},
+        {441,443,0},{444,444,0,Front},{447,446,0,Right},{450,447,8,Right},
+        {480,459,-1,Right},{675,559,-1,Right}};
+    const int speed=TextSpeed::level();
+    auto setSpeed=[](int level){
+        while(TextSpeed::level()!=level)TextSpeed::change(TextSpeed::level()<level?1:-1);
+    };
+    auto play=[&](int level,const auto& samples){
+        setSpeed(level);
+        auto game=create(destinations[VillageStart]);
+        auto& land=game->landing;
+        auto& tribe=land.atlas.tribe;
+        tribe.escape(game->hero,game->location);
+        int tick=0;
+        for(auto [when,x,page,face]:samples){
+            while(tick<when){game->step();++tick;}
+            CHECK(game->location==Location::Village&&game->hero.pos.x==x);
+            CHECK(tribe.hostFacing(0)==Right&&tribe.hostFacing(1)==face&&tribe.hostFacing(2)==Left);
+            if(page<0){CHECK(land.text.empty());continue;}
+            CHECK(!land.text.empty());
+            const auto& line=land.text.current();
+            if(!page){CHECK(line.text.empty()&&line.pose==-1);continue;}
+            CHECK(line.text==lines.at("villageEscape")[page-1]);
+            CHECK(line.pose==(page==3||page==5||page>=7?4:5));
+        }
+        for(int i=0;i<3;++i)game->step();
+        CHECK(game->location==Location::North&&game->hero.pos.x==126&&game->hero.pos.y==64);
+        CHECK(land.text.empty()&&!tribe.busy());
+    };
+    play(6,normal);
+    play(9,fast);
+    setSpeed(speed);
+}
+
 // SC 93, LS 203, OC 972, SC 102 y OC 311 de los discos 7 y 8.
 // Entradas reales de inventario. Los puntos de depuración preparan cada caso.
 static void checkIslandGifts(){
+    checkVillageEscape();
     using namespace departure;
     using namespace debug;
     auto item=[](Coast& game,Verb verb,int page,int row){

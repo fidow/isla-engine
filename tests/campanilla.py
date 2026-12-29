@@ -123,22 +123,33 @@ with sync_playwright() as pw:
             state[65]=done[65]
             state.append('@ERRAND')
 
-    # LS 212. La semilla 30 produce el comentario 5 en LS 212.
-    # Guardar a mitad de frase permite detectar un reinicio de su duración.
-    remark=counter|label('buy',289,135)
-    visible('buy',remark,25)
-    page.wait_for_timeout(900)
+    # LS 212 comparte los dos registros de azar con SC 156. La espera
+    # hasta la campanilla varía entre navegadores y puede cambiar la frase.
+    cues=('sale','hurry','steal','faster','buy','museum','time','comeOn',
+          'think','shelter','asleep','help','bargain')
     def browse():
         record=save()
-        assert record and record[2]=='30' and '@BROWSE' in record,record
+        assert record and record[2]=='30' and '@BROWSE' in record and '@AFTERBELL' in record,record
         begin=record.index('@BROWSE')+1
         return record[begin:begin+6]
+    until=monotonic()+25
+    while monotonic()<until:
+        page.wait_for_timeout(250)
+        first=browse()
+        if first[3]!='0':
+            break
+    assert 1<=int(first[3])<=len(cues) and first[3]!='3',first
+    cue=cues[int(first[3])-1]
+    remark=counter|label(cue,289,135)
+    visible(cue,remark,2)
+    # Guardar a mitad de frase permite detectar un reinicio de su duración.
+    page.wait_for_timeout(550)
     before=browse()
-    assert before[2:5]==['0','5','1'] and int(before[5])>0,before
+    assert before[2:5]==['0',first[3],str(len(lines[cue]))] and 0<int(before[5])<int(first[5]),before
     page.reload()
     page.wait_for_selector('#load:enabled',timeout=60000)
     page.click('#load')
-    visible('buy-restored',remark,2)
+    visible(cue+'-restored',remark,2)
     restored=browse()
     assert restored[0]==before[0] and restored[2:5]==before[2:5],(before,restored)
     assert 0<int(restored[5])<=int(before[5]),(before,restored)

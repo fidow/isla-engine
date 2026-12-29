@@ -519,6 +519,8 @@ static void checkShopRemarks(const Coast& source){
             CHECK(owner.greeting==other.greeting&&owner.greetingMessage==other.greetingMessage);
             CHECK(owner.visitSeed==other.visitSeed&&owner.errand==other.errand);
             CHECK(owner.remarkSeed==other.remarkSeed&&owner.waitForRemark==other.waitForRemark);
+            CHECK(visit->training.record.scriptRandom==copy->training.record.scriptRandom);
+            CHECK(owner.afterBell==other.afterBell);
             CHECK(owner.remarks.remainingPages()==other.remarks.remainingPages());
             if(!owner.remarks.empty()){
                 const auto& a=owner.remarks.current();
@@ -529,7 +531,7 @@ static void checkShopRemarks(const Coast& source){
         }
     };
     owner.visitSeed=Shop::initialSeed;
-    owner.arrive(false);
+    owner.arrive(false,1);
     advance(15);
     CHECK(owner.greeting==18&&owner.remarks.empty());
     resumeFor(18);
@@ -541,7 +543,7 @@ static void checkShopRemarks(const Coast& source){
 
     owner.visitSeed=Shop::initialSeed;
     owner.errand=true;
-    owner.arrive(false);
+    owner.arrive(false,1);
     advance(33);
     CHECK(!owner.errand&&owner.greetingMessage&&!owner.remarks.empty());
     const auto& greeting=store::lines.at(Cue::whereGone);
@@ -554,10 +556,10 @@ static void checkShopRemarks(const Coast& source){
     CHECK(!owner.greetingMessage&&owner.remarks.empty()&&owner.waitForRemark==303);
     resumeFor(owner.waitForRemark);
     CHECK(!owner.greetingMessage&&!owner.remarks.empty());
-    auto seed=owner.remarkSeed;
+    auto seed=visit->training.record.scriptRandom;
     advance(owner.remarks.current().duration/2);
     resumeFor(650);
-    CHECK(owner.remarkSeed!=seed);
+    CHECK(visit->training.record.scriptRandom!=seed);
     owner.quiet();
     const Point counter{290,110},spade{270,175},coins{170,155};
     auto keeper=owner.hit(counter);
@@ -633,7 +635,7 @@ static void checkShopRemarks(const Coast& source){
     visit->skip();
     owner.away=true;
     CHECK(visible({250,108},412)&&visible({267,115},932));
-    for(int i=0;i<700;++i)owner.browseStep(false);
+    for(int i=0;i<700;++i)owner.browseStep(false,visit->training.record.scriptRandom);
     CHECK(owner.remarks.empty());
     owner.away=false;
     owner.blade.paid=true;
@@ -641,7 +643,7 @@ static void checkShopRemarks(const Coast& source){
     for(int n=0;n<200;++n){
         owner.caughtLeaving=n>=100;
         owner.remarks.clear();owner.waitForRemark=1;
-        owner.browseStep(false);
+        owner.browseStep(false,visit->training.record.scriptRandom);
         CHECK(!owner.remarks.empty()&&owner.waitForRemark>=303&&owner.waitForRemark<=603&&(owner.waitForRemark-3)%30==0);
         const auto& text=owner.remarks.current().text;
         CHECK(text!=store::lines.at(Cue::sale).front()&&text!=store::lines.at(Cue::bargain).front());
@@ -655,7 +657,27 @@ static void checkShopRemarks(const Coast& source){
 }
 static void checkShopArrival(){
     using store::Cue;
+    // EN 30 y LS 205 medidos en la puerta 446. La segunda visita usa
+    // el mismo código y consume solo el sorteo de presencia.
+    {
+        store::Shop first;
+        isla::ScriptRandom draws{3615332534u,2366430277u};
+        first.visit(false,draws);
+        CHECK((first.away&&first.safe&&draws==isla::ScriptRandom{223589930u,3388828300u}));
+        for(int i=0;i<4;++i)CHECK(first.safe->demonstration(i).count=="2343"[i]-'0');
+        first.visit(false,draws);
+        CHECK((!first.away&&draws==isla::ScriptRandom{1404447279u,2907805313u}));
+        for(int i=0;i<4;++i)CHECK(first.safe->demonstration(i).count=="2343"[i]-'0');
+        // LS 212 en la primera ranura toma el comentario y la espera antes de SC 156.
+        first.quiet();first.waitForRemark=1;
+        draws={4017099298u,2862283017u};
+        first.browseStep(false,draws);
+        CHECK(!first.remarks.empty()&&first.remarks.current().cue==5&&first.waitForRemark==573);
+        draws(233);
+        CHECK((draws==isla::ScriptRandom{576921708u,2936740353u}));
+    }
     store::Shop shop;
+    isla::ScriptRandom random;
     auto read=[&](Cue key){
         for(const auto& line:store::lines.at(key)){
             CHECK(!shop.remarks.empty()&&shop.remarks.current().text==line);
@@ -664,10 +686,10 @@ static void checkShopArrival(){
     };
     auto greet=[&]{
         shop.visitSeed=store::Shop::initialSeed;
-        shop.arrive(false);
-        for(int i=0;i<32;++i)shop.browseStep(false);
+        shop.arrive(false,1);
+        for(int i=0;i<32;++i)shop.browseStep(false,random);
         CHECK(!shop.away&&shop.remarks.empty());
-        shop.browseStep(false);
+        shop.browseStep(false,random);
         CHECK(!shop.active()&&!shop.errand);
     };
     greet();read(Cue::welcome);
@@ -679,12 +701,12 @@ static void checkShopArrival(){
         read(count?Cue::warning:Cue::repeatWarning);
         CHECK(shop.remarks.empty());
     }
-    shop.errand=true;shop.arrive(true);
-    for(int tick=0;tick<600;++tick)shop.browseStep(false);
+    shop.errand=true;shop.arrive(true,1);
+    for(int tick=0;tick<600;++tick)shop.browseStep(false,random);
     CHECK(shop.away&&shop.remarks.empty()&&shop.errand);
     bool absent=false,present=false;
     for(int n=0;n<40;++n){
-        shop.arrive(false);
+        shop.visit(false,random);
         absent|=shop.away;present|=!shop.away;
     }
     CHECK(absent&&present);
@@ -737,6 +759,7 @@ static void checkShopBell(Coast& visit,bool skipSpeaking=false,bool skipWalking=
     CHECK(!saved.empty()&&saved.find("@ERRAND")==std::string::npos);
     auto restored=loadGame(saved);
     CHECK(restored&&!restored->shop.errand&&restored->shop.rang&&restored->shop.hasCredit());
+    CHECK(shop.afterBell&&restored->shop.afterBell&&saveGame(*restored)==saved);
 }
 static void checkShopInterceptions(const Coast& source){
     using store::Cue;
@@ -1074,7 +1097,41 @@ static void checkDockLights(const Coast& source){
     for(int i=0;i<480&&g.location==Location::Dock;++i)g.step();
     CHECK(g.location==Location::Lookout&&s.lights==11);
 }
+// LS 208 y SC 47. Recorrido del actor 5 en partida_web_calle.py.
+static void checkStreetDoor(){
+    FootTraffic traffic;
+    traffic.next=2;traffic.delay=360;
+    auto& p=traffic.walkers[1];
+    p.actor.facing=Back;
+    p.source=453;p.target=452;p.variant=3;p.shirt=11;p.trousers=3;p.hair=16;
+    p.begin();
+    for(int t=0;t<=58;++t){
+        CHECK(p.door(453)==(t<3));
+        CHECK(p.door(452)==(55<=t&&t<=57));
+        CHECK(p.visible()==(t>0&&t<56));
+        if(t==1)CHECK((p.actor.pos==Point{133,82})&&p.actor.facing==Back);
+        if(t==3)CHECK((p.actor.pos==Point{133,82})&&p.actor.facing==Left);
+        if(t==4)CHECK((p.actor.pos==Point{133,82})&&p.actor.facing==Front);
+        if(t==11)CHECK((p.actor.pos==Point{135,86})&&p.actor.facing==Right);
+        if(t==23)CHECK((p.actor.pos==Point{162,88})&&p.actor.walkFrame==12);
+        if(t==54)CHECK((p.actor.pos==Point{234,88})&&p.actor.walkFrame<0);
+        std::stringstream save;
+        traffic.write(save);
+        FootTraffic restored;
+        CHECK(restored.read(save));
+        const auto& q=restored.walkers[1];
+        CHECK(q.phase==p.phase&&q.actor.facing==p.actor.facing);
+        if(p.active())CHECK(q.actor.pos==p.actor.pos&&q.actor.walkFrame==p.actor.walkFrame);
+        for(int i=0;i<3;++i)p.step();
+    }
+    CHECK(!p.active());
+    p.source=454;p.target=456;p.begin();
+    CHECK(p.actor.facing==Right);
+    std::istringstream bad("R 0 168 1 1 0 100 0 H 2 4 2 2 2 -1 -1 -1 -1 -1");
+    CHECK(!traffic.read(bad));
+}
 static void checkFootTraffic(const Coast& streetGame){
+    checkStreetDoor();
     auto visit=loadGame(saveGame(streetGame));
     CHECK(visit&&visit->location==Location::Street);
     auto& traffic=visit->town.traffic;
@@ -3286,7 +3343,8 @@ int main(int argc,char** argv){
             game.step();
             if(i%5==0)game.draw();
         }
-        if(game.road.active()){
+        const bool interrupted=game.road.active();
+        if(interrupted){
             CHECK(game.road.phase==duel::Encounter::Phase::Talk);
             game.skip();
             auto options=game.road.topics();
@@ -3297,11 +3355,18 @@ int main(int argc,char** argv){
         }
         game.draw();
         std::cout<<int(game.location)<<" "<<game.hero.pos.x<<","<<game.hero.pos.y<<" camera "<<game.screen.camera<<"\n";
+        return interrupted;
     };
     auto walk=[&](int x,int y,bool secondary=false,int ticks=180){
         CHECK(x>=0&&x<320);
-        game.click({x,y},secondary);
-        step(ticks);
+        // Al despedir a un viajero en el mapa se vuelve a emitir el destino.
+        // Un clic perdido sin encuentro sigue siendo un fallo del recorrido.
+        for(int attempts=0;;++attempts){
+            CHECK(attempts<16);
+            bool map=game.location==Island;
+            game.click({x,y},secondary);
+            if(!step(ticks)||!map||game.location!=Island)break;
+        }
         if(game.location==Bar)
             for(int t=0;t<120&&game.screen.camera!=game.barCameraGoal();++t)game.step();
         CHECK(!game.missingRoom);
@@ -4509,6 +4574,7 @@ int main(int argc,char** argv){
     CHECK((game.location==Island&&game.hero.pos==Point{72,86}));
     save();
     walk(70,87,false,500);
+    CHECK(game.location==ForkTrail);
     trail(666,215);
     trail(666,203);
     trail(668,202);
@@ -4739,7 +4805,7 @@ int main(int argc,char** argv){
         game.effects=audio::Effects{};
         int strikes=0,solo=0,last=0,contacts=0;
         int cards=0,black=0;
-        bool announced=false;
+        int announced=0;
         int rollSteps=0,rollSounds=0,depart=0,shift=0;
         for(int i=0;i<5100&&!lesson.pages.empty();++i){
             auto before=lesson.record.scriptRandom;
@@ -4760,7 +4826,24 @@ int main(int argc,char** argv){
                 if(lesson.age<18&&lesson.age%3==0)before(4);
                 CHECK(lesson.record.scriptRandom==before);
             }
-            if(lesson.action()==T::Announce)announced|=game.effects.playing(sounds::effect0050);
+            if(lesson.action()==T::Announce){
+                CHECK(game.effects.playing(sounds::effect0050));
+                if(++announced==1){
+                    // Comparar la lección con 1.470 muestras por paso y sin dispositivo.
+                    auto mixed=lesson;
+                    auto hero=game.hero;
+                    auto effects=game.effects;
+                    auto purse=game.purse;
+                    int steps=0;
+                    while(mixed.action()==T::Announce&&steps<150){
+                        for(int sample=0;sample<audio::sampleRate/30;++sample)(void)effects.sample();
+                        ++steps;
+                        CHECK(effects.playing(sounds::effect0050)==(steps<104));
+                        mixed.step(hero,effects,purse);
+                    }
+                    CHECK(steps==104&&mixed.action()==T::Wait);
+                }
+            }
             if(lesson.action()==T::Reposition){
                 CHECK(lesson.coach.pos.x==std::min(210,200+(shift/3)*2040/256));
                 ++shift;
@@ -4818,7 +4901,7 @@ int main(int argc,char** argv){
             }
         }
         CHECK(black==6&&cards==114);
-        CHECK(announced&&shift==12&&depart>=72&&rollSteps==111&&rollSounds==9&&solo==90&&strikes==360&&last==21&&contacts==156);
+        CHECK(announced==104&&shift==12&&depart>=72&&rollSteps==111&&rollSounds==9&&solo==90&&strikes==360&&last==21&&contacts==156);
     }
     CHECK(game.training.pages.empty());
     checkTrainerExitClick(game,gym::Training::Menu::Farmer);
@@ -5985,6 +6068,50 @@ int main(int argc,char** argv){
         CHECK(pair.phase==Pair::Waiting);
         pair.step(ambient);
         CHECK(pair.phase==Pair::Enter&&pair.a.actor.pos.x==-17&&pair.b.actor.pos.x==347);
+        {
+            // LF 42, partida con semillas 319257268 y 3468851206. Comprobar
+            // las 25 posiciones de ambos actores al pasar detrás del muelle.
+            auto walk=pair;
+            walk.a.variant=2;walk.a.shirt=12;walk.a.trousers=0;walk.a.hair=2;
+            walk.b.variant=0;walk.b.shirt=14;walk.b.trousers=2;walk.b.hair=0;
+            auto& sea=pier::sea::scene;
+            auto frame=std::make_unique<isla::Screen>(sea.colors,sea.mask,lookout::font);
+            frame->background(sea.background,0);
+            auto clean=frame->pixels;
+            int visible=0,hidden=0;
+            for(int t=0;t<25;++t){
+                frame->pixels=clean;
+                for(auto* w:{&walk.a,&walk.b})
+                    drawPasser(*frame,w->actor,w->variant,w->shirt,w->trousers,w->hair,255,0);
+                auto front=frame->pixels;
+                frame->pixels=clean;
+                walk.a.draw(*frame);walk.b.draw(*frame);
+                for(int p=0;p<29*320;++p){
+                    bool masked=sea.mask.pixels[p]!=0;
+                    CHECK(frame->pixels[p]==(masked?clean[p]:front[p]));
+                    if(front[p]!=clean[p])++(masked?hidden:visible);
+                }
+                if(t==11){
+                    CHECK(walk.b.actor.pos.x==259);
+                    CHECK(frame->pixels[254]==sea.colors[216]&&frame->pixels[255]==sea.colors[216]);
+                }
+                for(int k=0;k<3;++k)walk.step(ambient);
+            }
+            CHECK(visible>0&&hidden>0);
+            // Con el cuerpo entero se ve también el color 14 de la camisa.
+            // Los índices 13 y 14 conservan los colores 216 y 210 del traje.
+            auto actor=walk.b.actor;
+            actor.pos={150,88};
+            frame->pixels=clean;
+            drawPasser(*frame,actor,0,14,2,0,255,0);
+            auto image=frame->pixels;
+            frame->pixels=clean;
+            std::array<isla::Byte,16> colors;
+            std::copy_n(actor.costume.atlas.colors,colors.size(),colors.begin());
+            colors[8]=231;colors[9]=230;colors[10]=232;
+            actor.renderActions(*frame,0,255,0,actor.costume,0,colors.data());
+            CHECK(frame->pixels==image);
+        }
         for(int at:{17,18}){
             auto interrupted=pair;
             for(int i=0;i<at;++i)interrupted.step(ambient);
@@ -6013,6 +6140,84 @@ int main(int argc,char** argv){
         }
         CHECK(pair.phase==Pair::Done&&pause==93&&spoken.size()==15&&spoken==expected);
         CHECK(pair.a.actor.pos.x==355&&pair.b.actor.pos.x==-25);
+        CHECK(pair.present());
+    }
+    // Sala 42. Primera entrada de auditoria_vga_pueblo.py. LS 207 conserva
+    // los relojes de las capas que no se vuelven a poner en marcha.
+    {
+        Fall dive;
+        dive.phase=Fall::Tied;
+        dive.player.pos={150,128};
+        dive.player.facing=Front;
+        isla::ScriptRandom random{319257268u,3468851206u};
+        auto& water=dive.fauna;
+        water.start(random);
+        dive.enterCloseup();
+        dive.leaveCloseup(random);
+        CHECK(water.fish[0].age==0&&water.fish[1].age==0);
+        CHECK((water.extraStart==std::array<int,5>{0,-1,0,0,-1}));
+        tavern::Memory record;
+        Actions actions;
+        auto& sea=pier::sea::scene;
+        auto frame=std::make_unique<isla::Screen>(sea.colors,sea.mask,lookout::font);
+        auto expected=std::make_unique<isla::Screen>(sea.colors,sea.mask,lookout::font);
+        for(int t=1;t<=390;++t){
+            random(233);
+            for(int i=0;i<3;++i)dive.step(record,random);
+            if(t==103)CHECK((water.extraStart==std::array<int,5>{103,103,0,103,-1}));
+            if(t==196)CHECK((water.extraStart==std::array<int,5>{174,196,0,196,-1}));
+            if(t==299)CHECK((water.extraStart==std::array<int,5>{299,299,299,299,299}));
+            if(t==390)CHECK((water.extraStart==std::array<int,5>{390,390,390,390,299}));
+            // Un periodo completo de las tres capas del traje 38 (6, 8 y 11).
+            if(t>264)continue;
+            auto alone=dive;
+            for(auto& fish:alone.fauna.fish)fish.pos.x=-100;
+            alone.fauna.shoal.x=-50;
+            alone.draw(*frame,actions);
+            expected->background(sea.background,0);
+            auto hero=dive.player;
+            hero.tick=5*t;
+            hero.render(*expected,0,255,1,false,&pier::sea::diver);
+            for(int y=59;y<93;++y)for(int x=140;x<160;++x)
+                CHECK(frame->pixels[y*320+x]==expected->pixels[y*320+x]);
+            for(int x=127;x<=131;++x)
+                CHECK(frame->pixels[119*320+x]==expected->pixels[119*320+x]);
+        }
+    }
+    // Otras dos entradas en LF 42. En una pendiente se mantiene la capa
+    // de nado. Con las dos Y a 97, el actor 5 decide el desempate.
+    for(bool slope:{true,false}){
+        Fall dive;
+        dive.phase=Fall::Tied;
+        dive.player.pos={150,128};
+        dive.player.facing=Front;
+        auto random=slope?isla::ScriptRandom{1122741477u,3879858238u}
+                         :isla::ScriptRandom{2238854925u,2862031261u};
+        auto& water=dive.fauna;
+        water.start(random);
+        dive.enterCloseup();
+        dive.leaveCloseup(random);
+        tavern::Memory record;
+        Actions actions;
+        for(int t=1;t<=(slope?141:144);++t){
+            random(233);
+            for(int i=0;i<3;++i)dive.step(record,random);
+        }
+        auto& sea=pier::sea::scene;
+        auto frame=std::make_unique<isla::Screen>(sea.colors,sea.mask,lookout::font);
+        dive.draw(*frame,actions);
+        CHECK(water.rest>0&&water.shoal.x==-50);
+        if(slope){
+            CHECK(water.fish[0].facing==Front&&water.fish[0].age==2);
+            CHECK(frame->pixels[103*320+168]==sea.colors[117]);
+            CHECK(frame->pixels[100*320+188]==sea.colors[114]);
+        }else{
+            CHECK(water.fish[0].pos.y==97&&water.fish[1].pos.y==97);
+            std::vector<int> order;
+            dive.waterOrder().each([&](int actor){order.push_back(actor);});
+            CHECK((order==std::vector<int>{5,4,3,8,1,11}));
+            CHECK(frame->pixels[93*320+204]==sea.colors[114]);
+        }
     }
     // Sala 42. Despacho completo de EN, LS 201–210 y SC 2.
     {

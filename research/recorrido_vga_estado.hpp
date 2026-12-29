@@ -54,6 +54,7 @@ struct InspectorRecorridoVga {
     }
     static int item(const Game& g){
         if(g.onIsland()){
+            if(weddingRoom(g.location)&&g.landing.atlas.wedding.finale.active())return g.landing.atlas.wedding.finale.selected;
             if(g.location==L::Crack&&g.landing.gap.selected)return g.landing.gap.selected==1?582:842;
             return g.landing.selectedItem;
         }
@@ -63,7 +64,7 @@ struct InspectorRecorridoVga {
     }
     static auto slots(const Game& g){
         if(!g.onIsland()||(g.islandList&&g.islandInventory())||
-           (weddingRoom(g.location)&&g.landing.atlas.wedding.finale.active()))return g.inventorySlots();
+           weddingRoom(g.location))return g.inventorySlots();
         Game::Slots visible;
         if(mapRegion(g.location))return visible;
         auto bag=g.islandBag();

@@ -140,6 +140,9 @@ int main(){
             FootTraffic::Passer p;
             p.upper=group=='H';
             p.source=a;p.target=b;p.begin();
+            // Esta sonda empieza justo antes del primer avance de la marcha.
+            // LS 208 lo aplica al cerrar la puerta, dentro del mismo ciclo.
+            if(!p.upper&&p.doorAt(a))p.cross();
             for(int t=0;t<128&&p.phase!=FootTraffic::Passer::Crossing;++t)p.step();
             if(p.phase!=FootTraffic::Passer::Crossing)return 4;
             walk(p.upper?high::scene:street::scene,p.actor,p.path);

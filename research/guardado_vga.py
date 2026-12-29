@@ -15,7 +15,9 @@ def menu(g):
         frame = g.a.rgb().convert("RGB")
         for y in (14, 42):
             # El puntero puede tapar una pequeña parte del borde.
-            if sum(frame.getpixel((x, y)) == (0, 0, 170) for x in range(20, 301)) >= 253:
+            # SC 170 cambia los colores del borde en las salas de lava.
+            borders = ((0, 0, 170), (170, 0, 0), (255, 85, 85))
+            if sum(frame.getpixel((x, y)) in borders for x in range(20, 301)) >= 253:
                 return y - 14
         g.step(15)
     raise RuntimeError(("No apareció el menú de F5", g.frame, g.room))

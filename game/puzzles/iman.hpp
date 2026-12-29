@@ -33,6 +33,15 @@ struct MagnetPuzzle {
     // LS 201. El texto se fija al empezar a hablar, antes de que
     // el capitán cruce el camarote y al emprender su regreso.
     Point speechOrigin()const{return phase==Search||phase==Wait?Point{121,116}:Point{175,116};}
+    // LS 201. El primer ciclo presenta el texto antes de descontar el
+    // contador. El bloqueo corresponde a la escena, que puede acabar con
+    // la segunda frase visible. Pulsar durante la búsqueda no la salta.
+    void alarmLine(Dialogue& d,int n)const{
+        const auto& line=lines.at("captainRoom201")[n];
+        int span=Screen::fixedSpeechWidth(speechOrigin().x);
+        int count=Screen::speechCharacters(prologue::smallFont,line,span);
+        d.sayInterruptible(Voice::Other,line,0,0,isla::TextSpeed::ticks(count)+Clock::cycles(1));
+    }
     // Sala 72, LS 202. Tres oscilaciones de cuatro posiciones y nueve
     // pasos diagonales. El objeto 759 solo se recoge al terminar el vuelo.
     Point keyPosition()const{
@@ -114,9 +123,9 @@ struct MagnetPuzzle {
     bool interrupt(Actor& h,L l,Dialogue& d){
         if(l==L::CaptainRoom&&h.pos.x<180){
             cabinWalk.reset(h,captainRoom::scene);
-            cabinWalk.go(h,captainRoom::scene,{250,116});
+            cabinWalk.go(h,captainRoom::scene,{250,116},Left);
             patrol.reset(captain,captainRoom::scene);
-            captain.facing=Right;
+            patrol.go(captain,captainRoom::scene,captain.pos,Right);
             phase=Alarm;clock=0;return true;
         }
         if(l==L::Cellar&&!fed&&h.pos.x>150){
@@ -131,28 +140,27 @@ struct MagnetPuzzle {
         switch(phase){
         case Alarm:
         case Search:
-            // LS 201. La primera frase empieza al tercer ciclo, incluso
-            // si Guybrush sigue andando. El capitán le sigue dos ciclos después.
+            // El cruce de X 180 ocurre al final del ciclo. LS 201 observa
+            // la posición al siguiente, ordena girar y cede tres veces.
             if(cabinWalk.moving(h))cabinWalk.step(h,captainRoom::scene);
+            if(patrol.moving(captain))patrol.step(captain,captainRoom::scene);
             if(phase==Alarm){
-                if(clock==Clock::cycles(3)){
-                    d.say(Voice::Other,lines.at("captainRoom201")[draw(4)]);
+                if(clock==Clock::cycles(4)){
                     phase=Search;clock=0;
+                    alarmLine(d,draw(4));
                 }
                 break;
             }
-            if(clock<Clock::cycles(2))break;
-            if(clock==Clock::cycles(2))patrol.go(captain,captainRoom::scene,{175,116});
-            else if(patrol.moving(captain))patrol.step(captain,captainRoom::scene);
-            if(cabinWalk.moving(h))break;
-            h.facing=Left;
-            if(!patrol.moving(captain)&&d.empty()){phase=Wait;clock=0;}
+            if(clock==Clock::cycles(1))patrol.go(captain,captainRoom::scene,{175,116});
+            if(!cabinWalk.moving(h)&&!patrol.moving(captain)&&d.empty()){phase=Wait;clock=0;}
             break;
         case Wait:
+            // El primer avance de la vuelta coincide con la segunda línea.
+            if(clock==Clock::delay(60)-Clock::cycles(1))patrol.go(captain,captainRoom::scene,{121,116});
+            else if(patrol.moving(captain))patrol.step(captain,captainRoom::scene);
             if(clock==Clock::delay(60)){
-                patrol.go(captain,captainRoom::scene,{121,116});
-                d.say(Voice::Other,lines.at("captainRoom201")[4+draw(4)]);
-                phase=Return;
+                phase=Return;clock=0;
+                alarmLine(d,4+draw(4));
             }
             break;
         case Return:
@@ -160,7 +168,7 @@ struct MagnetPuzzle {
             if(!patrol.moving(captain)){captain.facing=Left;phase=Release;clock=0;}
             break;
         case Release:
-            if(clock==Clock::cycles(2))phase=Free;
+            if(clock==Clock::cycles(3))phase=Free;
             break;
         case Approach:
             cabinWalk.step(h,captainRoom::scene);
@@ -210,7 +218,7 @@ struct MagnetPuzzle {
         }
         shimmer.draw(s,h,!d.empty()&&!talking);
         if(!d.empty())s.actorSpeech(d.current().text,talking?speechOrigin():h.pos,talking?11:15);
-        else if(!busy())actions.draw(s,hit(l,actions.cursor));
+        if(!busy()&&!d.blocksInput())actions.draw(s,hit(l,actions.cursor));
     }
 };
 }

@@ -30,7 +30,8 @@ static void rutaCompras(Recorrido& r){
     r.check(g.location==L::Store,"Entrar en la tienda");
     auto buy=[&](int x,int y){
         r.key('p');walk(x,y);
-        walk(290,110,true,900);
+        if(g.shop.away)walk(268,117,true,1200);
+        else walk(290,110,true,900);
         r.key('1');r.run(900);
         r.key('1');r.run(900);
         auto more=g.shop.options(g.purse);
@@ -42,6 +43,7 @@ static void rutaCompras(Recorrido& r){
     r.check(g.shop.spade.paid&&g.purse.balance==303,"Pagar la pala");
     buy(226,95);
     r.check(g.shop.blade.paid&&g.purse.balance==203,"Pagar la espada");
+    if(!g.shop.open)walk(75,109,true);
     walk(75,109);
     r.check(g.location==L::HighStreet,"Salir de la tienda");
     walk(300,112);walk(299,130);

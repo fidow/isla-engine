@@ -2281,6 +2281,7 @@ static void checkGroveTargets(){
             game->click({x,94});
             if(button.verb==Verb::Talk){
                 CHECK(game->actions.selected==Verb::Talk&&game->hero.path.empty());
+                CHECK(game->hero.pos==start);
                 continue;
             }
             if(button.verb==Verb::Give){
@@ -2297,6 +2298,7 @@ static void checkGroveTargets(){
                 CHECK(game->location==Location::Jungle);
             }else{
                 CHECK(game->location==Location::Grove&&!land.text.empty());
+                CHECK((game->hero.pos==(x==25?Point{52,81}:Point{304,98})));
                 Dialogue expected;
                 refusal(expected,button.verb==Verb::Give?Verb::Take:button.verb);
                 CHECK(land.text.current().text==expected.current().text&&land.text.current().interruptible);

@@ -353,7 +353,9 @@ static int checkChestPickup(bool trace=false){
         restored->key('l');restored->click({150,121});restored->step();
         CHECK(!restored->talk.pages.empty()&&restored->talk.pages.current().text==lines.at("noLoot").front());
         restored->skip();
-        CHECK(saveGame(*restored)==saved);
+        // SC 156 también avanza un paso en la partida que se dejó en reposo.
+        g.step();
+        CHECK(saveGame(*restored)==saveGame(g)&&!saveGame(g).empty());
     }
     return 0;
 }

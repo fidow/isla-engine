@@ -12,9 +12,11 @@ namespace lookout {
 struct FootTraffic {
     struct Passer {
         enum Phase { Idle, Opening, Emerging, EnterArch, EnterSteps, Crossing,
-                     Leaving, Closing, ExitArch, ExitSteps };
+                     Leaving, Closing, ExitArch, ExitSteps, AwaitExit };
         Phase phase=Idle;
         Actor actor{street::pedestrian,{},Front};
+        Direction entry=Front;
+        Direction initialFacing()const{return active()?entry:actor.facing;}
         int source=0,target=0,variant=0,shirt=0,trousers=0,hair=0;
         int scale=255,depth=0,tick=0,age=0;
         StreetAccess access;
@@ -58,7 +60,9 @@ struct FootTraffic {
             actor.tick=actor.pose=depth=age=0;
             actor.path.clear();
             actor.walkFrame=-1;
-            actor.facing=Front;
+            // LS 208 reutiliza la orientación del actor al ponerlo en la calle.
+            entry=upper?Front:actor.facing;
+            actor.facing=entry;
             if(upper){
                 actor.pos=walkTarget(high::walkmap,stops[source]).point;
                 ground();
@@ -77,6 +81,12 @@ struct FootTraffic {
             path.go(actor,room,upper?stops[target]:arrival(target));
             ground();enter(Crossing);
         }
+        void withdraw(){
+            if(doorAt(target))enter(Leaving);
+            else if(upper)clear();
+            else if(target==458)slope(ExitArch,StreetAccess::ExitArch);
+            else slope(ExitSteps,StreetAccess::ExitSteps);
+        }
         void step(){
             if(!active())return;
             ++age;
@@ -84,7 +94,16 @@ struct FootTraffic {
             constexpr int cycle=isla::ScriptClock::cycles(1);
             switch(phase){
                 case Opening:if(tick>=(upper?2:1)*cycle)enter(Emerging);break;
-                case Emerging:if(tick>=2*cycle)cross();break;
+                case Emerging:
+                    if(tick>=2*cycle){
+                        cross();
+                        // LS 208 cierra la puerta y empieza a caminar en el mismo ciclo.
+                        if(!upper){
+                            for(int i=0;i<cycle;++i)path.step(actor,street::scene);
+                            ground();
+                        }
+                    }
+                    break;
                 case EnterArch:case EnterSteps:
                     if(access.step(actor))cross();else scale=access.scale;
                     break;
@@ -95,13 +114,13 @@ struct FootTraffic {
                     scale=room.actorScale(area,actor.pos.y);
                     depth=area.depth;
                     if(!path.moving(actor)){
-                        if(doorAt(target))enter(Leaving);
-                        else if(upper)clear();
-                        else if(target==458)slope(ExitArch,StreetAccess::ExitArch);
-                        else slope(ExitSteps,StreetAccess::ExitSteps);
+                        if(!upper&&doorAt(source))enter(AwaitExit);
+                        else withdraw();
                     }
                     break;
                 }
+                // LS 208 continúa en el ciclo posterior a la llegada.
+                case AwaitExit:if(tick>=cycle)withdraw();break;
                 case Leaving:if(tick>=(upper?2:1)*cycle)enter(Closing);break;
                 case Closing:if(tick>=2*cycle)clear();break;
                 case ExitArch:case ExitSteps:
@@ -123,7 +142,7 @@ struct FootTraffic {
     int next=0,delay=0;
     bool started()const{return delay!=0||interrupted;}
     void reset(){
-        for(auto& walker:walkers)walker.clear();
+        for(auto& walker:walkers){walker.clear();walker.actor.facing=Front;}
         highStreet=avoidAlley=interrupted=false;
         seed=initial;rolls={};mode=Original;
         next=delay=0;
@@ -183,6 +202,11 @@ struct FootTraffic {
         // el contador de nuevas apariciones se haya detenido en un diálogo.
         out<<" R "<<int(mode)<<' '<<seed<<' '<<rolls.first<<' '<<rolls.second
            <<' '<<next<<' '<<delay<<' '<<int(interrupted);
+        if(!highStreet&&std::any_of(walkers.begin(),walkers.end(),
+                [](const Passer& p){return p.initialFacing()!=Front;})){
+            out<<" H";
+            for(const auto& p:walkers)out<<' '<<int(p.initialFacing());
+        }
         for(const auto& p:walkers){
             if(!p.active()){out<<" -1";continue;}
             out<<' '<<p.age<<' '<<p.source<<' '<<p.target<<' '<<p.variant
@@ -204,6 +228,15 @@ struct FootTraffic {
                 ||interrupted!=(delay==0)||(interrupted&&(upper||next!=0)))return false;
             mode=RandomMode(style);seed=unsigned(start);rolls={unsigned(a),unsigned(b)};
             if((mode==Original&&(!a||!b))||(mode==ParkMiller&&(!seed||seed>=2147483647u)))return false;
+            in>>std::ws;
+            if(!upper&&in.peek()=='H'){
+                in.get();
+                for(auto& p:walkers){
+                    int facing;
+                    if(!(in>>facing)||facing<0||facing>3)return false;
+                    p.actor.facing=Direction(facing);
+                }
+            }
             for(auto& p:walkers){
                 int age;
                 if(!(in>>age)||age< -1||age>=1536)return false;

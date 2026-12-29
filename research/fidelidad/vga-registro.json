@@ -2,7 +2,7 @@
   "casos": {
     "R29": {
       "estado": "I",
-      "nota": "research/partida_web_vigia.md"
+      "nota": "research/partida_web_calle.md"
     },
     "R31": {
       "estado": "I",
@@ -203,7 +203,7 @@
     },
     "L72": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+      "nota": "research/auditoria_mar.md"
     },
     "L77": {
       "estado": "I",
@@ -211,15 +211,15 @@
     },
     "R105": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+      "nota": "research/auditoria_mar.md"
     },
     "R113": {
       "estado": "I",
-      "nota": "research/auditoria_comercio.md"
+      "nota": "research/auditoria_azar_tienda.py"
     },
     "L30": {
       "estado": "I",
-      "nota": "research/auditoria_comercio.md"
+      "nota": "research/auditoria_azar_tienda.py"
     },
     "L61": {
       "estado": "I",
@@ -245,7 +245,11 @@
       "nota": "research/auditoria_mar.md"
     },
     "R65": {
-      "estado": "I",
+      "estado": "C",
+      "original": "research/auditoria_mar_pasos.py",
+      "motor": "research/auditoria_mar_pasos.cpp",
+      "medida": "Con tinta se compararon 24 órdenes de inventario y ocho sobre el escenario. El barrido de marcha incluye 48 destinos y 860 cambios coincidentes con cámara, posición, orientación y reloj.",
+      "regresion": "tests/debug.cpp",
       "nota": "research/auditoria_mar.md"
     },
     "R71": {
@@ -424,7 +428,7 @@
       "nota": "research/fidelidad/ampliacion-duelos.md"
     },
     "R117": {
-      "estado": "C",
+      "estado": "I",
       "original": "research/recorrido_vga_azar.py",
       "motor": "game/rooms/luciernagas.hpp",
       "medida": "Dos luciérnagas en las 20 salas del bosque. Se confrontan 5.249 muestras con posición, destino, velocidad y fase de luz, incluidos los intervalos apagados y el contador cero.",
@@ -594,6 +598,50 @@
     "T-OMC-continua": {
       "estado": "I",
       "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "L78": {
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
+    },
+    "R131": {
+      "estado": "C",
+      "original": "research/auditoria_final_boda.py",
+      "motor": "game/cinematics/boda.hpp",
+      "medida": "Coinciden las 125 capturas de las filas 96 a 199 durante la entrada, el cruce del invitado y la salida, incluidas las máscaras y el menú. El resto del fondo y su refresco siguen en L78.",
+      "regresion": "tests/isla.cpp",
+      "nota": "research/auditoria_final.md"
+    },
+    "L135": {
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
+    },
+    "L35": {
+      "estado": "I",
+      "nota": "research/partida_web_calle.md"
+    },
+    "R91": {
+      "estado": "I",
+      "nota": "research/fidelidad/ampliacion-duelos.md"
+    },
+    "L60": {
+      "estado": "I",
+      "nota": "research/fidelidad/ampliacion-duelos.md"
+    },
+    "R55": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "R195": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "R93": {
+      "estado": "C",
+      "original": "research/auditoria_final_boda.py",
+      "motor": "game/cinematics/boda.hpp",
+      "medida": "Aviso en el ciclo 19, 23 ciclos visibles y dos accesos de 117 y 90 ciclos. Se cotejaron las cuatro respuestas, la salida, el paso por 863 y cinco capturas de la calle con sus ventanas.",
+      "regresion": "tests/debug.cpp",
+      "nota": "research/auditoria_final.md"
     }
   },
   "fallos": {
@@ -1397,16 +1445,20 @@
         "L83",
         "L135"
       ],
-      "estado": "D",
-      "observacion": "El invitado de la boda sale hacia la derecha y detiene su paso durante el aviso. La trayectoria original gira en X −25 y muestra el aviso al pasar por X 8."
+      "estado": "C",
+      "observacion": "El invitado del muelle giraba sin salir de pantalla. Por la izquierda Guybrush llega a X −25, vuelve a X 8 y el aviso aparece un ciclo después en X 16.",
+      "comparacion": "research/auditoria_final_boda.py",
+      "regresion": "tests/debug.cpp"
     },
     "D081": {
       "casos": [
         "R131",
         "L78"
       ],
-      "estado": "D",
-      "observacion": "Las opciones de la iglesia llevan números añadidos y están desplazadas."
+      "estado": "C",
+      "observacion": "Las opciones de la iglesia llevan números añadidos y están desplazadas.",
+      "comparacion": "research/auditoria_final_boda.py",
+      "regresion": "tests/isla.cpp"
     },
     "D082": {
       "casos": [
@@ -1584,24 +1636,30 @@
         "L35",
         "R29"
       ],
-      "estado": "D",
-      "observacion": "Al mirar la espada o pala en la calle baja el siguiente clic solo cerraba la descripción. La copia acepta la marcha mientras habla y retira el texto al mover la cámara."
+      "estado": "C",
+      "observacion": "Al mirar la espada o pala en la calle baja el siguiente clic solo cerraba la descripción. La copia acepta la marcha mientras habla y retira el texto al mover la cámara.",
+      "comparacion": "research/partida_web_calle.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D100": {
       "casos": [
         "L35",
         "R29"
       ],
-      "estado": "D",
-      "observacion": "El vendedor usaba el reposo en lugar de la acción 2 y los piratas dejaban tres píxeles grises encima de la calle."
+      "estado": "C",
+      "observacion": "El vendedor usaba el reposo en lugar de la acción 2 y los piratas dejaban tres píxeles grises encima de la calle.",
+      "comparacion": "research/partida_web_calle.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D101": {
       "casos": [
         "L135",
         "R93"
       ],
-      "estado": "D",
-      "observacion": "Se pierden las luces de las ventanas 468 y 469 al volver tras el naufragio. Faltan 212 píxeles en la fachada y no se conserva su fase al guardar."
+      "estado": "C",
+      "observacion": "Se pierden las luces de las ventanas 468 y 469 al volver tras el naufragio. Faltan 212 píxeles en la fachada y no se conserva su fase al guardar.",
+      "comparacion": "research/auditoria_final_boda.py",
+      "regresion": "tests/debug.cpp"
     },
     "D102": {
       "casos": [
@@ -1609,40 +1667,166 @@
         "R55",
         "R195"
       ],
-      "estado": "D",
-      "observacion": "En la huida faltaban cuatro ciclos con la pantalla sin texto y el último paso antes de abandonar la aldea."
+      "estado": "C",
+      "observacion": "En la huida faltaban cuatro ciclos con la pantalla sin texto y el último paso antes de abandonar la aldea.",
+      "comparacion": "research/auditoria_isla_directa.py",
+      "regresion": "tests/entregas_isla.hpp"
     },
     "D103": {
       "casos": [
         "R91",
         "L60"
       ],
-      "estado": "D",
-      "observacion": "Sin salida de audio, la lección de esgrima conserva el anuncio del efecto 50 durante 150 pasos. En la copia ocupa unos 104."
+      "estado": "C",
+      "observacion": "Sin salida de audio, la lección de esgrima conserva el anuncio del efecto 50 durante 150 pasos. En la copia ocupa unos 104.",
+      "comparacion": "research/recorrido_vga_gimnasio.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D104": {
       "casos": [
         "R163",
         "L33"
       ],
-      "estado": "D",
-      "observacion": "Los dos paseantes del muelle aparecen por encima de los postes y la madera en el primer plano submarino. Hay 187 píxeles de solapamiento en el ciclo 910."
+      "estado": "C",
+      "observacion": "Los dos paseantes del muelle aparecen por encima de los postes y la madera en el primer plano submarino. Hay 187 píxeles de solapamiento en el ciclo 910.",
+      "comparacion": "research/auditoria_vga_pueblo.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D105": {
       "casos": [
         "L72",
         "R105"
       ],
-      "estado": "D",
-      "observacion": "Durante la alarma del capitán el motor retiene las órdenes hasta que desaparece el texto en el ciclo 80. La copia devuelve el control en el 57."
+      "estado": "C",
+      "observacion": "Durante la alarma del capitán el motor retiene las órdenes hasta que desaparece el texto en el ciclo 80. La copia devuelve el control en el 57.",
+      "comparacion": "research/auditoria_mar_alarma.py",
+      "regresion": "tests/debug.cpp"
     },
     "D106": {
       "casos": [
         "L83",
         "R93"
       ],
+      "estado": "C",
+      "observacion": "El menú del pirata del muelle no acepta la respuesta hasta once ciclos después de dibujarse.",
+      "comparacion": "research/auditoria_final_boda.py",
+      "regresion": "tests/debug.cpp"
+    },
+    "D107": {
+      "casos": [
+        "L35",
+        "R29"
+      ],
       "estado": "D",
-      "observacion": "El menú del pirata del muelle no acepta la respuesta hasta once ciclos después de dibujarse."
+      "observacion": "Con la cámara en 152 faltan tres píxeles de un pie en el refresco del original frente al dibujo de Isla. En el siguiente ciclo esos tres píxeles permanecen en la página interna de la copia."
+    },
+    "D108": {
+      "casos": [
+        "L78"
+      ],
+      "estado": "D",
+      "observacion": "Tras el corte al menú de la iglesia quedan 17, 14 y 25 píxeles del fondo anterior en tres capturas. De 765 cuadros se han igualado 745. Queda separar el barrido y las transiciones de la imagen calculada."
+    },
+    "D109": {
+      "casos": [
+        "L33",
+        "R163"
+      ],
+      "estado": "D",
+      "observacion": "En tres inmersiones la copia dejó 1.849 trazas de las salidas de peces reflejados en la columna X=0. Cada una conserva el píxel anterior. Isla vuelve a pintar esa columna."
+    },
+    "D110": {
+      "casos": [
+        "L33",
+        "R163"
+      ],
+      "estado": "C",
+      "observacion": "La marcha vertical de los peces, el banco tras cada travesía, las burbujas y el nudo de la cuerda usan capas o cuadros incorrectos durante la inmersión.",
+      "comparacion": "research/auditoria_vga_pueblo.py",
+      "regresion": "tests/pueblo.cpp"
+    },
+    "D111": {
+      "casos": [
+        "L30",
+        "R113"
+      ],
+      "estado": "C",
+      "observacion": "Las visitas a la tienda usaban una semilla aislada. Faltaban consumos de la combinación, el orden de la campanilla y la ranura del comentario al guardar.",
+      "comparacion": "research/auditoria_azar_tienda.py",
+      "regresion": "tests/pueblo.cpp"
+    },
+    "D112": {
+      "casos": [
+        "L38",
+        "L96"
+      ],
+      "estado": "D",
+      "observacion": "El original admite guardar y restaurar durante el saludo del mirador y el rótulo del capítulo. El motor rechaza ambos puntos."
+    },
+    "D113": {
+      "casos": [
+        "R198",
+        "R113",
+        "L38"
+      ],
+      "estado": "D",
+      "observacion": "Al seguir al tendero se interrumpe la música 114 en el mirador. La toma de la copia la conserva durante los tres bucles y el cambio al mapa."
+    },
+    "D114": {
+      "casos": [
+        "L39",
+        "L65",
+        "L48"
+      ],
+      "estado": "D",
+      "observacion": "La fase, el orden de actualización y los intervalos de los ciclos de paleta difieren en las cuevas y en la orilla."
+    },
+    "D115": {
+      "casos": [
+        "R123",
+        "L59"
+      ],
+      "estado": "D",
+      "observacion": "Al quemar las cinco tarjetas de Stan y comprar otra, el original vuelve a mostrar cinco referencias pero la variable 277 vale uno. El motor solo muestra una."
+    },
+    "D116": {
+      "casos": [
+        "L209"
+      ],
+      "estado": "D",
+      "observacion": "Abrir y Cerrar el cartel activan el puente en el motor. La copia rechaza esas órdenes."
+    },
+    "D117": {
+      "casos": [
+        "L64"
+      ],
+      "estado": "D",
+      "observacion": "Al llegar del bosque el protagonista aparece de espaldas en lugar de mirar al frente."
+    },
+    "D118": {
+      "casos": [
+        "R117",
+        "L209"
+      ],
+      "estado": "D",
+      "observacion": "Las luciérnagas se dibujan por delante de los árboles al pasar por una zona cubierta por la máscara 1."
+    },
+    "D119": {
+      "casos": [
+        "L20",
+        "R125"
+      ],
+      "estado": "D",
+      "observacion": "Al llegar a la playa tras el vuelo, los pies del mono llegan a (294,106). El motor lo dirigía a (294,109) y el momento de recuperar el mando difiere."
+    },
+    "D120": {
+      "casos": [
+        "L35"
+      ],
+      "estado": "C",
+      "observacion": "Al entrar en la medición del centro de la calle en H-CMO continua ya hay un segundo paseante en marcha. La sonda inicial solo reproduce el próximo y difiere en 50 ciclos.",
+      "comparacion": "research/partida_web_calle.py",
+      "regresion": "research/partida_web_calle.cpp"
     }
   },
   "internas": {}

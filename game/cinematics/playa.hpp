@@ -814,7 +814,8 @@ struct Landing {
             default:break;
         }
     }
-    void draw(Screen& s,const Actor& player,const Actions& actions,Location where)const{
+    void draw(Screen& s,const Actor& player,const Actions& actions,Location where,
+              const std::array<bool,10>& windows={})const{
         // La búsqueda de SC 107 se puede ordenar también fuera de las cuevas.
         // Las salas 39 y 70 componen sus capas usando guideTime directamente.
         auto& caves=atlas.caves;
@@ -826,7 +827,7 @@ struct Landing {
         const Actor& hero=carried?*carried:player;
         if(stage==Flight){flight.draw(s,tick);return;}
         if(atlas.home.active()){atlas.home.draw(s,hero,actions,text);return;}
-        if(weddingRoom(where)){atlas.wedding.draw(s,hero,where,text,actions,tick);return;}
+        if(weddingRoom(where)){atlas.wedding.draw(s,hero,where,text,actions,tick,windows);return;}
         if(atlas.navigatorTalk.portrait){atlas.navigatorTalk.draw(s,actions,text);return;}
         if(Catacombs::here(where)){
             atlas.caves.draw(s,where,hero,actions,text,tick,atlas.home.bottle,lights);atlas.ghosts.effect(s,hero);

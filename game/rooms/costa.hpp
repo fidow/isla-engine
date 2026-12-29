@@ -111,7 +111,10 @@ class Coast : public Mirador {
         dockCamera.entry=0;
         if(dest!=Location::Dock)plunge.theme={};
         if(dest!=location&&town.traffic.started())town.traffic.reset();
-        if(dest==Location::Street){town.resetCall();town.ratHover=false;town.ratScan=0;}
+        if(dest==Location::Street){
+            town.resetCall();town.ratHover=false;town.ratScan=0;
+            town.citizen.tick=town.gang.tick=town.rodent.tick=0;
+        }
         if(dest==Location::Bar){town.diners={};town.pirates.tick=town.pirates.pose=town.leadersAt=0;}
         if(dest==Location::Bar&&previousRoom!=Location::Kitchen){
             if(barTalk.memory.allTrials())service.reset(0,0);
@@ -1795,6 +1798,20 @@ class Coast : public Mirador {
         }
         return false;
     }
+    // OC 402 y OC 410 permiten seguir andando al leer la inscripción
+    // del inventario. La frase conserva su posición hasta mover la cámara.
+    Point labelAt{};
+    static bool gearLabel(const Page& page){
+        return page.interruptible&&(page.cue==402||page.cue==410);
+    }
+    void readGear(store::Cue key){
+        labelAt=hero.pos;
+        const int id=key==store::Cue::swordLabel?402:410;
+        for(const auto& text:store::lines.at(key)){
+            talk.pages.sayInterruptible(Voice::Player,text,0,id);
+            talk.pages.wrapCurrent(prologue::smallFont,screen.actorSpeechWidth(labelAt));
+        }
+    }
     void readLabel(store::Cue key){
         for(const auto& text:store::lines.at(key))message(text);
     }
@@ -1849,8 +1866,7 @@ class Coast : public Mirador {
             else if(action!=Walk){reject(action);return;}
             if(action!=Walk||!shop.open)return;
             if(id==446){
-                shop.enter([&](int n){return town.random(n);});
-                shop.arrive(trail.room()!=0);
+                shop.visit(trail.room()!=0,training.record.scriptRandom);
                 arrive(Location::Store,store::approach401,{104,135});
             }
             else if(shop.owes()){
@@ -2586,10 +2602,10 @@ class Coast : public Mirador {
         else if(p.x>=255&&p.y>=171&&p.y<180&&shop.spade.held){
             food.selected=-1;
             if(secondary||actions.selected==Verb::Look){
-                readLabel(store::Cue::shovelLabel);actions.selected=Verb::Walk;
+                readGear(store::Cue::shovelLabel);actions.selected=Verb::Walk;
             }else{spadeSelected=true;actions.selected=Verb::Use;}
         }else if(p.x>=255&&p.y>=180&&p.y<189&&shop.blade.held){
-            readLabel(store::Cue::swordLabel);actions.selected=Verb::Walk;
+            readGear(store::Cue::swordLabel);actions.selected=Verb::Walk;
         }else if(p.x>=255&&p.y>=189&&p.y<198&&excavation.complete){
             for(auto key:{dig::Cue::inscription,dig::Cue::tooSmall})
                 for(auto& text:dig::lines.at(key))message(text);
@@ -4045,6 +4061,8 @@ public:
     int scriptPhase=-1; // Sin paso previo en una partida nueva o antigua.
     bool scriptsFrozen()const{
         if(inIntro()||location==Location::Ship||readingDocument())return true;
+        if(location==Location::Church||location==Location::ReturnDock)
+            return landing.atlas.wedding.freezesScripts(hero,location);
         // SC 62, SC 2 al levantar el ídolo, LS 200 de 42 y LS 201/203 de 83.
         // El menú del vigía y el juramento ya han salido de la secuencia.
         if(plunge.active())return (plunge.phase>=pier::Fall::Threat&&plunge.phase<=pier::Fall::Farewell)||
@@ -4081,7 +4099,8 @@ public:
         if(!dockPasser.active()){ // La vista de depuración conserva la partida.
             if(scriptPhase<0)scriptPhase=0;
             if(!scriptPhase&&!scriptsFrozen()){
-                if(inForest)afterExit=true;
+                // LS 212 ocupa la ranura 1 salvo al volver por la campanilla.
+                if(inForest||(location==Location::Store&&!shop.active()&&!shop.afterBell))afterExit=true;
                 else training.record.scriptRandom(233);
             }
             if(++scriptPhase==ScriptClock::cycles(1))scriptPhase=0;
@@ -4136,7 +4155,8 @@ public:
     }
     Point speechOrigin(const Page& page)const{
         if(location==Location::Bar&&service.warning&&!service.phase)return {280,80};
-        const auto who=page.voice==Voice::Player?hero.pos:location==Location::Lookout?guard.pos:replyAt;
+        const auto who=gearLabel(page)?labelAt:page.voice==Voice::Player?hero.pos:
+                       location==Location::Lookout?guard.pos:replyAt;
         // SC 7 deja VAR_V5_TALK_STRING_Y a -80. La entrada a la aldea
         // escribe una coordenada positiva, independiente de la altura.
         return {screen.actorSpeechCenter(who),location==Location::Village?14:std::max(1,who.y-80)};
@@ -4192,7 +4212,8 @@ public:
         }
         if(location==Location::Store){
             bool asking=pending&&pending->id==408&&pendingAction==Verb::Talk;
-            shop.browseStep(!talk.pages.empty()||(pending&&!asking)||shop.door.active());
+            shop.browseStep(!talk.pages.empty()||(pending&&!asking)||shop.door.active(),
+                            training.record.scriptRandom);
             if(shop.door.active()){
                 if(auto state=shop.door.step(hero))setDoor(shop.open,*state);
                 return;
@@ -4732,11 +4753,17 @@ public:
             else if(location==Location::Jail&&id==Otis)prison.drawFreed(screen);
             else if(location==Location::Jail&&id==Rat)prison.drawRat(screen);
             else if(id==Rat)town.drawStreetRat(screen);
-            else if(id==Citizen)town.citizen.render(screen,0,255,false);
+            else if(id==Citizen){
+                // El traje 14 conserva la acción 2 en reposo, con 13 celdas.
+                if(!vendor.active()&&!town.citizen.pose)
+                    town.citizen.render(screen,0,255,0,false,nullptr,2,0,Actor::OverlayTime::script(town.citizen.tick));
+                else town.citizen.render(screen,0,255,false);
+            }
             else if(id==Gang){
-                auto poses=pirates.poses(ratPages,town.ratAge);
+                // El traje 41 no ejecuta la orden de detenerse de un peatón.
+                auto poses=pirates.poses(ratPages,town.ratAge,town.gang.tick);
                 town.gang.renderActions(screen,0,255,0,town.gang.costume,0,nullptr,
-                    false,0,0,{},true,-1,poses.layers());
+                    false,0,0,{},false,-1,poses.layers());
             }
             else if(id==Shopkeeper)trail.draw(screen,current,int(location));
             else if(location==Location::Bar&&id==Cook){
@@ -4760,7 +4787,7 @@ public:
             auto bag=islandBag();
             int chosen=islandSelection();
             auto panel=islandActions(bag,chosen);
-            landing.draw(screen,hero,panel,location);
+            landing.draw(screen,hero,panel,location,town.lights);
             const auto& wedding=landing.atlas.wedding;
             const auto& finale=wedding.finale;
             if(!finale.active()&&weddingRoom(location)&&!landing.atlas.home.active()){
@@ -4967,7 +4994,11 @@ public:
             else if(supplies.launch>0){} // El traje 80 sustituye al protagonista.
             else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,
                 &departure::carrying,supplies.carryPose(),0,supplies.carryAge());
-            else if(location==Location::Lookout&&egoTalking)
+            else if(egoTalking&&!talk.pages.empty()&&gearLabel(talk.pages.current())){
+                // La acción 2 ya lleva cabeza y pausa la capa de la boca.
+                hero.render(screen,0,scale,area.depth,false,nullptr,hero.path.empty()?4:0,0,
+                            Actor::OverlayTime::script(talk.age()));
+            }else if(location==Location::Lookout&&egoTalking)
                 hero.render(screen,0,scale,area.depth,false,nullptr,4,0,Actor::OverlayTime::script(talk.age()));
             else {
                 // El traje 1 conserva en la cabeza la acción 5 al detenerse.

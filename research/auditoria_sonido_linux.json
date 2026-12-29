@@ -1,0 +1,276 @@
+{
+  "sample_rate": 44100,
+  "tracks": {
+    "110": {
+      "first_sample": 5037,
+      "end_sample": 4042261,
+      "period_samples": 0,
+      "peak_db": -7.687,
+      "rms_db": -20.532
+    },
+    "108": {
+      "first_sample": 7178,
+      "end_sample": 1021025,
+      "period_samples": 1013849,
+      "peak_db": -8.938,
+      "rms_db": -23.741
+    },
+    "104": {
+      "first_sample": 6620,
+      "end_sample": 405037,
+      "period_samples": 0,
+      "peak_db": -10.249,
+      "rms_db": -23.187
+    },
+    "103": {
+      "first_sample": 4567,
+      "end_sample": 2503644,
+      "period_samples": 2498984,
+      "peak_db": -8.672,
+      "rms_db": -19.972
+    },
+    "111": {
+      "first_sample": 4290,
+      "end_sample": 1129202,
+      "period_samples": 1124916,
+      "peak_db": -7.577,
+      "rms_db": -21.597
+    },
+    "53": {
+      "first_sample": 6711,
+      "end_sample": 75100,
+      "period_samples": 0,
+      "peak_db": -5.353,
+      "rms_db": -13.063
+    },
+    "117": {
+      "first_sample": 6908,
+      "end_sample": 2481095,
+      "period_samples": 0,
+      "peak_db": -7.428,
+      "rms_db": -17.39
+    },
+    "118": {
+      "first_sample": 6899,
+      "end_sample": 1936760,
+      "period_samples": 1929864,
+      "peak_db": -7.006,
+      "rms_db": -19.047
+    },
+    "100": {
+      "first_sample": 4663,
+      "end_sample": 1315275,
+      "period_samples": 1310709,
+      "peak_db": -8.032,
+      "rms_db": -21.2
+    },
+    "115": {
+      "first_sample": 6805,
+      "end_sample": 1282384,
+      "period_samples": 1275674,
+      "peak_db": -8.664,
+      "rms_db": -22.498
+    },
+    "112": {
+      "first_sample": 4754,
+      "end_sample": 1338849,
+      "period_samples": 1334189,
+      "peak_db": -8.033,
+      "rms_db": -23.258
+    }
+  },
+  "sdl_stereo": {
+    "110": {
+      "start": {
+        "values": 49152,
+        "paused": false,
+        "peak": 0.25594789,
+        "rms": 0.079901641,
+        "max_error": 0.0
+      },
+      "pause": {
+        "values": 0,
+        "paused": true,
+        "peak": 0.0,
+        "rms": 0.0,
+        "max_error": 0.0
+      },
+      "continue": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.12794253,
+        "rms": 0.068056322,
+        "max_error": 0.0
+      },
+      "mute": {
+        "values": 0,
+        "paused": true,
+        "peak": 0.0,
+        "rms": 0.0,
+        "max_error": 0.0
+      },
+      "recover": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.35522395,
+        "rms": 0.094612206,
+        "max_error": 4.4703484e-08
+      },
+      "stop": {
+        "values": 0,
+        "paused": true,
+        "peak": 0.0,
+        "rms": 0.0,
+        "max_error": 0.0
+      }
+    },
+    "117": {
+      "start": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.33455747,
+        "rms": 0.18777886,
+        "max_error": 0.0
+      },
+      "pause": {
+        "values": 0,
+        "paused": true,
+        "peak": 0.0,
+        "rms": 0.0,
+        "max_error": 0.0
+      },
+      "continue": {
+        "values": 49152,
+        "paused": false,
+        "peak": 0.30540973,
+        "rms": 0.19444951,
+        "max_error": 0.0
+      },
+      "mute": {
+        "values": 0,
+        "paused": true,
+        "peak": 0.0,
+        "rms": 0.0,
+        "max_error": 0.0
+      },
+      "recover": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.34775528,
+        "rms": 0.1090813,
+        "max_error": 8.9377863e-08
+      },
+      "stop": {
+        "values": 0,
+        "paused": true,
+        "peak": 0.0,
+        "rms": 0.0,
+        "max_error": 0.0
+      },
+      "before_load": {
+        "values": 49152,
+        "paused": false,
+        "peak": 0.34775528,
+        "rms": 0.10875501,
+        "max_error": 0.0
+      },
+      "after_load": {
+        "values": 49152,
+        "paused": false,
+        "peak": 0.33455747,
+        "rms": 0.18863151,
+        "max_error": 0.0
+      }
+    },
+    "118": {
+      "start": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.20930733,
+        "rms": 0.053276782,
+        "max_error": 0.0
+      },
+      "pause": {
+        "values": 0,
+        "paused": true,
+        "peak": 0.0,
+        "rms": 0.0,
+        "max_error": 0.0
+      },
+      "continue": {
+        "values": 49152,
+        "paused": false,
+        "peak": 0.35642037,
+        "rms": 0.06524522,
+        "max_error": 0.0
+      },
+      "mute": {
+        "values": 0,
+        "paused": true,
+        "peak": 0.0,
+        "rms": 0.0,
+        "max_error": 0.0
+      },
+      "recover": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.36790138,
+        "rms": 0.12118511,
+        "max_error": 9.6857548e-08
+      },
+      "stop": {
+        "values": 0,
+        "paused": true,
+        "peak": 0.0,
+        "rms": 0.0,
+        "max_error": 0.0
+      },
+      "before_load": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.36790138,
+        "rms": 0.12118511,
+        "max_error": 0.0
+      },
+      "after_load": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.20930733,
+        "rms": 0.053276782,
+        "max_error": 0.0
+      }
+    },
+    "103": {
+      "before_load": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.22463405,
+        "rms": 0.093462826,
+        "max_error": 0.0
+      },
+      "after_load": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.22463405,
+        "rms": 0.093462826,
+        "max_error": 0.0
+      }
+    },
+    "111": {
+      "before_load": {
+        "values": 51200,
+        "paused": false,
+        "peak": 0.36697558,
+        "rms": 0.097005747,
+        "max_error": 0.0
+      },
+      "after_load": {
+        "values": 49152,
+        "paused": false,
+        "peak": 0.36697558,
+        "rms": 0.098036865,
+        "max_error": 0.0
+      }
+    }
+  }
+}

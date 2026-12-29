@@ -295,12 +295,15 @@ struct Town {
         draw(370+cycle%3);
         draw(diners.pirate);
     }
+    static void streetLights(Screen& screen,const std::array<bool,10>& on){
+        for(int i=0;i<10;++i)if(on[i])tile(screen,street::scene,street::tiles,462+i);
+    }
     void streetObjects(Screen& screen)const{
         auto draw=[&](int id){tile(screen,street::scene,street::tiles,id);};
         for(int id=452;id<=456;++id)
             if((id==452&&shopOpen)||(passage>0&&passage<=3&&id==source)
                ||(passage>=19&&id==target)||traffic.door(id))draw(id);
-        for(int i=0;i<10;++i)if(lights[i])draw(462+i);
+        streetLights(screen,lights);
     }
     const Hotspot* hit(Location loc,Point point,bool deserted=false)const{
         if(loc==Location::Street&&ratCount<5)for(auto& obj:street::scene.objects)

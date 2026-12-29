@@ -16,8 +16,9 @@ struct Fauna {
     };
     Fish fish[2];
     Point shoal;
-    int speed=0,rest=0,count=0,frame=0;
-    std::array<int,5> extra{};
+    int speed=0,rest=0,count=0,frame=0,shoalStart=0;
+    // Ciclo de inicio de las capas de las acciones 3 a 7 de LS 207.
+    std::array<int,5> extraStart{-1,-1,-1,-1,-1};
     Stride school;
     void route(Fish& f,ScriptRandom& draw){
         do {f.goal.x=draw(168)+draw(168)+draw(168)-90;}
@@ -48,7 +49,9 @@ struct Fauna {
             return;
         }
         auto heading=WalkCycle::turn(f.facing,f.leg.velocity);
-        if(f.boost||heading!=f.facing)f.age=0;
+        // La acción 2 vertical del traje 61 solo reanuda la capa anterior.
+        // En una pendiente se mantiene el ciclo del cuerpo horizontal.
+        if(f.boost||(heading!=f.facing&&(heading==Right||heading==Left)))f.age=0;
         f.facing=heading;
         f.pose=2;
         f.pos=f.leg.advance(f.pos);
@@ -63,18 +66,33 @@ struct Fauna {
         int y=65+draw(21);
         bool right=draw(2);
         shoal={right?-50:370,y};
+        bool turned=(speed>0)!=right;
         speed=right?std::abs(speed):-std::abs(speed);
         school.begin(shoal,{right?370:-50,y},{std::abs(speed),2});
-        count=0;
-        for(int action=3;action<=7;++action)if(draw(2))extra[count++]=action;
+        shoalStart=frame/ScriptClock::cycles(1);
+        // LS 207 vuelve a lanzar la acción 2 y de cero a cinco capas
+        // adicionales. Si se repite el rumbo, las demás siguen su ciclo.
+        for(int i=0;i<5;++i){
+            bool reset=draw(2);
+            // En el traje 62 solo la orientación derecha define la acción 7.
+            // La orden izquierda no cambia la celda de una capa anterior.
+            if(i==4&&!right)continue;
+            if(reset){
+                if(extraStart[i]<0)++count;
+                extraStart[i]=shoalStart;
+            }else if(turned&&i!=4&&extraStart[i]>=0)extraStart[i]=shoalStart;
+        }
         shoal=school.advance(shoal);
     }
     void start(ScriptRandom& draw){
-        frame=rest=0;
+        frame=rest=count=0;
+        extraStart.fill(-1);
         speed=4+draw(5);
         cross(draw);
         for(auto& f:fish){
             f=Fish{};
+            // La primera espera muestra el primer cuadro del traje 61.
+            f.age=-1;
             f.pos={draw(201)+draw(201),90+draw(21)};
             f.goal=f.pos;
             swim(f,draw);
@@ -86,13 +104,22 @@ struct Fauna {
         if(rest){if(!--rest)cross(draw);}
         else if(shoal==school.to)
             rest=ScriptClock::delay((1+draw(4))*60)/ScriptClock::cycles(1);
-        else shoal=school.advance(shoal);
+        else{
+            shoal=school.advance(shoal);
+            // Al llegar, la pose de reposo del actor 5 es la acción 3.
+            if(shoal==school.to){
+                if(extraStart[0]<0)++count;
+                extraStart[0]=frame/ScriptClock::cycles(1);
+            }
+        }
         for(auto& f:fish)swim(f,draw);
     }
     ActorOrder drawingOrder()const{
         ActorOrder order;
         for(int i=0;i<2;++i)order.add(3+i,fish[i].pos.y);
-        if(!rest)order.add(5,shoal.y);
+        // B83E conserva el actor aunque esté esperando fuera de pantalla.
+        // Su altura puede invertir dos peces empatados.
+        order.add(5,shoal.y);
         order.add(8,120);
         return order;
     }
@@ -107,11 +134,23 @@ struct Fauna {
             Actor decor{sea::algae,{220,120},Front,{},5*cycle};
             decor.render(screen,0,255,0);
         }else if(actor==5){
-            Actor group{sea::shoal,shoal,speed>0?Right:Left,{school.to},5*cycle};
-            group.renderActions(screen,0,255,0,sea::shoal,0,nullptr,false,0,0,std::span(extra).first(count));
+            // Las acciones 2 a 6 tienen celdas idénticas a ambos lados.
+            // Muestrear a la derecha conserva la acción 7 también al volver.
+            Actor group{sea::shoal,shoal,Right,{school.to},5*(cycle-shoalStart)};
+            std::array<Actor::ActionSample,5> layers{};
+            int n=0;
+            for(int i=0;i<5;++i)
+                if(extraStart[i]>=0)layers[n++]={3+i,0,cycle-extraStart[i]};
+            auto cells=group.sampleLayers(sea::shoal,0,false,0,0,{},true,-1,std::span(layers).first(n));
+            Point offset{};
+            for(int index:cells)if(index>=0){
+                auto cell=sea::shoal.cells.at(index).positioned(offset);
+                screen.draw(sea::shoal.atlas,cell,shoal,speed<0&&!sea::shoal.keepOrientation,255,0,0);
+            }
         }else{
             const auto& f=fish[actor-3];
-            Actor swimmer{sea::fish,f.pos,f.facing,{},5*f.age,f.pose};
+            auto view=f.pose==2&&f.facing!=Left?Right:f.facing;
+            Actor swimmer{sea::fish,f.pos,view,{},5*f.age,f.pose};
             swimmer.render(screen,0,255,0);
         }
     }

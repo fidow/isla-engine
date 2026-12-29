@@ -38,8 +38,8 @@ public:
         if(queue.size()==1)queue.front().start();
     }
     // La frase sigue visible al seleccionar un verbo. Una nueva impresión la sustituye.
-    void sayInterruptible(Voice voice,std::u32string text,int pose=0,int cue=0){
-        say(voice,std::move(text),pose,0,cue);
+    void sayInterruptible(Voice voice,std::u32string text,int pose=0,int cue=0,int duration=0){
+        say(voice,std::move(text),pose,duration,cue);
         queue.back().interruptible=true;
     }
     // El panel conserva el texto exacto. Solo se descuentan del reloj

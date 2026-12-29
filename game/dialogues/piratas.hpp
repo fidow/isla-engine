@@ -57,15 +57,16 @@ struct StreetPirates {
     // El traje 41 representa a los tres piratas. Cada orden modifica solo
     // sus propias capas, incluso mientras habla uno de los otros dos.
     struct Poses {
-        std::array<Actor::ActionSample,6> actions{};
+        std::array<Actor::ActionSample,7> actions{};
         int n=0;
         void add(int pose,int age=0){
             actions.at(n++)={pose,5*(age/Clock::cycles(1))};
         }
         std::span<const Actor::ActionSample> layers()const{return std::span(actions).first(n);}
     };
-    Poses poses(const Dialogue& warnings,int ratAge)const{
+    Poses poses(const Dialogue& warnings,int ratAge,int idleAge=-1)const{
         Poses p;
+        if(idleAge>=0)p.add(1,idleAge);
         const auto& d=ratAge>=0?warnings:pages;
         if(d.empty())return p;
         const auto& line=d.current();

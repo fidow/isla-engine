@@ -17,6 +17,26 @@ Cada tramo se ejecutó en un proceso nuevo con [el núcleo de referencia](partid
 
 Son 243.425 cuadros observados. El arranque se repite desde cero y la iglesia temprana usa la misma acción desde la marca posterior al circo. Los otros tres tramos repiten las entradas físicas de cada partida desde la cubierta fantasma, la inmersión y la cerveza del final. La [sonda nativa](auditoria_sonido_sdl.cpp) mide por separado once pistas del motor a 44.100 Hz. No se equipara el nivel de un tramo parcial al RMS de dos vueltas completas.
 
+## R51
+
+**Coincide la duración principal de AD 47, con diferencias de espera y liberación.** En la [prueba de las dos celdas](auditoria_sonido_reja.py) se restaura `otis_grog` en cada una de las tres rutas. Se usa la jarra 375 con la reja de Otis o con la otra celda tras 15 esperas de 0 a 64 cuadros. Se comprueba que se activa el bit 76 o 134 esperado. Se repiten los 90 casos en procesos independientes. El [registro](auditoria_sonido_reja.json) recoge los ataques de ambas pasadas y el detalle de la segunda. Los tiempos se cuentan desde la primera marca de ocupación del recurso 47. Los campos de voz y señal son muestras a 48.000 Hz. Las ventanas RMS se numeran desde 0 y se incluyen ambos extremos.
+
+| Medida en la segunda pasada | Reja de Otis | Segunda celda |
+|---|---:|---:|
+| Cuadros con 47 en la cola, de mínimo a máximo | 2 a 3 | 1 a 2 |
+| Primera muestra sobre 0,0003 en ms | 33,27 a 48,81 | 18,81 a 36,06 |
+| Mediana de la primera muestra en ms | 42,46 | 25,88 |
+| Duración con RMS sobre 0,001 en ms | 1.200 a 1.203,33 | 1.200 a 1.203,33 |
+| Cola sobre 0,0003 desde el apagado observado en ms | 11,10 a 204,38 | 9,85 a 238,92 |
+
+**Cola del juego y activación de voz.** Se lee la cola en 768E, la marca en 5B18 + 47, el grupo del controlador en 0176 y su referencia en 01CE. La copia de registro B0 en 048C + B0, actualizada en 1319A antes de la escritura al puerto, distingue el encendido del simple encolado. La desaparición transitoria de la marca durante la asignación en uno de los 90 casos no apaga la voz. En los 90 el apagado y el fin definitivo de la marca se observan en el mismo cuadro.
+
+**Límite del retardo del mezclador.** Cada par `key_on` acota el cambio de B0 entre dos muestras de estado separadas unos 14,27 ms. Si el retardo conjunto desde ese cambio hasta la primera señal fuera fijo, debería caber en todos los intervalos `[first − key_on[1], first − key_on[0]]`. En la primera pasada quedan de 85 a 102 muestras posibles, 1,77–2,13 ms. En la repetición el límite inferior es 85 y el superior 65. No hay un valor común. Los registros `previous_onsets` dan celda, espera, ambos extremos y primera señal. Se distinguen la espera en cola y la liberación. La medición por cuadro no separa con exactitud tarjeta, mezcla y entrega del bloque.
+
+**Duración y liberación.** En ambos destinos el [motor](../engine/audio/effects.hpp) dura 361 ventanas de 1/300 s sobre −60 dBFS RMS. En VGA dura 360 o 361. La prueba exige un margen máximo de una ventana. Las muestras individuales aún superiores a ese umbral terminan de 15,35 a 29,63 ms antes del apagado observado. Los 200 ms posteriores dan entre −76,70 y −65,54 dBFS RMS. El motor termina en la muestra 55.533 de 44.100 Hz, 1.259,25 ms desde la orden directa. La [medición anterior](auditoria_sonido.md) usa un umbral más bajo, 0,0003, y contiene el tiempo de cola de la escena.
+
+**Prueba aislada de la cola débil.** Con las 174 escrituras del controlador local y el [operador de laboratorio](auditoria_opl.c) sin mezclador, se desplaza únicamente el apagado final de A0 y B0 entre −360 y +360 muestras a 44.100 Hz en 31 posiciones. La cola sobre 0,0003 varía de 14,40 a 157,32 ms con escritura inmediata y de 14,56 a 158,71 ms con búfer de registros. Sin desplazamiento mide 38,89 y 22,97 ms. La primera señal llega 1 o 27 muestras después del encendido. Este ensayo comprueba que la liberación variable también existe sin mezclador. No atribuye toda la cola de la partida al operador ni impone una espera fija a las dos rejas.
+
 ## R73
 
 **Coincide el orden del controlador.** Tras la presentación 110 vienen el mirador 108 y el título 104. Se observaron 28 cuadros con las marcas de 104 y 108 a la vez en los tres arranques. La identificación por puntero permite distinguir el relevo de las pistas. Las dos primeras fronteras de 108 llegaron a los 23.242,77 y 23.071,54 ms en la primera ruta. En Isla miden 23.152,49 y 22.989,77 ms.
@@ -124,9 +144,9 @@ El pico es el máximo del RMS de ventanas de 1/300 s. En la primera revisión el
 
 La [orden de cargar del jugador](../engine/platform/main.cpp) llama a [loadPlayerGame](../game/partida.hpp). Esta conserva la pista sonora del guardado y la inicia desde el principio. La deserialización interna con loadGame mantiene la posición precisa. Se admiten partidas anteriores sin el sufijo de posición. Las [pruebas de pueblo](../tests/pueblo.cpp) y [de depuración](../tests/debug.cpp) verifican ambas vías, la transición posterior y el rechazo de posiciones incompatibles.
 
-**Salida de SDL en Windows.** La [sonda de mezcla](auditoria_sonido_sdl.cpp) abre el dispositivo virtual estéreo de SDL a 44.100 Hz. Se observaron 26 ventanas de 600 ms, cada una tras 200 ms de adaptación. La pausa, el silencio y la parada dieron cero. En las primeras 8.192 muestras enviadas al recuperar desde M, el error máximo respecto de la reproducción continua fue menor que 0,0000001 para 110, 117 y 118. En los cuatro cambios de sesión de 103, 111, 117 y 118 fue exactamente cero respecto al principio de la misma pista.
+**Salida de SDL en Windows y Linux.** La [sonda de mezcla](auditoria_sonido_sdl.cpp) abre el dispositivo virtual estéreo de SDL a 44.100 Hz. Se observaron 26 ventanas de 600 ms, cada una tras 200 ms de adaptación. La pausa, el silencio y la parada dieron cero. En las primeras 8.192 muestras enviadas al recuperar desde M, el error máximo respecto de la reproducción continua fue menor que 0,0000001 para 110, 117 y 118. En los cuatro cambios de sesión de 103, 111, 117 y 118 fue exactamente cero respecto al principio de la misma pista. En [Linux bajo WSL](auditoria_sonido_linux.json) también pasaron las 26 ventanas. Coinciden con Windows la primera muestra, el fin, el período y los niveles redondeados a 0,001 dB de las 11 pistas del ensayo. Los recuentos de muestras por ventana cambian con la programación del dispositivo virtual.
 
-**Pruebas funcionales del navegador.** En Chromium con la compilación web42 pasaron [la cartela](../tests/web.py), [presentación](../tests/presentacion.py), [cocina](../tests/audio_cocina.py), [el jarrón](../tests/jarron.py), [muelle](../tests/audio_muelle.py), [retrato](../tests/audio_retrato.py), [escenas de audio](../tests/audio_web.py) y [despacho](../tests/audio_despacho.py). Se midió cero en el silencio del retrato y en la salida del muelle al mirador. Al recuperar el menú del retrato con 118 el pico del grafo fue 0,28154. La compilación de estas ocho pruebas precede a la corrección de la onda 2 y de la separación entre voces. La medición numérica posterior usa la sonda nativa. No se midieron la salida física del ordenador ni los altavoces.
+**Pruebas funcionales del navegador.** En Chromium con la compilación web43 pasaron [la cartela](../tests/web.py), [presentación](../tests/presentacion.py), [cocina](../tests/audio_cocina.py), [el jarrón](../tests/jarron.py), [muelle](../tests/audio_muelle.py), [retrato](../tests/audio_retrato.py), [escenas de audio](../tests/audio_web.py) y [despacho](../tests/audio_despacho.py). Se midió cero en el silencio del retrato y en la salida del muelle al mirador. Al recuperar el menú del retrato con 118 el pico del grafo fue 0,28154. Las ocho pruebas incorporan la corrección de la onda 2 y la separación entre voces. En el muelle se midió un pico de 0,40042. El reloj pasó de 150 a 170 mientras M silenciaba la música y de 222 antes de recuperar a 7 después de la carga. En cocina se midió 0,02210 antes del vertido, 0,17653 al verter y 0,02210 al volver al hervor. Los [dos recorridos de WebAssembly](../tests/recorrido_web.py) se completaron con 786 y 725 guardados. No se midieron la salida física del ordenador ni los altavoces.
 
 ## Reproducción
 
@@ -140,12 +160,28 @@ cl /nologo /MD /std:c++20 /EHsc /O2 /bigobj /utf-8 /I. "/I$build" "/I$include" /
 python -B -X utf8 research/auditoria_sonido_evidencia.py --states build/partidas --native build/niveles.exe > build/sonido_rutas.json
 ```
 
+Para comprobar la salida virtual de Linux, con GCC 13 y SDL ya compilado en `build/linux`, se puede usar la misma sonda. Los archivos de texto contienen únicamente medidas.
+
+```sh
+base=build/linux/_deps
+g++ -std=c++20 -O2 -I. -Ibuild/linux -I"$base/sdl3-src/include" research/auditoria_sonido_sdl.cpp "$base/sdl3-build/libSDL3.a" -lm -pthread -ldl -o build/niveles_linux
+ulimit -s 32768
+build/niveles_linux --tracks > build/pistas_linux.txt
+build/niveles_linux > build/niveles_linux.txt
+```
+
 El [informe conjunto](auditoria_sonido_evidencia.py) exige las tres subcarpetas `T-CMO-continua-b`, `T-OMC-recargas-b` y `H-MCO-recargas-b`, cada una con `original.json` e instantáneas de la ruta. La cartela se puede comprobar sin instantáneas. Los siguientes comandos aíslan la cartela, la carga de usuario y el final.
 
 ```powershell
 python -B -X utf8 research/auditoria_sonido_cartela.py
 python -B -X utf8 research/auditoria_sonido_guardado.py --states build/partidas/T-CMO-continua-b
 python -B -X utf8 research/auditoria_sonido_rutas.py --states build/partidas/H-MCO-recargas-b --scene creditos
+```
+
+Para repetir R51 con los mismos estados y la sonda de efectos se puede usar el siguiente comando. Si `--states` apunta a una sola carpeta con `otis_grog.estado`, se ensayan solo sus dos rejas.
+
+```powershell
+python -B -X utf8 research/auditoria_sonido_reja.py --states build/partidas --repeat --probe build/sonido.exe --opl build/refopl.dll > build/sonido_reja.json
 ```
 
 Para la calibración se necesitan el medidor `sonido.exe` y la biblioteca `refopl.dll` de [la primera medición](auditoria_sonido.md#reproducción). En una carpeta de trabajo reunir `canon_cargado.estado`, `mar_poste_1.estado` y `mar_poste_2.estado` de [las pruebas del barco y los postes](auditoria_mar_efectos.py).

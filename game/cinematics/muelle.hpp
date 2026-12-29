@@ -583,10 +583,13 @@ struct Fall {
         waterOrder().each([&](int actor){
             if(actor==6)passers.a.draw(screen);
             else if(actor==7)passers.b.draw(screen);
-            else if(actor==11)rope().render(screen,0,255,false);
+            // EN 42 asigna clase 149 a la cuerda. El ídolo cubre el nudo.
+            else if(actor==11)rope().render(screen,0,255,1);
             else if(actor!=1)fauna.drawActor(screen,actor);
             else{
                 auto diver=player;
+                // Las capas 10 a 12 del traje 38 avanzan al ritmo de los guiones.
+                diver.tick=5*(player.tick/ScriptClock::cycles(1));
                 if(phase==Lift){diver.pose=8;diver.tick=5*(ticks/3);}
                 if(phase==Climb){
                     // LS 200 usa los desplazamientos del traje 35 sin sonido de pasos.

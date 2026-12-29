@@ -111,6 +111,53 @@ void lookoutDialogueClock(){
     cycles(1);CHECK(talk.facing()==Front&&talk.paused());
     cycles(1);CHECK(!talk.active());
 }
+// OC 402 y 410 durante la marcha. Las huellas proceden de los dos
+// recorridos de research/partida_web_calle.py, con los mismos relojes.
+void streetGearWalk(){
+    for(const int id:{402,410})for(bool overlap:{false,true}){
+        auto game=debug::create(debug::destinations[debug::StreetStart]);
+        CHECK(game);
+        auto& g=*game;
+        g.hero.pos={overlap?315:235,130};g.hero.facing=Right;
+        g.town.path.reset(g.hero,street::scene);
+        g.screen.camera=overlap?72:0;
+        g.shop.blade.held=g.shop.blade.paid=g.shop.spade.held=g.shop.spade.paid=true;
+        g.townList=true;
+        for(const auto& item:g.inventorySlots())if(item.id==id){
+            g.click({111,165});g.click(item.origin);
+            break;
+        }
+        CHECK(!g.talk.pages.empty()&&!g.talk.pages.blocksInput()&&g.talk.pages.current().cue==id);
+        g.town.citizen.tick=overlap?36:9;g.town.rodent.tick=overlap?426:222;
+        g.town.gang.tick=overlap?42:36;
+        g.town.lights[0]=g.town.lights[overlap?1:3]=true;
+        auto image=[&]{
+            g.draw();
+            unsigned hash=2166136261u;
+            for(int i=0;i<320*144;++i)hash=(hash^(g.screen.pixels[i]&0xfcfcfcu))*16777619u;
+            return hash;
+        };
+        run(g,12);
+        if(overlap){
+            CHECK(image()==(id==402?0xf2a07859u:0xac85c4d9u));
+            run(g,id==402?9:6);g.click({319,131});run(g,3);
+            CHECK((g.hero.pos==Point{322,130})&&g.screen.camera==80&&g.talk.pages.empty());
+            CHECK(image()==(id==402?0xf082a1cdu:0xffa2e28du));
+            continue;
+        }
+        CHECK(image()==(id==402?0x26687215u:0x0f80c105u));
+        run(g,9);g.click({319,131});run(g,3);
+        CHECK((g.hero.pos==Point{242,130})&&!g.screen.camera&&!g.talk.pages.empty());
+        CHECK(image()==(id==402?0xecc5fc31u:0xe09cc245u));
+        run(g,3);
+        CHECK((g.hero.pos==Point{250,130})&&g.screen.camera==8&&g.talk.pages.empty());
+        CHECK(image()==0xdbe52569u);
+        run(g,24);CHECK((g.hero.pos==Point{314,130})&&g.screen.camera==72);
+        CHECK(image()==0xa53ff589u);
+        run(g,30);CHECK((g.hero.pos==Point{319,131})&&g.screen.camera==152);
+        CHECK(image()==0xee5cc1a9u);
+    }
+}
 void lookoutAfterTrials(){
     auto scene=debug::create(debug::destinations[debug::LookoutStart]);
     CHECK(scene);
@@ -798,6 +845,7 @@ int main(int argc,char** argv){
     }
     lookoutTurn();
     lookoutDialogueClock();
+    streetGearWalk();
     lookoutAfterTrials();
     dockPoster();
     streetPirates();

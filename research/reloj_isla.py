@@ -192,8 +192,13 @@ def escape_trace(rows, pages):
         if x == 502:
             route[-1] = (*route[-1][:3],75)
     first_line = pan_at+3*((424-160)//8)
-    ends = list(accumulate(pages, initial=first_line))
-    for i, (x,y,facing,scale) in enumerate(route[:-1]):
+    # SC 99 usa FF 03 en la primera frase, AE 02 entre órdenes y
+    # 80 80 antes de la última. Las franjas vacías se miden en la partida.
+    spans = pages[:2]
+    for i,duration in enumerate(pages[2:], 2):
+        spans.extend([9 if i == 7 else 3, duration])
+    ends = list(accumulate(spans, initial=first_line))
+    for i, (x,y,facing,scale) in enumerate(route):
         tick = i*3
         camera = max(0,min(264,8*(1+(tick-pan_at)//3)))
         remaining = sum(tick<end for end in ends[1:]) if tick>=first_line else 0

@@ -846,6 +846,56 @@ static int desvioCuevas(bool reload){
     }
     return 0;
 }
+static bool lucesDeCalle(){
+    using namespace lookout;
+    using namespace lookout::debug;
+    for(auto destination:{StreetStart,WeddingStreet,WeddingDock,LookoutStart}){
+        auto game=create(destinations[destination]);
+        if(!game)return false;
+        auto& street=game->town;
+        auto old=saveGame(*game);
+        if(old.empty()||old.find("@WINDOWS")!=std::string::npos)return false;
+        auto legacy=loadGame(old);
+        if(!legacy||legacy->town.lightsWait!=300||legacy->town.lights!=street.lights)return false;
+        for(int delay:{1,42,450}){
+            street.lights.fill(false);
+            street.lights[6]=street.lights[7]=true;
+            street.lightsWait=delay;
+            auto saved=saveGame(*game);
+            auto copy=loadGame(saved);
+            if(!copy||copy->town.lights!=street.lights||copy->town.lightsWait!=delay)return false;
+            if(delay==1){
+                std::string mark="@WINDOWS 192 1";
+                auto pos=saved.find(mark);
+                if(pos==std::string::npos)return false;
+                for(auto bad:{"-1 1","1024 1","192 0","192 -1","192 451","192 x","192 1 @WINDOWS 0 1"}){
+                    auto changed=saved;
+                    changed.replace(pos,mark.size(),std::string("@WINDOWS ")+bad);
+                    if(loadGame(changed))return false;
+                }
+                auto exact=saved;
+                exact.replace(pos,mark.size(),"@WINDOWS 1023 450");
+                if(!loadGame(exact))return false;
+            }
+            if(destination==WeddingStreet){
+                game->draw();copy->draw();
+                if(game->screen.pixels!=copy->screen.pixels)return false;
+                legacy->draw();
+                if(game->screen.pixels==legacy->screen.pixels)return false;
+            }
+            // El reloj solo se consume en la primera calle baja.
+            if(destination!=StreetStart)for(int i=0;i<20;++i)copy->town.tick(game->location);
+            if(copy->town.lights!=street.lights||copy->town.lightsWait!=delay)return false;
+            for(int i=1;i<=delay;++i){
+                copy->town.tick(Location::Street);
+                if((copy->town.lights!=street.lights)!=(i==delay))return false;
+            }
+            for(int i=1;i<=delay;++i)street.tick(Location::Street);
+            if(copy->town.lights!=street.lights||copy->town.lightsWait!=street.lightsWait)return false;
+        }
+    }
+    return true;
+}
 static bool altarGobernadora(bool trace){
     using namespace lookout::debug;
     using namespace lookout::departure;
@@ -1040,6 +1090,7 @@ int main(int argc,char** argv){
         for(int i=0;i<4;++i)game->skip();
         return !incorporacion(*game,true);
     }
+    if(argc==1&&!lucesDeCalle()){std::fputs("LS 209, guardar luces de la calle baja\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--balbuceo")return !altarGobernadora(true);
     if(argc==1&&!altarGobernadora(false)){std::fputs("LS 200: preguntas y balbuceo del altar\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--primer-plano")return primerPlano();
@@ -4621,11 +4672,21 @@ int main(int argc,char** argv){
             if(!puzzle.busy()||island->hero.pos!=isla::Point{177,111}||!saveGame(*island).empty())return false;
             int frozen=landing.atlas.ghosts.shimmer.frame;
             run(9);
-            if(landing.atlas.ghosts.shimmer.frame!=frozen)return false;
+            if(landing.atlas.ghosts.shimmer.frame!=frozen||!landing.text.empty())return false;
+            run(3);
+            island->click({175,115},reverse);
             if(landing.text.empty()||landing.text.current().text!=first)return false;
             for(int i=0;i<400&&puzzle.phase!=puzzle.Return;++i)island->step();
             if(puzzle.phase!=puzzle.Return||landing.text.empty()||landing.text.current().text!=second||
-               puzzle.captain.pos!=isla::Point{175,116}||!saveGame(*island).empty())return false;
+               puzzle.captain.pos!=isla::Point{167,116}||!saveGame(*island).empty())return false;
+            // LS 201 devuelve la entrada a los nueve ciclos de la segunda frase.
+            run(26);
+            island->key('l');
+            if(!landing.controlsBusy()||island->actions.selected!=isla::Verb::Walk)return false;
+            run(1);
+            island->key('l');
+            if(landing.controlsBusy()||island->actions.selected!=isla::Verb::Look||
+               landing.text.empty()||landing.text.current().text!=second)return false;
             for(int i=0;i<200&&landing.busy();++i)island->step();
             island->draw();
             auto copy=lookout::loadGame(saveGame(*island));

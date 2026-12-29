@@ -67,7 +67,8 @@ static void rutaIdolo(Recorrido& r){
     r.world(668,110);r.run(350);
     r.check(g.location==L::Store,"Entrar en la tienda a por mentas");
     auto cash=g.purse.balance;
-    walk(290,110,true);
+    if(g.shop.away)walk(268,117,true);
+    else walk(290,110,true);
     until([&]{return !g.shop.options(g.purse).empty();},"Hablar con el tendero");
     auto offers=g.shop.options(g.purse);
     auto mint=std::find(offers.begin(),offers.end(),lookout::store::Cue::mintOffer);
@@ -77,6 +78,7 @@ static void rutaIdolo(Recorrido& r){
     auto more=g.shop.options(g.purse);
     r.check(!more.empty()&&more.back()==lookout::store::Cue::browse,"Volver al menú tras las mentas");
     r.key('0'+int(more.size()));r.run(450);
+    if(!g.shop.open)walk(75,109,true);
     walk(75,109);
     jail();
     r.click(82,192);r.click(170,192);walk(53,92);

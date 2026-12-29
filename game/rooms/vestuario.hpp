@@ -10,12 +10,12 @@ inline void drawPasser(Screen& screen,const Actor& actor,int variant,int shirt,
     constexpr Byte fabric[][3]={{244,245,246},{235,236,238},{230,232,231},{252,253,254}};
     std::array<Byte,16> colors;
     std::copy_n(actor.costume.atlas.colors,colors.size(),colors.begin());
-    colors[14]=shirts[shirt];
+    // BCF4–BD05. Un 255 en la tabla del actor deja el color del traje.
+    if(shirts[shirt]!=255)colors[14]=shirts[shirt];
     colors[9]=fabric[trousers][0];
     colors[10]=fabric[trousers][1];
     colors[8]=fabric[trousers][2];
-    if(variant==0)colors[13]=255;
-    else{
+    if(variant!=0){
         colors[13]=colors[6]=Byte(224+hair);
         colors[5]=246;
     }
