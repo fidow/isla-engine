@@ -110,3 +110,18 @@ python -B -X utf8 research/auditoria_final_cuevas.py build/cc49c.exe build/parti
 python -B -X utf8 research/auditoria_final_cuevas.py build/cc49c.exe build/partidas --todas --salida build/privado/todas49 --casos barridos --ambas
 python -B -X utf8 research/resumen_barridos.py build/privado/todas49 build/barridos.csv
 ```
+
+## D143 y D154. Subida al arco de regreso a la iglesia
+
+En 1.3.20 se sustituyó la espera de 22 pasos por la subida de LS 205 y la marcha de EN 34. En las [24 partidas](fidelidad/escalera-1.3.20.csv) se compararon 28 estados de la calle baja, contando el inicial y 27 avances, y cuatro de la alta. El protagonista cruza el arco detrás de la piedra y pasa por (762,129), (757,128), (752,128) y (750,128). Coinciden sala, posición, dirección, escala y cámara en 768 muestras. Los recortes de 21 × 26 píxeles suman 419.328 píxeles RGB iguales a seis bits por canal. Las dos huellas de cada fila resumen los 32 SHA-256 binarios concatenados de esos recortes.
+
+La [sonda de la copia](auditoria_escalera.py) restaura la invitación, elige la tercera respuesta y pulsa en (160,76) en coordenadas de la sala. El [motor](auditoria_escalera.cpp) comienza en el punto de depuración posterior a la conversación. La comparación empieza al activar LS 205. Al cambiar de sala se toma el primer refresco en que las bandas de fondo 245–259 y 298–311 coinciden con la vista estable de la propia copia. En tres casos hizo falta un refresco y en los otros 21 hicieron falta dos. Se excluye la duración de la carga en negro.
+
+**D154 abierta.** En H-MCO-continua-k y H-MOC-continua-i, la primera imagen completa de LF 34 aún conserva (0,1) en DS 3235h y 4E06h mientras el motor ya admite órdenes. El siguiente ciclo presenta (1,1). Falta comprobar la aceptación efectiva de una orden durante ese refresco. La sonda mantiene la comparación estricta de ambos indicadores y termina con error en esos dos casos. Las [pruebas internas](../tests/debug.cpp) cubren la trayectoria y el momento en que vuelve el control en Isla.
+
+Compilar la sonda como prueba_debug. Para las demás partidas sustituir el directorio de entrada y el de salida. El archivo escalera.json conserva las muestras, el control y las dos huellas por cuadro.
+
+```sh
+python -B -X utf8 research/auditoria_escalera.py build/st50c.exe build/partidas/H-CMO-continua-f --salida build/privado/H-CMO-continua-f-gate
+python -B -X utf8 research/auditoria_escalera.py build/st50c.exe build/partidas/H-MCO-continua-k --salida build/privado/H-MCO-continua-k-gate
+```

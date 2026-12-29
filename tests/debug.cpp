@@ -5191,6 +5191,28 @@ int main(int argc,char** argv){
         auto copy=lookout::loadGame(saveGame(*island));
         if(!copy||!copy->landing.atlas.wedding.streetClear||!copy->landing.atlas.home.bottle)return 267;
     }
+    {
+        island=create(destinations[WeddingArch]);
+        island->draw();
+        island->click({160-island->screen.camera,76});
+        auto& wedding=island->landing.atlas.wedding;
+        for(int t=0;t<600&&wedding.phase!=W::Arch;++t)island->step();
+        // LS 205 y EN 34. El control vuelve antes de terminar el paseo.
+        for(int i=0;i<28;++i){
+            if(wedding.phase!=W::Arch||island->location!=lookout::Location::ReturnStreet)return 269;
+            auto& h=island->hero;
+            if(h.pos.y!=88-std::min(i,16)||h.facing!=(i<19?isla::Back:isla::Left))return 269;
+            if(wedding.stairs.scale!=(i<18?85-4*std::min(i,16):18))return 269;
+            if(i==27&&h.pos.x!=155)return 269;
+            run(3);
+        }
+        for(isla::Point p: {isla::Point{762,129},{757,128},{752,128},{750,128}}){
+            island->draw();
+            if(wedding.phase!=W::Free||island->location!=lookout::Location::ReturnHigh||
+               island->hero.pos!=p||island->hero.facing!=isla::Left||island->screen.camera!=480)return 270;
+            run(3);
+        }
+    }
     for(char answer:std::string("1234")){
         island=create(destinations[WeddingDock]);if(!island)return 209;
         island->draw();island->click({answer=='1'?4:315,92});run(450);

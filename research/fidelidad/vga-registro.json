@@ -2269,8 +2269,10 @@
         "L135",
         "R29"
       ],
-      "estado": "D",
-      "observacion": "De vuelta a la calle, el motor suprime parte de la subida y entra en (750,128). El original recorre 27 ciclos de escalera y entra desde (762,129)."
+      "estado": "C",
+      "observacion": "De vuelta a la calle, el motor suprime parte de la subida y entra en (750,128). El original recorre 27 ciclos de escalera y entra desde (762,129).",
+      "comparacion": "research/auditoria_escalera.py",
+      "regresion": "tests/debug.cpp"
     },
     "D144": {
       "casos": [
@@ -2363,6 +2365,14 @@
       "observacion": "En siete tramos de los mapas faltaba el sorteo de SC 24 y LS 200 usaba un generador separado. Los registros divergían en los 576 ciclos.",
       "comparacion": "research/auditoria_azar_isla.py",
       "regresion": "tests/mapa_mono.hpp"
+    },
+    "D154": {
+      "casos": [
+        "L134",
+        "R29"
+      ],
+      "estado": "D",
+      "observacion": "En dos de las 24 entradas a LF 34, DS 3235h sigue a cero en la primera imagen completa y el motor ya acepta órdenes. Falta medir la respuesta efectiva."
     }
   },
   "internas": {}

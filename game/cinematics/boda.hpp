@@ -152,6 +152,12 @@ struct Wedding {
     // LF 83, OC 862 llama al 863 y deja LS 205 esperando a que
     // Guybrush reaparezca a la derecha del borde de la pantalla.
     isla::RoomWalk pierWalk,streetWalk;
+    StreetAccess stairs;
+    void highGoal(Actor& h,Point target){
+        if(!streetWalk.moving(h))streetWalk.reset(h,high::scene);
+        streetWalk.speed={16,8};
+        streetWalk.go(h,high::scene,target);
+    }
     void streetGoal(Actor& hero,Point p){
         if(!streetWalk.moving(hero))streetWalk.reset(hero,street::scene);
         streetWalk.go(hero,street::scene,p);
@@ -447,6 +453,7 @@ struct Wedding {
             pierWalk.go(h,pier::scene,o?o->approach:Point{p.x,121});
             pierHint=false;tick=0;
         }else if(l==L::ReturnStreet)streetGoal(h,o?o->approach:p);
+        else if(l==L::ReturnHigh)highGoal(h,o?o->approach:p);
         else h.walk(findRoom(int(l))->map,o?o->approach:p);
     }
     void enter(Actor& h,L& l,L next,Point pos,Direction face){
@@ -506,7 +513,17 @@ struct Wedding {
             if(tick==streetEnd){streetClear=true;start(Free);say(d,"free0075");}
             return;
         case Arch:
-            if(tick>=22)enter(h,l,L::ReturnHigh,{750,128},Left);
+            // LS 205 muestra el último descanso antes de cambiar de sala.
+            if(stairs.route!=StreetAccess::None){
+                stairs.step(h);
+                if(stairs.tick>=Clock::cycles(26))h.pose=0;
+            }else if(tick>=Clock::cycles(28)){
+                enter(h,l,L::ReturnHigh,high::approach442,Left);
+                streetWalk={};
+                highGoal(h,{750,128});
+                // EN 34 ya ha avanzado un ciclo al presentar la calle.
+                for(int i=0;i<Clock::cycles(1);++i)streetWalk.step(h,high::scene);
+            }
             return;
         case ChurchEntry:
             // La salida de la calle alta (34 EX) restaura esta velocidad.
@@ -569,6 +586,7 @@ struct Wedding {
         }
         if(l==L::Altar)return;
         if(l==L::ReturnStreet)streetWalk.step(h,street::scene);
+        else if(l==L::ReturnHigh)streetWalk.step(h,high::scene);
         else h.step(4,2);
         if(l==L::ReturnStreet&&!streetClear&&((h.pos.x<299&&h.pos.y>120)||(pending==116&&h.path.empty()))){
             // LS 212 cancela la frase al cruzar el límite, incluso con la botella.
@@ -587,7 +605,10 @@ struct Wedding {
             pending=459;order=Verb::Walk;streetGoal(h,street::approach459);
         }
         else if(id==452)say(d,"shop0047");
-        else if(id==459){streetClear=true;start(Arch);}
+        else if(id==459){
+            streetClear=true;start(Arch);
+            stairs.begin(StreetAccess::ExitSteps,h);
+        }
         else if(id==447){
             h.facing=Back;
             if(order==Verb::Close)door=false;
@@ -598,7 +619,7 @@ struct Wedding {
             }
         }else {
             say(d,id==441?"alley0030":id==442||id==445?"away002C":"wrong0064");
-            pending=447;order=Verb::Walk;h.walk(high::scene.map,high::approach447);
+            pending=447;order=Verb::Walk;highGoal(h,high::approach447);
         }
     }
     int ghostX()const{return phase==Stop||(phase==PierExit&&tick>=stain+Clock::cycles(1))?pirate.feet.x:210;}
@@ -702,8 +723,14 @@ struct Wedding {
             else if(phase==Unmask&&tick)Actor{reveal,{220,124},Left,{},tick,tick<14?6:tick<26?3:tick<40?8:7}.render(s,0,255,false);
         }
         int scale=r.actorScale(r.map.areas.at(nearest(r.map,h.pos).area),h.pos.y);
-        if(phase==Arch)scale=std::max(1,85-4*tick);
-        if(phase==StreetExit&&tick){
+        if(phase==Arch){
+            // LS 205 anima un cuadro por ciclo. Al girar a la izquierda,
+            // la piedra del arco vuelve a tapar al personaje.
+            int frame=stairs.tick/Clock::cycles(1);
+            auto climbing=h;
+            climbing.tick=5*(h.facing==Left?frame-19:frame);
+            climbing.render(s,0,stairs.scale,h.facing==Left?1:0);
+        }else if(phase==StreetExit&&tick){
             streetHero(h).render(s,0,scale,false);
         }else if(phase==PierExit&&tick){
             pierHero(h).render(s,0,scale,false);
@@ -712,7 +739,7 @@ struct Wedding {
             // la cabeza de espaldas hasta que Guybrush responde.
             h.render(s,0,scale,false,false,nullptr,4,0,Actor::OverlayTime::script(0));
         }else{
-            int depth=l==L::Church?r.map.areas.at(nearest(r.map,h.pos).area).depth:0;
+            int depth=(l==L::Church||l==L::ReturnHigh)?r.map.areas.at(nearest(r.map,h.pos).area).depth:0;
             h.render(s,0,scale,depth,who==0);
         }
         if(l==L::Church)guestExit.draw(s);

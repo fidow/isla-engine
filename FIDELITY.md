@@ -6,7 +6,7 @@
 
 **Medición directa de 1.3.16** · Las [24 parejas](research/fidelidad/parejas-1.3.16.csv) llegan a los créditos. En los 3132 puntos coinciden la sala lógica, los doblones, los reclutas y todo el inventario en orden. En 2802 coinciden también la posición, la orientación y la cámara. El [análisis visual](research/fidelidad/imagenes-1.3.16.csv) contiene 44/87 ubicaciones y 84 fotogramas idénticos de pantalla completa, incluido el puntero. Cada ubicación puede tener otras pruebas específicas. [Método y límites](research/fidelidad/partidas-completas-vga.md#cruce-de-1316).
 
-**Discrepancias de esta auditoría** · 153 detectadas, 137 corregidas y contrastadas, 16 abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas 64 de esas 78.
+**Discrepancias de esta auditoría** · 154 detectadas, 138 corregidas y contrastadas, 16 abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas 64 de esas 78.
 
 Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87 ubicaciones lógicas y las 24 combinaciones de partida. Las mediciones parciales figuran en sus notas. Toda limitación mantiene abierta la fila correspondiente, incluso cuando el resto de los ensayos coincida. Las incidencias pueden afectar a varias filas y se cuentan una sola vez.
 
@@ -165,7 +165,7 @@ Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87
 | D140 | R63, L7, L14, L19, L48 | [En el mapa y la receta, Dar espera destinatario en la copia y otros ocho verbos muestran un rechazo. El motor abre ambos documentos.](research/auditoria_mar_documentos.py) | Corregida y verificada contra el original |
 | D141 | L57 | [La acción 10 del guardián del puente ignora 42 píxeles de máscara de primer plano.](research/recorrido_vga_pasajes.py) | Corregida y verificada contra el original |
 | D142 | L43 | [El ciclo de once celdas del puro consume 55 pasos en el motor y alrededor de 33 en la copia.](research/recorrido_vga_pasajes.py) | Corregida y verificada contra el original |
-| D143 | L135, R29 | De vuelta a la calle, el motor suprime parte de la subida y entra en (750,128). El original recorre 27 ciclos de escalera y entra desde (762,129). | Discrepancia detectada |
+| D143 | L135, R29 | [De vuelta a la calle, el motor suprime parte de la subida y entra en (750,128). El original recorre 27 ciclos de escalera y entra desde (762,129).](research/auditoria_escalera.py) | Corregida y verificada contra el original |
 | D144 | L39 | [En siete posiciones de reposo de espaldas difieren de 6 a 12 píxeles de la cabeza del personaje.](research/auditoria_final_cuevas.py) | Corregida y verificada contra el original |
 | D145 | L39 | [Al terminar el barrido alto desde la izquierda con el actor en (326,53), 86 píxeles cambian al recomponer la primera columna de franjas. Muestra 35026 de H-CMO-continua-f, cueva_2_1.](research/auditoria_final_cuevas.py) | Corregida y verificada contra el original |
 | D146 | L80, L4, L6, L16 | En los 24 pares del fuerte, la presa y la fuga, la posición coincide y la dirección difiere. En la terraza puede cambiar también la posición de llegada. | Discrepancia detectada |
@@ -176,6 +176,7 @@ Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87
 | D151 | R163, L33 | La fauna diverge por primera vez en los ciclos 938, 1.033, 925, 1.035 y 963 según la semilla. Los tiempos de texto de la copia duran de seis a diez unidades por ciclo. También difieren el aviso y el ahogo entre seis y ocho ciclos. | Discrepancia detectada |
 | D152 | R141, L218, L203, L202 | [Al seguir al tendero, su traje tapa 22, 537 y 632 píxeles de vegetación respectivamente. La copia respeta la máscara 1.](research/auditoria_marcha_bosque.py) | Corregida y verificada contra el original |
 | D153 | R23, L2, L3, L4, L5, L6 | [En siete tramos de los mapas faltaba el sorteo de SC 24 y LS 200 usaba un generador separado. Los registros divergían en los 576 ciclos.](research/auditoria_azar_isla.py) | Corregida y verificada contra el original |
+| D154 | L134, R29 | En dos de las 24 entradas a LF 34, DS 3235h sigue a cero en la primera imagen completa y el motor ya acepta órdenes. Falta medir la respuesta efectiva. | Discrepancia detectada |
 
 ## Registro del plan
 
@@ -366,8 +367,8 @@ Las columnas de imágenes dan los pares de capturas disponibles y los que tienen
 | L130 | WestBeach | 1 | 0 | 0 | [En investigación](research/auditoria_isla.md) |
 | L131 | EastBeach | 2 | 0 | 0 | [En investigación](research/auditoria_isla.md) |
 | L132 | NorthBeach | 8 | 0 | 0 | [En investigación](research/auditoria_comercio.md) |
-| L134 | ReturnHigh | 2 | 24 | 24 | [En investigación](research/auditoria_final.md) |
-| L135 | ReturnStreet | 2 | 48 | 48 | [Discrepancia detectada](research/auditoria_final.md) |
+| L134 | ReturnHigh | 2 | 24 | 24 | [Discrepancia detectada](research/auditoria_final.md) |
+| L135 | ReturnStreet | 2 | 48 | 48 | [En investigación](research/auditoria_final.md) |
 | L159 | LastYard | 2 | 168 | 168 | [En investigación](research/auditoria_final.md) |
 | L178 | EarlyChurch | 1 | 0 | 0 | Pendiente |
 | L201 | Bosque 201 | 5 | 0 | 0 | [Comparada y coincidente](research/fidelidad/bosque-vga.md) |
