@@ -63,6 +63,11 @@ struct Shop:BranchDialogue {
     void enter(bool street,isla::ScriptRandom& draw){
         reply={};poseAge=-1;
         startIdle(draw);
+        // LS 205 restablece estas elevaciones al entrar en la tienda.
+        water.pos.y=124;light.pos.y=101;water.pose=6;
+        waterAge=0;lightAge=-isla::ScriptClock::cycles(2);
+        water.tick=light.tick=0;
+        arms=armAge=0;lady.gesture={};
         inside=false;
         entering=street;
         musicDelay=cameraWait+themeWait;
@@ -98,15 +103,36 @@ struct Shop:BranchDialogue {
         say(met?"again":"welcome");met=true;topics();
     }
     // LS 210 espera a LS 203/204 y a los destellos de LS 207/208.
-    // Se modela el orden padre antes que hijos de research/reloj_pueblo.py.
+    // En las visitas de auditoria_vga_pueblo.py, LS 203/204 y el verde
+    // ocupan el hueco 1 antes del padre (3). El azul lo sigue (4 o 5).
     using Clock=isla::ScriptClock;
     enum Effect { None, Return, Rise, Sink, Vanish, Pause };
     enum class Escape { First, BeforeHelp, AfterHelp, Done };
     Escape overrideAt=Escape::Done;
-    static constexpr int movement=Clock::cycles(25),descent=Clock::cycles(26);
-    static constexpr int flashLength=Clock::cycles(4),greenWait=Clock::cycles(5);
+    static constexpr int movement=Clock::cycles(24),descent=Clock::cycles(25);
+    static constexpr int flashLength=Clock::cycles(4),greenWait=Clock::cycles(4);
     static constexpr int reappear=Clock::delay(120)+greenWait;
     bool predicting=false,visible=false,returning=false;
+    int riseAge=movement,lightStart=101,flashAge=flashLength;
+    bool green=false;
+    // El traje 15 actualiza los brazos, el torso y la boca por separado.
+    // LS 202 puede mover el torso mientras LS 210 anima las otras capas.
+    int arms=0,armAge=0,waterAge=0,lightAge=0;
+    void costumeStep(){
+        const auto* page=speaking()?&pages.current():nullptr;
+        const bool talking=page&&!page->text.empty()&&page->voice==Voice::Other;
+        const bool first=page&&page->initial==page->duration;
+        if(talking&&(first||lady.gesture.action!=4))lady.gesture.start(true);
+        else if(!talking&&lady.gesture.action==4)lady.gesture.start(false);
+        else ++lady.gesture.steps;
+        if(first&&page->pose>0){arms=page->pose;armAge=0;}
+        else if(arms)++armAge;
+        lady.pose=poseAge<poseTime?9:8;
+        lady.tick=5*(std::max(0,poseAge)%poseTime/Clock::cycles(1));
+        if(!inside)waterAge=0;
+        else ++waterAge;
+        ++lightAge;
+    }
     std::array<Color,256> tinted{};
     Effect effect()const{return speaking()?Effect(pages.current().cue):None;}
     void sequence(Effect e,int ticks,int pose=0){pages.say(Voice::Other,U"",pose,ticks,e);}
@@ -115,7 +141,8 @@ struct Shop:BranchDialogue {
         for(const auto& text:book.at(key))pages.say(Voice::Other,text,pose);
     }
     void disappear(bool last){
-        sequence(Sink,descent);
+        // LS 204 espera a que termine el ascenso incluso con Escape.
+        sequence(Sink,descent+movement-riseAge);
         sequence(Vanish,greenWait+Clock::delay(30));
         if(!last){
             // 0C11 imprime sin WaitForMessage. delay(180) incluye la frase.
@@ -130,7 +157,7 @@ struct Shop:BranchDialogue {
         returning=predicting;
         predicting=visible=false;
         overrideAt=Escape::Done;
-        water.pos.y=124;light.pos.y=101;water.pose=6;
+        riseAge=movement;flashAge=flashLength;
     }
     void skip(){
         if(!speaking()){menu.clear();return;}
@@ -141,57 +168,68 @@ struct Shop:BranchDialogue {
         overrideAt=Escape::Done;
         if(target==Escape::AfterHelp){
             vision=0;
-            water.pos.y=124;light.pos.y=101;water.pose=6;
             say("tired");
         }else if(target==Escape::First||target==Escape::BeforeHelp){
             disappear(target==Escape::BeforeHelp);
         }else finishVision();
     }
     int motionFrame()const{
+        if(riseAge<movement)return riseAge/Clock::cycles(1);
+        if(effect()!=Sink)return -1;
         auto& page=pages.current();
-        return (page.initial-page.duration)/Clock::cycles(1)-int(effect()==Sink);
+        int start=std::max(Clock::cycles(1),page.initial-descent);
+        int age=page.initial-page.duration;
+        return age<start?-1:(age-start)/Clock::cycles(1);
     }
     void animateVision(){
         if(!speaking()){finishVision();return;}
         auto& page=pages.current();
         int elapsed=page.initial-page.duration;
-        switch(effect()){
-        case Return: visible=elapsed>=Clock::delay(120)+Clock::cycles(2);break;
-        case Vanish: visible=elapsed<Clock::cycles(2);break;
-        case Rise: case Sink:{
-            int progress=motionFrame();
-            if(progress<0)break;
-            int height=effect()==Rise?std::min(19,progress):std::max(0,19-progress);
-            water.pos.y=124-height;
-            light.pos.y=101-height-int(effect()==Rise);
-            water.pose=effect()==Sink&&progress>=20?6:7;
-            break;
+        auto e=effect();
+        if(riseAge<movement)++riseAge;
+        if(e==Rise&&!elapsed){riseAge=0;lightStart=light.pos.y;waterAge=0;}
+        // Las elevaciones son absolutas para 4 y relativas para 12.
+        // Un salto antes del ascenso también hace bajar el resplandor.
+        int progress=motionFrame();
+        if(riseAge<movement){
+            water.pos.y=124-std::min(19,progress);
+            light.pos.y=lightStart-std::min(20,progress+1);
+            water.pose=7;
+        }else if(progress>=0){
+            if(elapsed==std::max(Clock::cycles(1),page.initial-descent))lightStart=light.pos.y;
+            water.pos.y=105+std::min(19,progress);
+            light.pos.y=lightStart+std::min(20,progress+1);
+            if(progress>=20&&water.pose!=6){water.pose=6;waterAge=0;}
         }
-        default:break;
+        // LS 207/208 conservan el destello en curso al saltar de página.
+        if(flashAge<flashLength)++flashAge;
+        if(e==Rise||e==Sink){
+            int wait=e==Sink?page.initial-descent:0;
+            int second=wait>0&&wait<=Clock::cycles(6)?14:15;
+            if(elapsed==Clock::cycles(6)||elapsed==Clock::cycles(second)){
+                green=false;flashAge=0;
+            }
+        }else if(e==Return||e==Vanish){
+            int offset=elapsed-(e==Return?Clock::delay(120):0);
+            if(!offset){green=true;flashAge=0;}
+            visible=e==Return?offset>=Clock::cycles(2):offset<Clock::cycles(2);
         }
         if(page.pose==-1)overrideAt=Escape::AfterHelp;
-        if(page.pose>0)lady.pose=page.pose;
     }
     const Color* palette(const Color* original){
         // LS 207/208/209. El índice cero conserva su propia secuencia.
         constexpr int blue[][2]={{1,0},{9,1},{3,9},{1,0}};
-        constexpr int green[][2]={{2,0},{10,2},{15,10},{2,0}};
-        auto e=effect();
-        if(e==None||e==Pause)return original;
-        auto& page=pages.current();
-        int elapsed=page.initial-page.duration;
-        bool poolMotion=e==Rise||e==Sink;
-        int offset=poolMotion?Clock::cycles(elapsed<Clock::cycles(15)?6:15):e==Return?Clock::delay(120):0;
-        int frame=elapsed-offset;
-        if(frame<0||frame>=flashLength)return original;
-        frame/=Clock::cycles(1);
-        const auto& pair=poolMotion?blue[frame]:green[frame];
+        constexpr int emerald[][2]={{2,0},{10,2},{15,10},{2,0}};
+        if(flashAge>=flashLength)return original;
+        int frame=flashAge/Clock::cycles(1);
+        const auto& pair=green?emerald[frame]:blue[frame];
         tinted.fill(original[pair[0]]);
         tinted[0]=original[pair[1]];
         return tinted.data();
     }
     void predict(bool first){
         predicting=true;visible=first;
+        riseAge=movement;flashAge=flashLength;
         overrideAt=first?Escape::First:Escape::BeforeHelp;
         curious=refused=false;
         if(first){
@@ -202,7 +240,9 @@ struct Shop:BranchDialogue {
             tell({"stages","lessons"});say("which",true);
             if(!trials){say("stop");pause(30);say("return");disappear(false);return;}
         }else{
-            sequence(Return,reappear);say("help",true);seerLine("returned",-1);say("governor",true);
+            sequence(Return,reappear);say("help",true);seerLine("returned",-1);
+            // LS 210 en 0E0C imprime sin esperar. La respuesta en 0E78
+            // o 0EB0 sustituye ese texto antes de presentar la pantalla.
             say(crew?"friendsReady":"friendsNeeded");sequence(Rise,movement,7);say("flash",true);say("quiet");
         }
         pause(20);say("second");pause(60);say("must");pause(60);say("mustWhat",true);
@@ -273,11 +313,12 @@ struct Shop:BranchDialogue {
             if(poseAge%poseTime==0)draw(1);
         }
         wrapCurrent(screen,hero,lady);
-        lady.step();water.step();light.step();
-        lady.pose=speaking()&&pages.current().voice==Voice::Other?10:poseAge<poseTime?9:8;
         pages.step();
+        costumeStep();
         bool ending=predicting&&!speaking();
         if(predicting)animateVision();
+        water.tick=5*(waterAge/Clock::cycles(1));
+        light.tick=5*(std::max(0,lightAge)/Clock::cycles(1));
         if(returning){
             // Fin común de LS 210. Recuperar el control al llegar junto al expositor.
             if(ending||inside){hero.walk(scene.map,{200,107});inside=false;}
@@ -298,10 +339,11 @@ struct Shop:BranchDialogue {
         if(open)drawTile(381);
         // El pollo está en el fondo. El objeto 391 contiene la mesa vacía.
         if(chicken)drawTile(391);
-        if(!vision||(predicting&&visible&&speaking()))lady.render(s,0,255,false);
+        if(!vision||(predicting&&visible&&speaking()))
+            lady.render(s,0,255,0,false,nullptr,arms,0,Actor::OverlayTime::script(armAge));
         light.render(s,0,255,false);
         if(inside){
-            if((effect()==Rise||effect()==Sink)&&motionFrame()>=0&&motionFrame()<20)drawTile(400);
+            if(motionFrame()>=0&&motionFrame()<20)drawTile(400);
             water.render(s,0,255,false);
             if(s.camera==176){drawTile(398);drawTile(399);}
         }else if(!s.camera)drawTile(397);

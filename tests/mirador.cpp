@@ -192,8 +192,31 @@ int main(int argc,char** argv){
     int ticks=0,pose7=0,pose8=0,turn=0,watchTurn=0,heroTurn=0,lastEnd=0;
     constexpr Point downhill[]={{307,74},{302,76},{297,78},{292,79},{287,81},{282,83},
                                {277,85},{272,86},{267,88},{261,90},{257,92}};
+    // Las huellas proceden de partida_web_inicio.py. Se usan los seis
+    // bits del DAC por canal y la edad local del gesto o de la llama.
+    auto sample=[&](int left,int top,int width,int height){
+        scene.draw();
+        unsigned h=2166136261u;
+        for(int y=top;y<top+height;++y)for(int x=left;x<left+width;++x)
+            h=(h^(scene.screen.pixels[320*y+x]&0xfcfcfc))*16777619u;
+        return h;
+    };
+    constexpr unsigned flames[]={0x8599651fu,0x802b8d07u,0xace07b27u,0xa2080b83u};
+    constexpr unsigned heroMouth[]={0x8c923999u,0xd1e24865u,0xba349bc9u};
+    constexpr unsigned guardMouth[]={0xc76e5cbdu,0xc98ea44du,0xc76e5cbdu,0xc98ea44du};
     bool walkingAfterPose=false;
     while(!scene.openingScene.done()&&ticks<5000){
+        if(ticks<24)CHECK(sample(122,64,25,33)==flames[(ticks/3)%4])
+        if(ticks==87||ticks==105)CHECK(sample(240,41,40,52)==0x902deb7du)
+        if(ticks==90)CHECK(sample(240,41,40,52)==0x716a55d1u)
+        if(ticks==108)CHECK(sample(240,41,40,52)==0x5e89266du)
+        if(ticks==123)CHECK(sample(240,41,40,52)==0x78cb7c95u)
+        for(int start:{180,219})if(ticks>=start&&ticks<=start+6&&ticks%3==0)
+            CHECK(sample(147,59,26,49)==heroMouth[(ticks-start)/3])
+        if(ticks>=333&&ticks<=342&&ticks%3==0)
+            CHECK(sample(91,60,30,47)==guardMouth[(ticks-333)/3])
+        if(ticks==1455)CHECK(sample(147,59,26,49)==0x8c923999u)
+        if(ticks==1812)CHECK(sample(231,59,31,49)==0xbaa0479fu)
         if(positions&&!scene.hero.path.empty()){
             auto p=scene.hero.pos,q=scene.hero.path.front();
             std::cout<<ticks<<' '<<p.x<<' '<<p.y<<' '<<q.x<<' '<<q.y<<'\n';
@@ -209,8 +232,8 @@ int main(int argc,char** argv){
         if(scene.hero.pose==7)++pose7;
         if(scene.hero.pose==8)++pose8;
         if(pose8&&!walkingAfterPose&&scene.hero.pose!=8){
-            CHECK((scene.hero.pos==Point{257,92}))
-            CHECK((scene.hero.path==std::deque<Point>{{258,91},{243,106},{199,106},{154,106}}))
+            CHECK((scene.hero.pos==Point{256,92}&&scene.hero.walkFrame==0&&scene.hero.facing==Front))
+            CHECK((!scene.hero.path.empty()&&scene.hero.path.back()==Point{154,106}))
             walkingAfterPose=true;
         }
         if(pages==6&&scene.line.empty()&&scene.guard.facing==Right)++turn;

@@ -355,9 +355,12 @@ static void checkKitchenCrossing(Coast& game,bool afterTrials){
     CHECK(game.pending&&game.pending->id==323&&game.pendingAction==Verb::Walk);
     for(int t=0;t<120&&!service.crossing;++t)game.step();
     CHECK(service.crossing&&game.location==Location::Bar);
+    CHECK((game.hero.pos==Point{592,126}));
     CHECK(!game.hero.path.empty()&&game.hero.path.back()==dest.point);
     bool entered=false;
+    int atWall=0;
     for(int t=0;t<120&&game.location==Location::Bar;++t){
+        if(game.hero.pos==Point{638,116})++atWall;
         CHECK(service.crossing&&saveGame(game).empty());
         auto path=game.hero.path;
         auto pos=game.hero.pos;
@@ -372,6 +375,7 @@ static void checkKitchenCrossing(Coast& game,bool afterTrials){
         game.step();
     }
     CHECK(entered&&game.location==Location::Kitchen&&!service.crossing);
+    CHECK(atWall==3&&(game.hero.pos==Point{51,129}));
     CHECK(bar::scene.map.areas[10].blocked()&&service.open);
     CHECK(!saveGame(game).empty());
     game.draw();
@@ -2508,6 +2512,148 @@ static void checkCarlaDeparture(duel::carla::Visit& visit,duel::Record& record,t
     CHECK(!visit.active()&&visit.inside&&!visit.recruited&&Visit::hasShirt(memory)==victory);
 }
 // Las cuatro listas provienen de turnos alcanzados con entradas físicas.
+// LS 207, de la primera elección a la oferta. Se toman los pasos de la
+// primera presentación de cada pareja y la primera imagen de cada frase.
+static void checkTentPitch(bool trace=false){
+    using enum circus::Phase;
+    using enum circus::Cue;
+    auto visit=std::make_unique<Coast>();
+    auto& g=*visit;
+    g.key('v');g.location=Location::Tent;g.screen.camera=64;
+    g.hero.pos={243,135};g.hero.facing=Left;g.hero.path.clear();
+    auto& s=g.show;
+    s.phase=Interrupt;
+    auto hash=[&](int left,int top,int right,int bottom){
+        std::uint64_t h=14695981039346656037ull;
+        for(int y=top;y<bottom;++y)for(int x=left;x<right;++x)
+            h=(h^(g.screen.pixels.at(320*y+x)&0xfcfcfc))*1099511628211ull;
+        return h;
+    };
+    g.key('2');
+    constexpr int expected[]={28,29,31,32,33,34,36,37,38,40,41,42,43,45};
+    int moves=0,pages=0,pause=0,control=0;
+    for(int t=1;t<=1700;++t){
+        g.step();
+        if(moves<14&&t==expected[moves]){
+            ++moves;
+            if(trace)std::cout<<"SALTO "<<t<<' '<<s.alfredo.pos.x<<' '<<s.alfredo.pos.y
+                              <<' '<<s.bill.pos.x<<' '<<s.bill.pos.y<<'\n';
+        }
+        CHECK((s.alfredo.pos==Point{100+8*moves,110+2*moves}));
+        CHECK((s.bill.pos==Point{115+12*moves,110+2*moves}));
+        CHECK(g.hero.facing==(t<50?Left:Front));
+        if(t<9)CHECK(s.alfredo.facing==Right&&s.bill.facing==Left);
+        if(t>=9&&t<50)CHECK(s.alfredo.facing==Front&&s.bill.facing==Front);
+        if(s.phase==Offer&&s.lines.empty()){control=t;break;}
+        CHECK(s.options().empty());
+        if(s.phase!=Offer)continue;
+        const auto& line=s.lines.current();
+        if(!line.pose){++pause;continue;}
+        if(line.duration!=line.initial)continue;
+        ++pages;
+        CHECK(line.cue==int(pitch1)+pages-1);
+        CHECK(line.pose==(pages<=21?(pages%2?3:4):(pages%2?4:3)));
+        if(pages<=19)CHECK(line.initial==(pages==16||pages==17?57:33));
+        else CHECK(line.initial==TextSpeed::ticks(line.characters())+3);
+        if(trace){
+            g.draw();
+            std::cout<<"FRASE "<<pages<<' '<<t<<' '<<line.initial<<' '<<hash(32,48,320,82)
+                     <<' '<<hash(162,84,198,139)<<'\n';
+        }
+    }
+    CHECK(moves==14&&pages==27&&pause==33&&control==1310);
+    CHECK(s.options().size()==3&&s.heard);
+    if(trace)std::cout<<"OFERTA "<<control<<'\n';
+}
+
+// Las seis filas se alcanzan antes del circo recogiendo el pollo, el pétalo
+// y el préstamo de dos doblones. Ver research/recorrido_vga_carpa.py.
+static void checkTentInventory(bool trace=false){
+    auto visit=std::make_unique<Coast>();
+    auto& g=*visit;
+    g.key('v');
+    g.location=Location::Tent;
+    g.screen.camera=64;
+    g.hero.pos={243,135};g.hero.facing=Front;g.hero.path.clear();
+    g.show.alfredo.pos={212,138};g.show.bill.pos={283,138};
+    g.show.phase=circus::Phase::Give;
+    g.food.place.fill(Kitchen::Bag);
+    g.purse.balance=2;g.voodoo.chicken=true;g.townList=true;
+    auto reset=[&]{
+        g.show.lines.clear();g.forest.petal=true;g.voodoo.identified=false;
+        g.estateState.seasoned=false;g.estateState.topping=0;
+        g.actions.selected=Verb::Walk;g.food.selected=g.food.usingItem=-1;
+    };
+    auto item=[](int id){int n=Kitchen::item(id);return n<0?id:n;};
+    auto click=[&](int id){
+        for(const auto& s:g.inventorySlots())if(s.id==item(id)){
+            g.click({s.origin.x+2,s.origin.y+2});
+            return;
+        }
+        std::cerr<<"Objeto ausente del inventario de la carpa: "<<id<<"\n";
+        CHECK(false);
+    };
+    auto text=[&]{
+        CHECK(!g.show.lines.empty()&&g.show.lines.current().pose==1);
+        g.draw();
+        std::uint64_t hash=14695981039346656037ull;
+        for(int y=48;y<82;++y)for(int x=32;x<320;++x)
+            hash=(hash^(g.screen.pixels.at(320*y+x)&0xfcfcfc))*1099511628211ull;
+        return hash;
+    };
+    auto label=[&](int food){
+        // Aísla el nombre nuevo de las diferencias entre la lista y las páginas.
+        g.draw();
+        std::fill(g.screen.pixels.begin(),g.screen.pixels.end(),0xff000000);
+        g.screen.label(g.estateState.title(g.food,food),{176,160},5);
+        std::uint64_t hash=14695981039346656037ull;
+        for(int y=160;y<168;++y)for(int x=176;x<320;++x)
+            hash=(hash^((g.screen.pixels.at(320*y+x)&0xffffff)!=0))*1099511628211ull;
+        return hash;
+    };
+    const int objects[]={497,331,333,378,391,670};
+    for(int a:objects)if(a!=333)for(int b:objects){
+        reset();
+        g.key('u');click(a);
+        CHECK(g.food.selected==item(a)&&g.actions.selected==Verb::Use);
+        click(b);
+        CHECK(g.show.inventory()&&g.actions.selected==Verb::Walk&&g.food.selected==-1);
+        CHECK(g.purse.balance==2&&g.voodoo.chicken);
+        CHECK(g.food.place[Kitchen::Pan]==Kitchen::Bag&&g.food.place[Kitchen::Meat]==Kitchen::Bag);
+        CHECK(g.food.place[Kitchen::Fish]==Kitchen::Bag);
+        int meal=a==670?b:b==670?a:0;
+        bool combined=meal==331||meal==378;
+        CHECK(g.forest.petal!=combined&&g.estateState.seasoned==(meal==331));
+        if(combined)CHECK(g.estateState.title(g.food,item(meal))==estate::lines.at(
+            meal==331?"seasoned":"seasonedFish").front());
+        bool rejected=!combined&&a!=b;
+        CHECK(g.show.lines.empty()!=rejected);
+        if(rejected)CHECK(g.show.lines.current().text==replies::lines.at("other").front());
+        if(trace)std::cout<<"USO "<<a<<' '<<b<<' '<<g.forest.petal<<' '<<g.estateState.seasoned
+                          <<' '<<(rejected?text():0)<<' '<<(combined?label(item(meal)):0)<<'\n';
+        if(rejected){
+            g.key('u');click(331);click(670);
+            CHECK(!g.forest.petal&&g.estateState.seasoned&&g.show.inventory()&&!g.show.lines.empty());
+        }
+    }
+    for(int id:objects){
+        reset();
+        g.key('l');click(id);
+        CHECK(g.show.inventory()==(id!=391));
+        CHECK(g.show.lines.remainingPages()==(id==391?3:1));
+        g.key('u');
+        CHECK(g.actions.selected==(id==391?Verb::Walk:Verb::Use));
+        if(id!=391){
+            click(331);click(670);
+            CHECK(!g.forest.petal&&g.estateState.seasoned&&!g.show.lines.empty());
+        }
+        for(int page=0;!g.show.lines.empty();++page){
+            if(trace)std::cout<<"MIRAR "<<id<<' '<<page<<' '<<text()<<'\n';
+            g.show.lines.advance();
+        }
+    }
+}
+
 // research/recorrido_vga_duelos.py compara los resultados de --menus-duelo
 // con Var[193], los desplazamientos 237/238 y las frases de SC 76/77.
 static void checkDuelControls(bool trace=false,bool imported=false){
@@ -3020,6 +3166,8 @@ static void checkRavineSign(const Coast& base){
     }
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--oferta-carpa"){checkTentPitch(true);return 0;}
+    if(argc==2&&std::string_view(argv[1])=="--inventario-carpa"){checkTentInventory(true);return 0;}
     if(argc>=2&&std::string_view(argv[1])=="--menus-duelo"){
         if(argc>3||(argc==3&&std::string_view(argv[2])!="--listas"))return 2;
         checkDuelControls(true,argc==3);return 0;
@@ -3055,6 +3203,8 @@ int main(int argc,char** argv){
     checkTownList();
     checkTownOrder();
     checkDuelControls();
+    checkTentInventory();
+    checkTentPitch();
     checkDuelMenus();
     checkHookMechanisms();
     checkHullSounds();
@@ -3482,17 +3632,12 @@ int main(int argc,char** argv){
     CHECK(circus::Show::brotherScale(game.show.alfredo)==138&&circus::Show::brotherScale(game.show.bill)==138);
     checkCircusInterrupt(game);
     game.key('2');
-    for(int tick=1;tick<=34;++tick){
+    for(int tick=1;tick<=49;++tick){
         game.step();
-        const auto& show=game.show;
-        int moved=2*std::max(0,tick-27);
-        CHECK((show.alfredo.pos==Point{100+8*moved,110+2*moved}));
-        CHECK((show.bill.pos==Point{115+12*moved,110+2*moved}));
         CHECK(game.hero.facing==Left);
-        if(tick<9)CHECK(show.alfredo.facing==Right&&show.bill.facing==Left);
-        if(tick>=9&&tick<=27)CHECK(show.alfredo.facing==Front&&show.bill.facing==Front);
-        if(tick==28)CHECK(!show.lines.empty()&&show.lines.current().voice==Voice::Player);
+        if(tick==28)CHECK(!game.show.lines.empty()&&game.show.lines.current().voice==Voice::Player);
     }
+    CHECK((game.show.alfredo.pos==Point{212,138}&&game.show.bill.pos==Point{283,138}));
     waitFor(Offer);
     CHECK(game.hero.facing==Front);
     CHECK(circus::Show::brotherScale(game.show.alfredo)==255&&circus::Show::brotherScale(game.show.bill)==255);
@@ -3604,7 +3749,7 @@ int main(int argc,char** argv){
             CHECK(game.show.lines.remainingPages()==int(pages.size()));
             for(const auto& text:pages){
                 CHECK(game.show.lines.current().text==text&&game.show.lines.current().pose==1);
-                game.click({1,1});
+                if(game.show.lines.current().interruptible)game.skip();else game.click({1,1});
             }
             CHECK(game.show.inventory()&&game.food.place==kitchen);
         };
@@ -3640,6 +3785,7 @@ int main(int argc,char** argv){
         game.forest.petal=true;
         game.key('u');game.click({270,164});game.click({170,175});
         CHECK(game.show.inventory()&&game.forest.petal&&game.food.place==kitchen);
+        CHECK(!game.show.lines.empty()&&game.show.lines.current().text==replies::lines.at("other").front());
         inspect({270,175},store::lines.at(store::Cue::shovelLabel));
         inspect({270,182},store::lines.at(store::Cue::swordLabel));
         const auto trial=game.barTalk.memory.trials[0];
@@ -4138,6 +4284,19 @@ int main(int argc,char** argv){
                     if(guide.room()!=here)break;
                     std::stringstream stream;
                     guide.write(stream);
+                    if(here==209&&!guide.crossing){
+                        CHECK(stream.str().find("@LOAD217")!=std::string::npos);
+                        if(guide.steps==3){
+                            CHECK((guide.guide.pos==Point{116,111}));
+                            std::istringstream old("@PACE @TRAIL 209 0 3");
+                            store::Trail previous;
+                            CHECK(previous.read(old,copy->forest));
+                            CHECK((previous.guide.pos==Point{118,125}));
+                            std::ostringstream saved;
+                            previous.write(saved);
+                            CHECK(saved.str()==" @PACE @TRAIL 209 0 3");
+                        }
+                    }
                     store::Trail replay;
                     CHECK(replay.read(stream,copy->forest));
                     CHECK(guide.guide.pos==replay.guide.pos&&guide.guide.path==replay.guide.path);
@@ -5754,6 +5913,33 @@ int main(int argc,char** argv){
             CHECK(dive.phase==(delay?Fall::Drowned:Fall::Lift));
             CHECK(dive.player.pos.x==(!delay?137:134+4*delay));
         }
+    }
+    {
+        // Mismo recorrido que muelle.py. El paseo hasta la puerta consume
+        // once de los 162 pasos entre pulsar la puerta y elegir la excusa.
+        Fall dive;
+        auto arrival=game.hero;arrival.pos={91,97};
+        tavern::Memory record;
+        isla::ScriptRandom rng;
+        Actions action;
+        auto steps=[&](int count){while(count-->0)dive.step(record,rng);};
+        auto draws=[&](int count){
+            isla::ScriptRandom expected;
+            while(count-->0)expected(2);
+            return rng==expected;
+        };
+        dive.start(game.town,false,arrival);
+        steps(151);CHECK(dive.phase==Fall::Excuse&&draws(4+15));
+        dive.choose(0);steps(24);dive.skip(rng);steps(78);dive.skip(rng);steps(12);dive.skip(rng);
+        CHECK(dive.phase==Fall::Tied&&draws(19+29+90));
+        steps(30);action.selected=Verb::Walk;dive.click({295,83},false,action);
+        steps(39);dive.skip(rng);steps(24);
+        action.selected=Verb::Take;dive.click({126,120},false,action);
+        steps(225);
+        CHECK(dive.phase==Fall::Reunion&&dive.fauna.frame==306&&draws(138+62));
+        dive.skip(rng);steps(12);dive.click({315,120},false,action);steps(20);
+        CHECK(dive.phase==Fall::Idle&&draws(200+90));
+        CHECK((rng==isla::ScriptRandom{1991330159u,3819574638u}));
     }
     for(int answer=0;answer<4;++answer){
         Fall run;

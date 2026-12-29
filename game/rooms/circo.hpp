@@ -13,8 +13,10 @@ struct Show {
     static constexpr int fee=478;
     static constexpr int cycle=ScriptClock::cycles(1);
     // Antes de LS 208, LS 207 cede tres veces y otras seis tras el giro.
-    // Los catorce saltos usan intervalo 1. Cada paso a 30 Hz cubre dos.
-    static constexpr int startRun=9*cycle,endRun=startRun+ScriptClock::cycles(14,1);
+    // TIMER_NEXT=1 en LS 208. A 2750 ciclos, la copia presenta una pareja
+    // de posiciones cada tres cuadros de vídeo (9 pasos por 7 saltos).
+    // Después del último se restauran las poses y LS 207 reanuda el diálogo.
+    static constexpr int startRun=9*cycle,endRun=45,turnAfterRun=50;
     bool heard=false,agreed=false,paid=false;
     Phase phase=Phase::Enter;
     Actor alfredo{brothers,{100,110},Right},bill{brothers,{115,110},Left};
@@ -54,6 +56,16 @@ struct Show {
             if(at!=text.npos){
                 auto amount=std::to_string(fee);
                 text.replace(at,6,std::u32string(amount.begin(),amount.end()));
+            }
+            if(cue>=Cue::pitch1&&cue<=Cue::pitch27){
+                // LS 207, 045C–08D8. Las primeras 19 frases se reemplazan por
+                // reloj. En 0724 y 0750 se añaden ocho cesiones entre giros.
+                int count=Screen::speechCharacters(prologue::smallFont,text,Screen::fixedSpeechWidth(center));
+                int span=cue<=Cue::pitch19?ScriptClock::delay(60):TextSpeed::ticks(count)+cycle;
+                if(cue==Cue::pitch16||cue==Cue::pitch17)span+=8*cycle;
+                lines.say(Voice::Other,std::move(text),who,span,int(cue),1,count);
+                if(cue==Cue::pitch21)lines.say(Voice::Other,{},0,ScriptClock::delay(60),int(cue));
+                continue;
             }
             lines.sayWrapped(who==1?Voice::Player:Voice::Other,std::move(text),prologue::smallFont,
                              Screen::fixedSpeechWidth(center),who,0,int(cue));
@@ -128,7 +140,12 @@ struct Show {
         // LS 207, 0E43–0EC3. La omisión detiene también el guion del eco.
         if(phase==Phase::Echo||phase==Phase::CallOut||phase==Phase::EchoPause)change(Phase::Prepare);
     }
-    bool inventory()const{return phase==Phase::Give&&lines.empty();}
+    bool inventory()const{return phase==Phase::Give&&!lines.blocksInput();}
+    // SC 3 y las descripciones sin cutscene mantienen disponibles los verbos.
+    void comment(const Actor& hero,const Screen& screen,const std::u32string& text){
+        lines.sayInterruptible(Voice::Player,text,1,-1);
+        lines.wrapCurrent(prologue::smallFont,screen.actorSpeechWidth(hero.pos));
+    }
     // LS 210, 0000–003F. La cacerola 333 llega como Kitchen::Pan.
     // El resultado equivale al bit 103. La rutina corta no cambia el traje.
     // LS 207 instala LS 200, que intercala la espera y la aprobación entre poses.
@@ -170,13 +187,14 @@ struct Show {
         if(!inventory()||item==-1)return;
         if(item>=Kitchen::Meat&&item<=Kitchen::Fish&&food.place[item]!=Kitchen::Bag)return;
         food.selected=food.usingItem=-1;
+        lines.clear();
         recipient=brother;shownItem=item;
         hero.walk(walkmap,{243,135});
         change(Phase::ShowItem);
     }
     void click(Point p,Screen& screen,Actions& actions,Kitchen& food,Actor& hero,bool secondary,
                std::span<const InventorySlot> slots){
-        if(!lines.empty()){lines.advance();return;}
+        if(lines.blocksInput()){lines.advance();return;}
         if(!inventory())return;
         auto reset=[&](){food.selected=food.usingItem=-1;actions.selected=Verb::Walk;};
         auto button=Actions::hit(p);
@@ -184,8 +202,7 @@ struct Show {
         for(const auto& slot:slots)if(slot.contains(p)){
             if(secondary||actions.selected==Verb::Look){
                 if(slot.id>=Kitchen::Meat&&slot.id<=Kitchen::Fish)
-                    for(const auto& page:Kitchen::description(slot.id))
-                        lines.sayWrapped(Voice::Player,page,prologue::smallFont,screen.actorSpeechWidth(hero.pos),1,0,-1);
+                    comment(hero,screen,Kitchen::description(slot.id).front());
                 reset();return;
             }
             if(actions.selected==Verb::Use){
@@ -235,19 +252,18 @@ struct Show {
         if(phase>=Phase::WalkAcross)screen.camera+=std::clamp(112-screen.camera,-4,4);
         if(phase==Phase::Pay&&!lines.empty()&&lines.current().pose==3)music=true;
         // LS 209 interrumpe la discusión. LS 207 y 208 siguen mientras habla Guybrush.
-        if(phase==Phase::Approach&&ticks<endRun){
+        if(phase==Phase::Approach){
             ++ticks;
             if(ticks==3*cycle)alfredo.facing=bill.facing=Front;
-            if(ticks>startRun){
-                int moved=2*(ticks-startRun);
+            if(ticks>startRun&&ticks<=endRun){
+                int moved=1+(7*(ticks-startRun-1)+3)/9;
                 alfredo.pos={100+8*moved,110+2*moved};
                 bill.pos={115+12*moved,110+2*moved};
             }
-            return false;
-        }
-        if(phase==Phase::Approach&&ticks==endRun){
+            if(ticks<turnAfterRun)return false;
             alfredo.facing=Right;bill.facing=Left;hero.facing=Front;
-            ++ticks;
+            // 03F1 no espera a que se agote la frase elegida en LS 209.
+            lines.clear();
         }
         if(!lines.empty())return false;
         ++ticks;
@@ -404,6 +420,16 @@ struct Show {
         if(flame>=0)screen.tile(flames[flame],{72,48},0);
         auto& current=phase==Phase::Interrupt?argument:lines;
         auto line=current.empty()?nullptr:&current.current();
+        int glance=0;
+        if(line&&line->cue>=int(Cue::pitch1)&&line->cue<=int(Cue::pitch27)){
+            // Las acciones 7 y 8 miran al hermano que está hablando.
+            auto cue=Cue(line->cue);
+            int age=line->initial-line->duration;
+            glance=line->pose==3?7:8;
+            if(cue==Cue::pitch16&&age>=8*cycle)glance=7;
+            if(cue==Cue::pitch17&&age>=5*cycle&&age<5*cycle+ScriptClock::delay(60))glance=8;
+            if(cue<=Cue::pitch19&&age>=TextSpeed::ticks(line->characters()))line=nullptr;
+        }
         int who=line?line->pose:0;
         auto left=brotherFrame(3,line);
         auto right=brotherFrame(4,line);
@@ -428,7 +454,7 @@ struct Show {
             cannon.render(screen,0,255,false,false,&stunt);
         }else if(phase<Phase::Flight||phase==Phase::Exit){
             auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
-            hero.render(screen,0,scene.actorScale(area,hero.pos.y),area.depth,who==1);
+            hero.render(screen,0,scene.actorScale(area,hero.pos.y),area.depth,who==1,nullptr,glance);
         }
         if(alfredoInFront)left.render(screen,0,brotherScale(left),false);
         // LS 202 imprime la respuesta del eco con el narrador 255.

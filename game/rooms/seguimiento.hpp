@@ -16,7 +16,7 @@ struct Trail {
     static constexpr int departureTicks=isla::ScriptClock::cycles(4);
     // Las partidas anteriores guardaron pasos de Actor::step. Reconstruir
     // solo el tramo en curso con aquel reloj para no cambiar su posición.
-    bool legacy=false;
+    bool legacy=false,oldRavine=false;
     isla::RoomWalk movement;
     bool direct()const{return woods::contains(room())&&room()!=209;}
     bool moving()const{return legacy?!guide.path.empty():movement.moving(guide);}
@@ -25,7 +25,7 @@ struct Trail {
     Actor guide{keeper,{},Right};
     int room()const{return index<0?0:legs[index].room;}
     int limit()const{return room()==33||room()==85?1800:900;}
-    void stop(){index=-1;legacy=music=crossing=false;wait=steps=departing=0;guide.path.clear();}
+    void stop(){index=-1;legacy=oldRavine=music=crossing=false;wait=steps=departing=0;guide.path.clear();}
     void start(){stop();index=0;}
     void resumeAtHouse(){
         if(!room())return;
@@ -52,7 +52,10 @@ struct Trail {
             guide.path={goal};
             movement.approach.redirect(guide,arrival,false);
         }else{
-            auto origin=isla::walkTarget(scene.map,guide.pos);
+            // Al pasar de 217 a 209 se ajustan los pies antes de EN 58.
+            // El área 30 del cartel todavía no admite la posición (111,125).
+            bool loading=room()==209&&!crossing&&!oldRavine;
+            auto origin=isla::walkTarget(loading?findRoom(217)->map:scene.map,guide.pos);
             guide.pos=origin.point;guide.path.clear();
             movement.trail.current=movement.trail.destination=origin.area;
             if(room()==85)movement.speed={2,2};
@@ -71,7 +74,7 @@ struct Trail {
     }
     void nextLeg(){
         if(room()==61)stop();
-        else {++index;wait=steps=departing=0;legacy=crossing=false;}
+        else {++index;wait=steps=departing=0;legacy=oldRavine=crossing=false;}
     }
     // Devuelve true al accionar el cartel por primera vez.
     bool step(int here,const woods::State& forest){
@@ -121,6 +124,7 @@ struct Trail {
         if(!room())return;
         if(music)out<<" @THEME";
         if(!legacy&&(steps||crossing))out<<" @PACE";
+        if(!legacy&&!oldRavine&&room()==209&&steps&&!crossing)out<<" @LOAD217";
         if(departing)out<<" @BACK "<<departing;
         if(crossing)out<<" @CROSS";
         out<<" @TRAIL "<<room()<<' '<<wait<<' '<<steps;
@@ -132,6 +136,8 @@ struct Trail {
         if(tag=="@THEME"){music=true;in>>tag;}
         bool paced=tag=="@PACE";
         if(paced)in>>tag;
+        bool projected=tag=="@LOAD217";
+        if(projected)in>>tag;
         if(tag=="@BACK"){
             if(!(in>>departing>>tag)||departing<1||departing>(paced?departureTicks:8)||tag!="@TRAIL")return false;
         }
@@ -140,6 +146,9 @@ struct Trail {
         for(int i=0;i<int(std::size(legs));++i)if(legs[i].room==id)index=i;
         if(index<0||wait<0||wait>=limit()+isla::ScriptClock::cycles(1)||ticks<0||ticks>1000)return false;
         if(paced&&!ticks&&!crossing)return false;
+        if(projected&&(!paced||id!=209||crossing))return false;
+        // Las partidas anteriores guardaron el primer trayecto a partir de Y=125.
+        oldRavine=paced&&id==209&&!crossing&&!projected;
         legacy=!paced&&(ticks||crossing);
         auto& scene=*findRoom(id,forest);
         if(crossing){

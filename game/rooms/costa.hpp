@@ -90,6 +90,8 @@ class Coast : public Mirador {
         // SC 7 conserva la sala lógica, incluso si comparte fondo con el destino.
         previousRoom=location;
         if(dest==Location::Deck)mutiny.enterDeck();
+        if(!townHeadRoom(dest))initialHead=false;
+        else if(previousRoom==Location::Island)initialHead=true;
         if(location==Location::Mansion)estateState.leaveYard();
         if(dest==Location::Mansion){
             estateState.yardVisited=true;
@@ -101,7 +103,7 @@ class Coast : public Mirador {
         if(location==Location::Island)road.leaveMap();
         if(location==Location::Shore||dest==Location::Shore)cablePalette.stop();
         if(location==Location::Shipyard)yard.lights.stop();
-        if(woods::contains(int(dest)))fireflies.enter(int(dest));
+        if(woods::contains(int(dest)))fireflies.enter(training.record.scriptRandom);
         if(dest==Location::Master)housePath.discovered=true;
         else if(visitAtHouse.phase==store::Visit::Leaving)visitAtHouse.phase=store::Visit::Idle;
         if(dest==Location::Store||dest==Location::Master)trail.music=false;
@@ -109,7 +111,7 @@ class Coast : public Mirador {
         if(dest!=Location::Dock)plunge.theme={};
         if(dest!=location&&town.traffic.started())town.traffic.reset();
         if(dest==Location::Street){town.resetCall();town.ratHover=false;town.ratScan=0;}
-        if(dest==Location::Bar){town.diners={};town.pirates.tick=0;}
+        if(dest==Location::Bar){town.diners={};town.pirates.tick=town.pirates.pose=town.leadersAt=0;}
         if(dest==Location::Bar&&previousRoom!=Location::Kitchen){
             if(barTalk.memory.allTrials())service.reset(0,0);
             else service.start(town);
@@ -147,6 +149,7 @@ class Coast : public Mirador {
         entryObject=entry;
         missingRoom=0;
         if(dest==Location::Lookout){
+            fire.tick=0;
             // 7BBA–7C13. La entrada mira en sentido opuesto al objeto.
             for(const auto& object:room().objects)if(object.id==entry){
                 start=object.approach;
@@ -3062,6 +3065,21 @@ public:
     Location location=Location::Lookout;
     Location previousRoom{};
     int entryObject=0;
+    // Al abandonar el mapa se vuelve a vestir el traje 1. La primera
+    // conversación sustituye la orden inicial de la cabeza por la acción 5.
+    bool initialHead=false;
+    static constexpr bool townHeadRoom(Location where){
+        return where==Location::Lookout||where==Location::Dock||where==Location::Bar||
+               where==Location::Kitchen||where==Location::Street||where==Location::HighStreet||
+               where==Location::Store||where==Location::Clearing;
+    }
+    bool playerVoice(bool hasText)const{
+        return (!pirates.pages.empty()&&pirates.pages.current().voice==Voice::Player)||
+               (!cookTalk.pages.empty()&&cookTalk.pages.current().voice==Voice::Player)||
+               (!reservation.pages.empty()&&reservation.pages.current().voice==Voice::Player)||
+               (hasText&&talk.pages.current().voice==Voice::Player)||
+               (!barTalk.pages.empty()&&barTalk.pages.current().voice==Voice::Player);
+    }
     Conversation talk;
     tavern::Session barTalk;
     Actions actions;
@@ -3327,7 +3345,7 @@ public:
         town.tick(location,screen.camera,barCameraGoal(),barTalk.memory.allTrials());
     }
     void updateBarPose(){
-        town.pirates.pose=barTalk.guest==tavern::Guest::Leaders&&!barTalk.pages.empty()?barTalk.pages.current().pose:0;
+        town.leadersPose(barTalk.guest==tavern::Guest::Leaders&&!barTalk.pages.empty()?barTalk.pages.current().pose:0);
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
     void skip(){trackInventory([&]{handleSkip();});}
@@ -3436,9 +3454,9 @@ public:
             case 402:read(store::lines.at(store::Cue::swordLabel));break;
             case 410:read(store::lines.at(store::Cue::shovelLabel));break;
             case 411:read(store::lines.at(store::Cue::creditLabel));break;
-            case 497:say(purse.look());break;
+            case 497:show.comment(hero,screen,purse.look());break;
             case 630:read(estate::lines.at("vase"));break;
-            case estate::Estate::petal:read(woods::lines.at(woods::Line::petal));break;
+            case estate::Estate::petal:show.comment(hero,screen,woods::lines.at(woods::Line::petal).front());break;
             case 721:read(duel::carla::lines.at("read"));break;
             case 729:read(dig::lines.at(dig::Cue::inscription));break;
             default:return false;
@@ -3662,15 +3680,17 @@ public:
                 if(secondary||actions.selected==Verb::Look){
                     if(inspectInTent(item.id))return;
                 }else if(actions.selected==Verb::Use){
-                    // SC 4 y SC 8 conservan la selección de clase 130.
+                    // SC 4 y SC 8 conservan la selección de las clases 129 a 131.
                     // Con segundo objeto, LS 200 no ofrece la cacerola.
                     if(food.selected!=-1){
-                        estateState.combine(item.id,food,forest);
+                        if(food.selected!=item.id&&!estateState.combine(item.id,food,forest))
+                            show.comment(hero,screen,replies::lines.at("other").front());
                         food.usingItem=-1;
                         selectVerb(Verb::Walk);
                         return;
                     }
-                    if(item.id==estate::Estate::petal||item.id==Kitchen::Meat||item.id==Kitchen::Fish){
+                    if(item.id==391||item.id==497||item.id==estate::Estate::petal||
+                         item.id==Kitchen::Meat||item.id==Kitchen::Fish){
                         food.selected=item.id;
                         return;
                     }
@@ -3716,10 +3736,12 @@ public:
         }
         if(p.y>=144){
             if(townListClick(p,secondary))return;
-            if(aboard()||(location==Location::House&&house.birdPanel()))spadeSelected=false;
+            const bool bird=location==Location::House&&house.birdPanel();
+            int index=actions.hit(p,bird?house.birdWidths:Actions::verbWidths);
+            if(index<0&&p.x<149&&p.y<189)return;
+            if(aboard()||bird)spadeSelected=false;
             if(aboard()&&cargoList&&p.x>=149){readCargo(p,secondary);return;}
-            int index=actions.hit(p);
-            if(location==Location::House&&house.birdPanel()){
+            if(bird){
                 house.birdVerb=index;food.selected=-1;actions.selected=Verb::Walk;
                 if(index>=0)return;
             }
@@ -3879,6 +3901,9 @@ public:
         // El extremo inclinado de la cárcel usa la proyección entera de CE06.
         // OC 415 y 417 quedan un píxel por encima del destino al redondear.
         if(location==Location::Jail&&pending)walkGoal=walkTarget(room().map,walkGoal).point;
+        // OC 323 entrega el acceso proyectado a la orden de marcha.
+        if(location==Location::Bar&&pending&&pending->id==323)
+            walkGoal=walkTarget(room().map,walkGoal).point;
         if(location==Location::Lookout)walkTo(walkGoal,pending?pending->facing:-1);
         else if(location==Location::Dock)dockPath.go(hero,room(),walkGoal,pending?pending->facing:-1);
         else if(location==Location::Clearing)circusPath.go(hero,walkGoal);
@@ -3931,6 +3956,8 @@ public:
     }
     bool forwardingUse()const{return forwardedOrders.forwarding();}
     void step(){
+        if(initialHead&&(playerVoice(!talk.pages.empty())||
+                         (!shop.pages.empty()&&shop.pages.current().voice==Voice::Player)))initialHead=false;
         portraitReveal.step();
         const bool visible=followsHero()&&!followCamera.moved&&!talk.pages.empty();
         const auto previous=location;
@@ -4021,7 +4048,7 @@ public:
                 return;
             }
         }
-        if(woods::contains(int(location)))fireflies.step(hero.pos);
+        if(woods::contains(int(location)))fireflies.step(hero.pos,training.record.scriptRandom);
         if(location==Location::Master&&trail.room()&&!visitAtHouse.active()){
             trail.music=false;
             visitAtHouse.begin(hero);
@@ -4355,8 +4382,10 @@ public:
         tickTown();
         if(location==Location::Bar)panBar();
         if(location==Location::Bar&&service.crossing){
-            service.player.step(hero,bar::scene,Service::doorFloor());
-            if(hero.path.empty())arrive(Location::Kitchen,galley::approach894,galley::approach894);
+            // LS 218 ve que terminó la marcha en el ciclo siguiente.
+            if(!hero.path.empty())service.player.step(hero,bar::scene,Service::doorFloor());
+            else if(++hero.tick>=isla::ScriptClock::cycles(1))
+                arrive(Location::Kitchen,galley::approach894,galley::approach894);
             return;
         }
         if(location==Location::Kitchen){
@@ -4483,7 +4512,7 @@ public:
             interact(*target,pendingAction);
         }
         if(location==Location::Clearing){
-            flags.step();
+            flags.step(training.record.scriptRandom);
             clearingCamera=clearing::cameraTarget(hero.pos.x,clearingCamera);
             if(hero.pos.x<228)circusDiscovered=true;
             screen.camera+=std::clamp(clearingCamera-screen.camera,-6,6);
@@ -4539,7 +4568,7 @@ public:
             order.add(Shopkeeper,trail.guide.pos.y);
         order.each([&](int id){
             if(id==Player)drawHero();
-            else if(location==Location::Bar&&id==Leaders)town.pirates.render(screen,0,255,0);
+            else if(location==Location::Bar&&id==Leaders)town.drawLeaders(screen);
             else if(location==Location::Bar&&id==Cook&&barTalk.memory.allTrials())
                 cookTalk.draw(screen,seated);
             else if(location==Location::Kitchen&&id==Gull)food.drawBird(screen);
@@ -4707,13 +4736,9 @@ public:
                  location==Location::Street?town.path.area(hero,current):nearest(floor,hero.pos).area;
         auto& area=floor.areas.at(zone);
         bool hasText=!talk.pages.empty()&&(!followsHero()||!followCamera.moved);
-        bool egoTalking=(!pirates.pages.empty()&&pirates.pages.current().voice==Voice::Player)||
-                        (!cookTalk.pages.empty()&&cookTalk.pages.current().voice==Voice::Player)||
-                        (!reservation.pages.empty()&&reservation.pages.current().voice==Voice::Player)||
-                        (hasText&&talk.pages.current().voice==Voice::Player)||
-                        (!barTalk.pages.empty()&&barTalk.pages.current().voice==Voice::Player);
+        bool egoTalking=playerVoice(hasText);
         if(location==Location::Lookout){
-            fire.render(screen,0,128,false);
+            drawFire();
             if(watchmanPresent())guard.render(screen,0,239,true,hasText&&!egoTalking);
         }else if(location==Location::Dock){
             if(doorOpen)screen.tile(dock::openDoor,{696,80},0);
@@ -4770,7 +4795,14 @@ public:
             else if(supplies.launch>0){} // El traje 80 sustituye al protagonista.
             else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,
                 &departure::carrying,supplies.carryPose(),0,supplies.carryAge());
-            else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
+            else {
+                // El traje 1 conserva en la cabeza la acción 5 al detenerse.
+                // La celda difiere de la inicial solo al dar la espalda.
+                bool back=hero.facing==Back&&hero.path.empty()&&!egoTalking&&!hero.pose&&
+                          !initialHead&&townHeadRoom(location);
+                hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,
+                            egoTalking,nullptr,back?5:0);
+            }
         };
         if(location==Location::Bar||location==Location::Kitchen||location==Location::Store||
            location==Location::Shipyard||location==Location::Jail||location==Location::Dock||

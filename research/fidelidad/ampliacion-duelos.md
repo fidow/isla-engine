@@ -28,3 +28,45 @@ python -B -X utf8 research/recorrido_vga_mapa.py build/mapa-vga.json build/regis
 ```
 
 El ejecutable se compila desde `tests/isla.cpp`. La carpeta de entrada debe proceder de `captura_vga.py --estados` e incluir `doblones.estado`, `postcirco.estado` y `postcirco.json`. Pueden añadirse más carpetas. Sin carpetas se cotejan las rutinas y la prueba nativa.
+
+## R103 y R121. Inventario y casco en una partida jugada
+
+**Corregido**. Desde el primer mapa con carne, cacerola y pescado, [el recorrido de la carpa](../recorrido_vga_carpa.py) recoge el pollo de goma, habla con Otis para activar el bit 420 y recoge el pétalo del bosque. Después de volver al mapa se cruza con un viajero en el camino y pide prestados dos doblones. Al entrar en el circo solicita la demostración. Las [seis entradas visibles](../recorrido_vga_carpa.json) son 497, 331, 333, 378, 391 y 670. Se obtienen con acciones de teclado y ratón. Después se restaura la misma instantánea para cada prueba.
+
+| Uso | Casos | Resultado observado |
+| --- | ---: | --- |
+| Mismo objeto dos veces | 5 | Se cancela la selección sin mensaje. |
+| Usar el pétalo con carne o pescado en ambos órdenes | 4 | El dueño de 670 pasa de 1 a 15 y desaparece el pétalo. Se sustituye el nombre visible de la comida. La clase 134 de la carne cambia solo al condimentar la carne. |
+| Parejas incompatibles | 21 | El protagonista dice «Eso no parece funcionar.» y ya puede combinar otros objetos. |
+| Mirar seis objetos | 8 páginas | El pollo de goma ocupa tres páginas y bloquea la entrada. Durante las otras cinco descripciones se puede pulsar U y combinar la carne con el pétalo. |
+
+La cacerola usada en primer lugar activa la prueba del casco directamente. Las otras cinco selecciones iniciales conservan la clase 129, 130 o 131. [Costa](../../game/rooms/costa.hpp) descartaba el pollo y el dinero como primer objeto y silenciaba la negativa. [El circo](../../game/rooms/circo.hpp) ahora conserva la entrada durante las frases interrumpibles.
+
+**Coincide**. Con [la prueba nativa de pueblo](../../tests/pueblo.cpp), las 30 parejas y las ocho páginas coinciden. En la evidencia, cada uso indica los dos objetos, la clase de Usar, el resultado, el dueño final del pétalo, el indicador de carne condimentada, la huella de la frase y la del nombre, con cero para campos que no aplican. Las frases de rechazo y las ocho páginas se cotejan en el rectángulo [32,320) × [48,82) de 9 792 píxeles VGA. Se compara aparte la forma de los cuatro nombres condimentados en 144 × 8 píxeles, sin el puntero. La sonda reconstruye el nombre en una fila aislada de Isla. Esto permite distinguir el texto de la disposición completa del inventario.
+
+**Coincide**. En [la sonda de controladores](../recorrido_vga_saltos.py) se llega a la entrega con tres objetos. Usar la cacerola, darla a Alfredo y darla a Bill se probaron por separado hasta volver a la sala 52. [Las tres rutas](../recorrido_vga_saltos.json) registran Var[32] en el orden 209 → 14 → 200 → 14 → 4, las ranuras activas de LS 200 y LS 203, la retirada de la cacerola y el ingreso de 478 doblones. La lista de entregas recoge el cuadro, el número de guion y el desplazamiento decimal.
+
+**Limitación**. Ninguna de las tres rutas ejecutó LS 210 en una ranura observada. Tomar muestras después de cada cuadro no descarta una llamada y retorno dentro del mismo cuadro desde otro guion. Las descripciones de otros objetos que no se consiguieron en este recorrido conservan el [contraste de OC y las pruebas nativas previas](cierre-duelos.md#r103). Las instantáneas de la máquina no acreditan el guardado del jugador.
+
+## R103. Movimiento y presentación de los hermanos
+
+**Corregido**. Antes, los hermanos avanzaban dos saltos por paso y la oferta esperaba a que se agotase el tiempo de lectura de todos los mensajes. En LS 208 el intervalo 1 permite actualizar los dos actores con mucha frecuencia, pero el tiempo de presentación depende de la velocidad de la máquina. Se midieron los cuadros entre la primera y la última posición completa. El siguiente cuadro puede capturar el instante intermedio entre las escrituras de ambos actores. La sonda conserva esas muestras y compara las posiciones emparejadas.
+
+| Perfil de ciclos del núcleo | Cuadros de vídeo entre primer y último salto | Tiempo a 70,0863 Hz | Cuadros desde Var[32] = 14 hasta recuperar el control |
+| ---: | ---: | ---: | ---: |
+| 2 000 | 53 | 0,756 s | 3 111 |
+| 2 750 | 38 | 0,542 s | 3 164 |
+| 4 000 | 25 | 0,357 s | 3 148 |
+
+Son tres arranques independientes, sin restaurar estados de otro perfil. En otras seis partidas del perfil de 2 750 se midieron 38 o 39 cuadros. [La implementación](../../game/rooms/circo.hpp) espacia los catorce saltos con nueve pasos por siete intervalos. Los presenta entre los pasos 28 y 45, desde (108,112) y (127,112) hasta (212,138) y (283,138). La diferencia máxima de inicio de cada posición fue 1,10 pasos frente a las seis partidas. Guybrush mira al frente en el paso 50, frente a los 117 o 118 cuadros de la copia local. Las [pruebas de pueblo](../../tests/pueblo.cpp) verifican los catorce saltos, los giros y que no se acepte otra decisión antes de la oferta.
+
+**Corregido y comparado**. LS 207 entre 045C y 0798 imprime 19 frases con pausas de 60 unidades. Dos incluyen ocho cesiones adicionales. Desde 079C espera los mensajes y en 07E7 añade una pausa tras señalar el cañón. Se recuperó también el giro de la cabeza hacia el hermano que habla. [El registro](../recorrido_vga_saltos.json) compara 27 recortes de texto de 288 × 34 píxeles y 27 del protagonista de 36 × 55. La copia local se muestrea trece cuadros después de cada impresión. En Isla se toma el primer paso de cada frase. Coinciden las 54 huellas a seis bits por componente.
+
+**Limitación**. A velocidad de lectura 6, Isla recupera el control en el paso 1 310, a 43,67 s. La referencia de 2 750 tarda entre 3 164 y 3 168 cuadros, entre 45,14 y 45,20 s. Se mantienen los ciclos nominales del reloj de guion de Isla en las pausas de diálogo. Los cuadros de la copia incluyen los costes de presentación del perfil de prueba. El registro no permite extrapolar la duración a otro equipo. Antes de este cambio la ruta automatizada de Isla separaba las dos decisiones por 1 915 pasos, unos 63,8 s.
+
+```powershell
+python -B -X utf8 research/recorrido_vga_carpa.py build/registro/inicio build/carpa-vga --motor build/pueblo.exe
+python -B -X utf8 research/recorrido_vga_saltos.py build/saltos-vga.json build/registro/inicio --perfiles --motor build/pueblo.exe
+```
+
+El ejecutable se compila desde `tests/pueblo.cpp`. La carpeta de entrada requiere `mapa.estado`, `circo.estado` y `opcion1.estado` de `captura_vga.py --estados`. Pueden añadirse más carpetas en la segunda orden. Se contrastan las carreras de todas ellas y las ramas de conversación y entrega de la primera.

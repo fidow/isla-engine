@@ -55,7 +55,7 @@ with sync_playwright() as pw:
         # resaltado de otro destino, incluso si el título ya es correcto.
         expected={}
         for verb,points in buttons.items():
-            color=14 if verb==hint else 11 if verb==selected else 2
+            color=14 if verb==hint else 2
             expected.update(dict.fromkeys(points,palette[color]))
         until=monotonic()+5
         while monotonic()<until:

@@ -194,6 +194,9 @@ class Isla:
         self.paso(266, 157, 132)
         self.paso(100, 111, 6, tecla="u")
         self.paso(300, 196, 5)
+        # Dejar que SC 24 complete el rótulo de la entrada norte antes de
+        # volver al sector de la selva por el límite sur.
+        g.step(185)
         self.paso(76, 197, 2)
         self.paso(151, 148, 20)
         self.paso(300, 50, 2, mundo=True)

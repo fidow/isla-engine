@@ -426,7 +426,9 @@ struct Kitchen {
     }
     Actor::OverlayTime poseClock()const{return Actor::OverlayTime::script(bird.tick);}
     void drawBird(Screen& screen)const{
-        bird.render(screen,-elevation,255,0,false,nullptr,bird.pose,0,poseClock());
+        // La silueta del muelle tapa el extremo del ala al despegar.
+        // En los saltos de la tabla vuela por delante del poste.
+        bird.render(screen,-elevation,255,leaving?1:0,false,nullptr,bird.pose,0,poseClock());
     }
     void draw(Screen& screen,const Service& service)const{
         auto tile=[&](int id){Town::tile(screen,galley::scene,galley::tiles,id);};

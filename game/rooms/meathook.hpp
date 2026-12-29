@@ -160,15 +160,17 @@ struct House:BranchDialogue {
     }
     // SC 22 conserva dos botones distintos con el mismo texto («Empujar»).
     static constexpr std::string_view birdKeys="ocsxwptgulnf";
+    // «Molestar» llega a X 48. En la columna siguiente prevalece «Tocar».
+    static constexpr Actions::Widths birdWidths{33,40,42,47,30,41,39,29,32,41,33,42};
     int birdVerb=-1;
     bool birdPanel()const{return phase==Phase::Bird&&!active();}
     void birdActions(Screen& s,const Actions& actions,const Hotspot* obj)const{
         const auto& labels=lines.at("birdVerbs");
-        int hover=Actions::hit(actions.cursor);
+        int hover=Actions::hit(actions.cursor,birdWidths);
         // Tras retirar la clase 6, la entrada 90 de OC 486 sugiere el verbo 18.
         int hint=obj&&obj->id==486?0:-1;
         for(int i=0;i<12;++i)
-            s.label(labels.at(i),Actions::origin(i),hover==i||hint==i?14:birdVerb==i?11:2);
+            s.label(labels.at(i),Actions::origin(i),hover==i||hint==i?14:2);
         auto title=birdVerb>=0?labels.at(birdVerb):std::u32string(verbs[int(Verb::Walk)].label);
         if(obj&&!obj->name.empty())title+=U" "+obj->name;
         if(!actions.issued.empty())title=actions.issued;

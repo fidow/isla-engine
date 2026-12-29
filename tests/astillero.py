@@ -16,8 +16,9 @@ with sync_playwright() as pw:
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
     def save(room):
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
         page.click('#save')
-        record=page.evaluate("localStorage.getItem('isla.coast.save')")
+        record=page.evaluate("localStorage.getItem('isla.coast.save') || ''")
         assert record and record.split()[2]==str(room),record
         print(record)
         return record
@@ -28,6 +29,12 @@ with sync_playwright() as pw:
     # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
     state=save(38).split()
     def load(room,x,y):
+        # /R conserva el historial en todas las salas y añade la lista de
+        # caminantes y los relojes de rótulos solo dentro del mapa (sala 85).
+        if int(state[2])!=room and '/R:' in state[162]:
+            prefix,road=state[162].split('/R:')
+            entries=road.split('/')[0].split(':')
+            state[162]=prefix+'/R:'+':'.join(entries[:4]+(['0'] if room==85 else []))
         state[2:5]=map(str,(room,x,y))
         state[7]='1'
         page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(state)+'\n')
@@ -37,23 +44,23 @@ with sync_playwright() as pw:
     def press(key,delay=350):
         page.keyboard.press(key)
         page.wait_for_timeout(delay)
-    state[-102:-92]='1111010101'
-    state[-92]=state[-90]='1'
-    state[-103]='2'
+    state[109:119]='1111010101'
+    state[119]=state[121]='1'
+    state[108]='2'
     assert state[1]=='23'
     # Partida preparada con las tres pruebas, con nota.
-    state[-44:-42]=['1','1']
-    state[-47:-45]=['1','1']
-    state[-41]='1'
-    state[-10]='3'
-    state[-6]='1'
-    state[-60]='1'
-    state[-54:-49]=['1']*5
-    state[-65:-60]=['65535','65535','0','4','0']
-    state[-83]=state[-80]='1'
-    state[-15:-12]=['2','2','2']
+    state[167:169]=['1','1']
+    state[164:166]=['1','1']
+    state[170]='1'
+    state[201]='3'
+    state[205]='1'
+    state[151]='1'
+    state[157:162]=['1']*5
+    state[146:151]=['65535','65535','0','4','0']
+    state[128]=state[131]='1'
+    state[196:199]=['2','2','2']
     state[8]='1'
-    state[-104]='1'
+    state[107]='1'
 
     # Una visita desde el mapa. Ninguna oferta ni derivación a la tienda preparada.
     def go():
@@ -69,12 +76,12 @@ with sync_playwright() as pw:
         press('Escape')
         snap('stan-budget')
     def wait_menu(name):
-        # Esperar las respuestas cian. Escape con el menú abierto cancela la conversación.
+        # Los menús de LS 211 arrancan en Y 145 con texto verde.
         for _ in range(90):
             frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB')
             frame=frame.resize((320,200),Image.Resampling.NEAREST)
-            colors=frame.crop((0,157,150,199)).getcolors(9999)
-            if sum(n for n,c in colors if c==(85,255,255))>450:
+            colors=frame.crop((0,145,320,153)).getcolors(9999)
+            if sum(n for n,c in colors if c==(0,170,0))>100:
                 snap(name)
                 return
             page.wait_for_timeout(250)

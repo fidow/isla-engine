@@ -1,9 +1,39 @@
-// Ejecutable local para cotejar la inmersión con auditoria_pueblo.py.
+// Ejecutable local para cotejar la inmersión y las luces de la iglesia.
 #include "game/debug.hpp"
 #include <iostream>
 
 using namespace lookout;
+// Las esperas de LS 207 y LS 209 son múltiplos de 60 unidades. La sonda
+// permite sustituir las seis unidades nominales por las de VAR 11 sin
+// tocar las elecciones de ruta ni el generador del juego.
+struct Retardo {
+    int saldo=-1;
+    void ajustar(int& espera,int pasos,int unidades){
+        if(!espera){saldo=-1;return;}
+        if(saldo<0)saldo=6*(espera/pasos-1);
+        saldo-=std::min(unidades,15);
+        espera=pasos*(saldo<0?1:2+saldo/6);
+    }
+};
+
 int main(int argc,char** argv){
+    if(argc==5&&std::string_view(argv[1])=="--iglesia"){
+        departure::ChurchLights lights;
+        lights.flames=std::stoul(argv[4]);
+        isla::ScriptRandom rng{std::uint32_t(std::stoul(argv[2])),std::uint32_t(std::stoul(argv[3]))};
+        auto inverted=lights;
+        auto other=rng;
+        for(int i=1;i<=240;++i){
+            rng(233); // SC 156, ranura 2. LS 200 ocupa la siguiente.
+            for(int t=0;t<3;++t){
+                lights.step(rng);
+                inverted.step(other);
+            }
+            other(233);
+            std::cout<<rng.first<<" "<<rng.second<<" "<<lights.flames<<" "<<inverted.flames<<"\n";
+        }
+        return 0;
+    }
     using Dive=pier::Fall;
     Dive dive;
     dive.phase=Dive::Tied;
@@ -13,7 +43,10 @@ int main(int argc,char** argv){
     Actions actions;
     tavern::Memory memory;
     isla::ScriptRandom random;
-    bool original=argc==3;
+    bool pulsos=argc==4&&std::string_view(argv[3])=="--pulsos";
+    bool original=argc==3||pulsos;
+    Retardo banco,visita,pausa;
+    int mensaje=0;
     if(original){
         random.first=std::stoul(argv[1]);
         random.second=std::stoul(argv[2]);
@@ -37,8 +70,25 @@ int main(int argc,char** argv){
         std::cout<<" "<<(pair.words.empty()?-1:pair.line)<<" "<<dive.player.pos.x<<" "<<dive.player.pos.y
                  <<" "<<(dive.phase==Dive::Lift)<<" "<<(dive.phase==Dive::Drowned)
                  <<" "<<(dive.pages.empty()?0:dive.pages.current().duration)
-                 <<" "<<pair.words.remainingPages()<<"\n";
+                 <<" "<<pair.words.remainingPages();
+        if(pulsos)std::cout<<" "<<(pair.words.empty()?0:pair.words.current().duration);
+        std::cout<<"\n";
         if(t==6005||dive.phase==Dive::Lift)break;
+        if(pulsos){
+            int unidades;
+            if(!(std::cin>>unidades)||unidades<6)return 2;
+            banco.ajustar(water.rest,1,unidades);
+            if(pair.phase==pier::Passers::Waiting)visita.ajustar(pair.wait,3,unidades);
+            if(pair.phase==pier::Passers::Pause)pausa.ajustar(pair.wait,3,unidades);
+            // Los mensajes vencen en cero, las pausas de guion después de cero.
+            if(!pair.words.empty()){
+                auto& words=pair.words;
+                if(!mensaje)mensaje=60+3*words.current().characters();
+                mensaje=std::max(0,mensaje-std::min(unidades,15));
+                int pasos=3*(1+(mensaje+5)/6);
+                if(words.current().duration!=pasos&&!words.resume(words.remainingPages(),pasos))return 3;
+            }
+        }
         if(original)random(233);
         else if(argc>1&&t==std::stoi(argv[1])){
             if(argc==2)dive.click({127,120},true,actions);

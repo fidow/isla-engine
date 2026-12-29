@@ -16,8 +16,10 @@ def prepare_costume(o,number,face):
     c=o.cpu
     raw,cells=atlas(number)
     c.mem_write(0x46000,raw)
-    c.mem_write(o.DS+0x5278,pack('<H',0x5200))
-    c.mem_write(o.DS+0x5200+number*4,pack('<HH',0,0x4600))
+    # La entrada 30 de una tabla en 5200 cae sobre el propio puntero 5278.
+    table=0xe000 if number==30 else 0x5200
+    c.mem_write(o.DS+0x5278,pack('<H',table))
+    c.mem_write(o.DS+table+number*4,pack('<HH',0,0x4600))
     c.mem_write(o.DS+0x3d35,bytes([number]))
     c.mem_write(o.DS+0x6910,bytes([255])*128)
     for action in (1,3):

@@ -44,7 +44,7 @@ def medir(g):
     def marca(nombre):
         if nombre.startswith("stan_") or nombre.startswith("fin_"):
             g.dump("astillero_" + nombre)
-        if nombre == "stan_primera_visita":
+        if nombre in ("stan_primera_visita", "stan_vendido"):
             g.snapshot("astillero_" + nombre)
         # 24 bits de clases seguidos del propietario y el estado de cada objeto.
         objetos = {n: [int.from_bytes(g.read(0x228a+3*n, 3), "little"), g.b(0x456a+n)]

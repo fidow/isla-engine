@@ -262,7 +262,13 @@ class Flags {
     ScriptRandom random;
 public:
     bool operator==(const Flags&)const=default;
-    void step(){high.step(random);low.step(random);}
+    void step(ScriptRandom& shared){
+        const auto before=shared;
+        high.step(shared);low.step(shared);
+        // Conservar las dos palabras del último sorteo para el formato @FLAGS.
+        if(shared!=before)random=shared;
+    }
+    void step(){step(random);}
     void write(std::ostream& out)const{
         if(*this==Flags{})return;
         out<<" @FLAGS "<<high.phase<<' '<<high.wait<<' '<<low.phase<<' '<<low.wait

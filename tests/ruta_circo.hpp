@@ -11,7 +11,7 @@ static void rutaCirco(Recorrido& r){
             "Llegar al mapa con la cacerola, la carne y el pescado");
     const int initial=g.purse.balance;
     r.click(135,86);r.run(500);
-    r.check(g.location==L::Clearing,"Llegar al claro del circo");
+    r.check(g.location==L::Clearing&&g.initialHead,"Llegar al claro del circo con el traje recién cambiado");
     r.click(0,118);r.run(450);
     r.check(g.hero.pos==isla::Point{210,117},"Parada ante la curva de la carpa");
     r.click(93,60);

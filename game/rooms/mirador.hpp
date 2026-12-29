@@ -35,7 +35,11 @@ private:
         }
         // LS 203, 0034–0038. La orden de caminar sustituye la pose sin espera.
         walkToObject(498);
+        // La orden se ejecuta antes del desplazamiento de este ciclo.
+        // waitForActor observa el fin del camino en el ciclo siguiente.
+        for(int i=0;i<isla::ScriptClock::cycles(1);++i)moveLookout();
         while(lookoutMoving())co_yield 1;
+        co_yield isla::ScriptClock::cycles(1);
         for(int i=0;i<12;++i){
             if(i==1)guard.facing=Front;
             if(i==3){guard.facing=Right;co_yield isla::ScriptClock::cycles(2);}
@@ -56,6 +60,7 @@ private:
             speaker=heroSpeaks[i]?&hero:&guard;
             for(const auto& page:opening.at(i)){
                 line=page;
+                speechTicks=0;
                 int characters=0;
                 for(const auto& row:openingLines())characters+=int(row.size());
                 remaining=isla::TextSpeed::ticks(characters);
@@ -80,10 +85,10 @@ public:
     // La entrada del mirador ya proyectó el extremo del camino en la zona 4.
     Actor hero{guybrush,{312,73},Front};
     Actor guard{watchman,{107,106},Left};
-    Actor fire{bonfire,{134,97},Right};
+    Actor fire{bonfire,{134,97},Front};
     Actor* speaker=nullptr;
     std::u32string line;
-    int remaining=0;
+    int remaining=0,speechTicks=0;
     bool freeWalk=false,stairsReached=false,openingStarted=false;
     Sequence openingScene=introduction();
     // LS 203 inicia la primera pausa al entrar en la sala.
@@ -114,17 +119,30 @@ public:
         }
     }
     void step(){
+        const auto before=hero.facing;
         moveLookout();
+        if(speaker)++speechTicks;
+        if(speaker==&hero&&before!=hero.facing)speechTicks=0;
         guard.step();fire.step();
         if(!freeWalk)openingScene.advance();
+    }
+    void drawFire(){
+        // El actor 3 repite las cuatro celdas del traje 48 una vez por ciclo.
+        // El plano de las piedras tapa la base de las llamas.
+        fire.render(screen,top,128,1,false,nullptr,3,0,Actor::OverlayTime::script(fire.tick));
     }
     void draw(){
         screen.background(background,top);
         auto area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
         int scale=scene.actorScale(area,hero.pos.y);
-        fire.render(screen,top,128,false);
-        guard.render(screen,top,239,true,speaker==&guard);
-        hero.render(screen,top,scale,area.depth,speaker==&hero);
+        drawFire();
+        const auto voice=Actor::OverlayTime::script(speechTicks);
+        guard.render(screen,top,239,1,false,nullptr,speaker==&guard?4:0,0,voice);
+        // Preparar el recorrido aún no muestra la primera zancada.
+        const bool waiting=!hero.path.empty()&&hero.walkFrame<0;
+        const int pose=waiting?3:hero.pose;
+        hero.render(screen,top,scale,area.depth,false,nullptr,speaker==&hero?4:pose,waiting?5:0,
+                    speaker==&hero?voice:Actor::OverlayTime::script(hero.tick));
         if(speaker)screen.actorSpeech(line,speaker->pos,speaker==&hero?15:7,top);
     }
 };

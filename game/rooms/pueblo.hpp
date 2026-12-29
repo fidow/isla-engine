@@ -227,6 +227,22 @@ struct Town {
         }
     } diners;
     int fire=325,lightsWait=300;
+    // LS 206 y el traje 24 avanzan en cada ciclo. Al cambiar de pose se
+    // reinician las tres capas del traje, pero la lámpara sigue girando.
+    int leadersAt=0;
+    int barCycle()const{return std::max(0,pirates.tick-1)/ScriptClock::cycles(1);}
+    void leadersPose(int pose){
+        if(pirates.pose==pose)return;
+        pirates.pose=pose;
+        leadersAt=barCycle();
+    }
+    void drawLeaders(Screen& screen)const{
+        const int frame=barCycle()-leadersAt;
+        const int action=pirates.pose?pirates.pose:1;
+        const auto clock=Actor::OverlayTime::script(frame*ScriptClock::cycles(1));
+        // La máscara de la sala oculta las piernas detrás del tablón en diagonal.
+        pirates.render(screen,0,255,1,false,nullptr,action,0,clock);
+    }
     std::array<bool,10> lights{};
     // Los contadores se reanudan entre dos ciclos del guion, antes de
     // decidir si toca sortear una mesa o cambiar de vista de la lámpara.
@@ -236,6 +252,7 @@ struct Town {
         out<<" @BAR28 "<<pirates.tick<<' '<<fire<<' '<<d.pirate<<' '<<d.turns<<' '<<d.pirateWait
            <<' '<<d.seat<<' '<<d.frame<<' '<<d.wait<<' '<<d.direction;
         for(int pose:d.poses)out<<' '<<pose;
+        if(leadersAt)out<<" @POSE28 "<<leadersAt;
     }
     bool readBar(std::istream& in){
         auto& d=diners;
@@ -273,7 +290,7 @@ struct Town {
         draw(fire);
         if(deserted)return;
         for(int i=0;i<9;++i)draw(341+3*i+diners.poses[i]);
-        int cycle=std::max(0,pirates.tick-1)/ScriptClock::cycles(1);
+        int cycle=barCycle();
         draw(335+cycle%6);
         draw(370+cycle%3);
         draw(diners.pirate);

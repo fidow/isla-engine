@@ -12,7 +12,7 @@ static void rutaOtis(Recorrido& r){
         r.click(x,y,right);
         for(int i=0;i<500;++i){
             r.step();
-            if(g.pending||g.pourTicks||!g.hero.path.empty()||g.town.busy())continue;
+            if(g.pending||g.service.crossing||g.pourTicks||!g.hero.path.empty()||g.town.busy())continue;
             if(g.location==L::Bar&&g.screen.camera!=(g.hero.pos.x<320?0:320))continue;
             r.dibujar();
             return;

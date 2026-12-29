@@ -201,12 +201,13 @@ int main(int argc,char** argv){
             }
         }else if(room==58){
             woods::Fireflies flies;
-            flies.enter(218);
+            ScriptRandom random;
+            flies.enter(random);
             auto& light=flies.insects[0];
-            light.pos=from;light.goal=target;light.speed=mode;
+            light.pos=from;light.goal=target;light.speed=mode;light.elapsed=0;
             light.leg.begin(from,target,{mode,mode});
             for(int i=1;i<=30&&!light.finished();++i){
-                flies.step({0,0});
+                flies.step({0,0},random);
                 if(i%3==0)put(light.pos);
             }
         }else if(room==61||room==44){

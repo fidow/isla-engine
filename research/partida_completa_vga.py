@@ -129,6 +129,10 @@ def ejecutar(opt):
         def marca(name):
             if name in nombres or not name.isidentifier():
                 raise ValueError(name)
+            if name in ("fin_tripulacion", "isla_cabeza", "acantilado"):
+                # El reloj de la transición puede haberse detenido con el cursor
+                # todavía oculto. F5 captura el estado jugable del siguiente ciclo.
+                g.wait(lambda: g.control == (1, 1) and not g.actor(1)["moving"], 1800, 3)
             item = g.status()
             item.update(
                 name=name,

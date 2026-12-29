@@ -773,6 +773,9 @@ int main(int argc,char** argv){
     game.draw();
     CHECK(game.music()==&chapterMusic);
     CHECK(game.chapterTicks==276);
+    unsigned chapterHash=2166136261u;
+    for(auto color:game.screen.pixels)chapterHash=(chapterHash^(color&0xfcfcfc))*16777619u;
+    CHECK(chapterHash==0x153a11cdu); // 320 x 200 de la cartela en la copia VGA.
     run(game,275);
     CHECK(game.location==Location::Chapter&&game.music()==&chapterMusic);
     game.step();

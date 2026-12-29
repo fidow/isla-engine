@@ -434,6 +434,107 @@ static void dinerTiming(){
     }
 }
 
+// 320 x 144 de la copia en ejecución. La huella usa solo los seis bits
+// del DAC por canal. Las muestras se reproducen con partida_web_taberna.py.
+static void tableAndKitchenFrames(){
+    auto owner=std::make_unique<Coast>();
+    auto& g=*owner;
+    g.key('v');
+    g.location=Location::Bar;
+    g.hero.pos={330,137};g.hero.facing=Front;
+    g.screen.camera=320;
+    g.service.reset(900,0);
+    auto hash=[&](int left,int top,int width,int height){
+        unsigned value=2166136261u;
+        for(int y=top;y<top+height;++y){
+            for(int x=left;x<left+width;++x)
+                value=(value^(g.screen.pixels[y*320+x]&0xfcfcfc))*16777619u;
+        }
+        return value;
+    };
+    constexpr unsigned samples[]={
+        0x2dc6ffb1u,0x2dc6ffb1u,0x2dc6ffb1u,0x52bc4a4du,0x0b84d8a9u,0xd969ae15u,
+        0xd969ae15u,0xd969ae15u,0x27997d01u,0x0297a53du,0xf971c0d5u,0xf971c0d5u,
+        0xf971c0d5u,0x52bc4a4du,0x6cb32589u,0x6cb32589u,0x6cb32589u,0x79468a41u
+    };
+    for(int t=0;t<134*3;++t)g.step();
+    for(auto sample:samples)for(int t=0;t<3;++t){
+        g.step();g.draw();
+        CHECK(hash(55,74,105,60)==sample);
+    }
+    // Al volver al reposo el traje reinicia su reloj. La lámpara conserva el suyo.
+    const int tick=g.town.pirates.tick;
+    g.town.leadersPose(7);
+    for(int t=0;t<12;++t)g.step();
+    g.town.leadersPose(0);
+    CHECK(g.town.pirates.tick==tick+12&&g.town.leadersAt==g.town.barCycle());
+    auto data=saveGame(g);
+    auto tag=data.find(" @POSE28 ");
+    CHECK(tag!=std::string::npos);
+    auto restored=loadGame(data);
+    CHECK(restored&&saveGame(*restored)==data);
+    auto bad=data;
+    bad.insert(tag+9,"9999");
+    CHECK(!loadGame(bad));
+    for(int i=0;i<60;++i){
+        g.step();restored->step();
+        g.draw();restored->draw();
+        CHECK(g.screen.pixels==restored->screen.pixels);
+    }
+    g.location=Location::Kitchen;
+    g.screen.camera=0;
+    g.service.open=true;
+    g.hero.facing=Back;
+    g.hero.pos={75,124};
+    g.food.place[Kitchen::Meat]=Kitchen::Bag;
+    g.draw();
+    CHECK(hash(69,78,13,13)==0xfd3a08ffu);
+    g.hero.pos={104,124};
+    g.food.place[Kitchen::Pan]=Kitchen::Bag;
+    g.draw();
+    CHECK(hash(98,78,13,13)==0x83e12cc7u);
+
+    // Al volver del mapa aún no se ha hablado. Una respuesta del
+    // protagonista restituye la capa de reposo y persiste tras guardar.
+    g.initialHead=true;
+    g.draw();
+    CHECK(hash(98,78,13,13)!=0x83e12cc7u);
+    auto fresh=saveGame(g);
+    CHECK(fresh.find(" @HEAD1")!=std::string::npos);
+    auto head=loadGame(fresh);
+    CHECK(head&&head->initialHead&&saveGame(*head)==fresh);
+    head->talk.pages.say(Voice::Player,U"Hola");
+    head->step();
+    CHECK(!head->initialHead);
+    head->talk.pages.clear();
+    CHECK(saveGame(*head).find(" @HEAD1")==std::string::npos);
+    g.initialHead=false;
+
+    // Al salir en dirección al mar el muelle recorta el ala en (280,120).
+    g.hero.pos={237,129};
+    g.hero.facing=Front;
+    g.food.outside=g.food.gullSeen=true;
+    g.food.place[Kitchen::Fish]=Kitchen::Bag;
+    g.food.leaving=1;
+    g.food.placeBird({267,117});
+    g.food.bird.facing=Right;
+    g.food.aim({340,95});
+    g.food.bird.walkFrame=1;
+    g.draw();
+    CHECK(hash(266,104,24,21)==0x4b28b4a1u);
+
+    // En el tercer salto la gaviota pasa por delante del poste.
+    g.food.place[Kitchen::Fish]=Kitchen::Counter;
+    g.food.leaving=0;
+    g.food.air=8;
+    g.food.placeBird({286,133});
+    g.food.elevation=103;
+    g.food.aim({310,133});
+    g.food.bird.walkFrame=3;
+    g.draw();
+    CHECK(hash(270,16,37,29)==0x16fbcfb7u);
+}
+
 static void barTimingAndDepth(){
     auto game=std::make_unique<Coast>();
     auto& g=*game;
@@ -448,7 +549,7 @@ static void barTimingAndDepth(){
         g.hero.pos={440,y};
         const auto depth=bar::scene.map.areas.at(nearest(bar::scene.map,g.hero.pos).area).depth;
         auto player=[&]{g.hero.render(g.screen,0,255,depth);};
-        auto leaders=[&]{g.town.pirates.render(g.screen,0,255,0);};
+        auto leaders=[&]{g.town.pirates.render(g.screen,0,255,1);};
         g.screen.pixels.fill(0);
         g.drawTownActors(bar::scene,false,player);
         auto actual=std::make_unique<decltype(g.screen.pixels)>(g.screen.pixels);
@@ -469,7 +570,7 @@ static void barTimingAndDepth(){
         g.drawTownActors(bar::scene,false,player);
         auto actual=std::make_unique<decltype(g.screen.pixels)>(g.screen.pixels);
         g.screen.pixels.fill(0);
-        auto leaders=[&]{g.town.pirates.render(g.screen,0,255,0);};
+        auto leaders=[&]{g.town.pirates.render(g.screen,0,255,1);};
         if(std::max(hero.y,chef.y)<132){
             if(chefFirst){cook();player();}else{player();cook();}
             leaders();
@@ -642,6 +743,7 @@ int main(int argc,char** argv){
     dinerTiming();
     lampLoop(false);
     barTimingAndDepth();
+    tableAndKitchenFrames();
     alternatives();
     Coast world;
     portraitTiming(world);

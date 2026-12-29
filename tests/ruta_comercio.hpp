@@ -73,6 +73,25 @@ static void checkCursorOrders(){
     auto& screen=game->screen;
     screen.palette=store::scene.colors;
     auto reference=std::make_unique<Screen>(screen);
+    // Al mover el puntero o hacer clic solo se admite el ancho de cada
+    // rótulo y sus ocho líneas. La celda adyacente puede solapar un píxel.
+    for(bool bird:{false,true}){
+        const auto& widths=bird?hook::House::birdWidths:Actions::verbWidths;
+        const auto& birdLabels=hook::lines.at("birdVerbs");
+        for(int i=0;i<12;++i){
+            Point start=Actions::origin(i);
+            int width=screen.textWidth(bird?std::u32string_view(birdLabels.at(i)):
+                                           std::u32string_view(verbs[i].label));
+            CHECK(width==widths[i]);
+            int end=std::min(start.x+width,i<8?Actions::origin(i+4).x:150);
+            CHECK(Actions::hit(start,widths)==i);
+            CHECK(Actions::hit({end-1,start.y+7},widths)==i);
+            CHECK(Actions::hit({end,start.y},widths)!=i);
+            CHECK(Actions::hit({start.x-1,start.y},widths)!=i);
+            CHECK(Actions::hit({start.x,start.y+8},widths)==-1);
+            CHECK(Actions::hit({start.x,start.y-1},widths)==-1);
+        }
+    }
     auto label=[&](std::u32string_view title,int color){
         reference->pixels.fill(0);
         reference->label(title,{(320-reference->textWidth(title))/2,144},color);
@@ -82,8 +101,12 @@ static void checkCursorOrders(){
     for(bool cave:{false,true}){
         Actions panel;
         auto colors=cave?ActionColors{4,4,4,14,12}:ActionColors{};
+        panel.selected=Verb::Look;
         screen.pixels.fill(0);panel.drawCommand(screen,U"Mirar puerta",colors);
         label(U"Mirar puerta",cave?4:3);
+        for(int i=0;i<12;++i)reference->label(verbs[i].label,Actions::origin(i),cave?4:2);
+        CHECK(std::equal(reference->pixels.begin()+153*320,reference->pixels.begin()+189*320,
+                         screen.pixels.begin()+153*320));
         panel.issued=U"Abrir puerta";
         screen.pixels.fill(0);panel.drawCommand(screen,U"Ir a",colors);
         label(U"Abrir puerta",cave?12:11);
@@ -124,13 +147,29 @@ static void checkCursorOrders(){
     CHECK(bird&&bird->id==486&&!game->suggestedVerb(486));
     auto& labels=hook::lines.at("birdVerbs");
     screen.palette=reference->palette=hook::scene.colors;
+    {
+        auto run=std::make_unique<Coast>();
+        run->key('v');
+        run->location=Location::House;
+        run->house.phase=hook::House::Phase::Bird;
+        run->key('g');
+        CHECK(run->house.birdVerb==7);
+        run->click({47,157});
+        CHECK(run->house.birdVerb==7);
+        run->click({5,152});
+        CHECK(run->house.birdVerb==7);
+        run->click({47,184});
+        CHECK(run->house.birdVerb==3);
+        run->click({48,184});
+        CHECK(run->house.birdVerb==7);
+    }
     game->actions.cursor={215,80};
     for(int selected=0;selected<12;++selected){
         home.birdVerb=selected;
         screen.pixels.fill(0);reference->pixels.fill(0);
         home.birdActions(screen,game->actions,bird);
         for(int i=0;i<12;++i)
-            reference->label(labels.at(i),Actions::origin(i),i==0?14:i==selected?11:2);
+            reference->label(labels.at(i),Actions::origin(i),i==0?14:2);
         CHECK(std::equal(reference->pixels.begin()+153*320,reference->pixels.end(),
                          screen.pixels.begin()+153*320));
         label(labels.at(selected)+U" "+bird->name,3);

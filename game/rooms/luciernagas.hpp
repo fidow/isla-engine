@@ -3,6 +3,8 @@
 #include "engine/navigation/stride.hpp"
 #include "engine/animation/actor.hpp"
 #include "recursos.hpp"
+#include <istream>
+#include <ostream>
 
 namespace lookout::woods {
 enum class Glow { Hidden, Bright, Dim, Flash, Fade };
@@ -34,41 +36,86 @@ struct Firefly {
     }
 };
 class Fireflies {
-    // Generador independiente de los diálogos y los encuentros.
-    unsigned seed=0;
     int phase=0;
-    int random(int maximum){
-        return isla::drawSeeded(seed,maximum+1);
-    }
-    void aim(Firefly& f){
-        f.speed=6+random(3);
-        f.goal={2*random(160),60+random(60)};
+    bool tracked=false;
+    template<class Draw>
+    static void aim(Firefly& f,Draw& draw){
+        f.speed=6+draw(4);
+        f.goal={2*draw(161),60+draw(61)};
         f.leg.begin(f.pos,f.goal,{f.speed,f.speed});
         f.elapsed=0;
     }
-public:
-    std::array<Firefly,2> insects{};
-    void enter(int room){
-        seed=unsigned(room);phase=0;
+    template<class Draw>
+    void begin(Draw& draw,bool move){
+        phase=0;tracked=move;
         for(auto& f:insects){
             f=Firefly{};
-            f.pos={2*random(160),40+random(100)};
-            // LS 202 se reanuda al bajar de cero, incluso para delayVariable(0).
-            f.ticks=ScriptClock::delay(random(60))/ScriptClock::cycles(1);
-            aim(f);
+            f.pos={2*draw(161),40+draw(101)};
+            // LS 201 arranca LS 202 antes de elegir velocidad y destino.
+            f.ticks=ScriptClock::delay(draw(61))/ScriptClock::cycles(1);
+            aim(f,draw);
+            if(move){
+                // Primer avance al terminar EN, antes de reanudar SC 156.
+                f.pos=f.leg.advance(f.pos);
+                ++f.elapsed;
+            }
         }
     }
-    void step(Point hero){
+public:
+    std::array<Firefly,2> insects{};
+    void enter(isla::ScriptRandom& draw){begin(draw,true);}
+    void legacy(int room){
+        // Sin @FLIES el formato anterior reconstruía la sala con su número.
+        // No adelantar el estado común al restaurar esas partidas.
+        unsigned seed=unsigned(room);
+        auto draw=[&](int count){return isla::drawSeeded(seed,count);};
+        begin(draw,false);
+    }
+    void step(Point hero,isla::ScriptRandom& draw){
+        tracked=true;
         // LS 201 y 202 comparten el ciclo de guion. El destello toma la
         // distancia antes de la marcha, incluso mientras espera cerca del héroe.
         if(++phase<ScriptClock::cycles(1))return;
         phase=0;
         for(auto& f:insects){
-            if(f.finished())aim(f);
+            if(f.finished())aim(f,draw);
             f.blink(hero);
             f.pos=f.leg.advance(f.pos);
             ++f.elapsed;
         }
+    }
+    void write(std::ostream& out)const{
+        if(!tracked)return;
+        out<<" @FLIES "<<phase;
+        for(auto& f:insects){
+            out<<' '<<f.leg.from.x<<' '<<f.leg.from.y<<' '<<f.goal.x<<' '<<f.goal.y<<' '<<f.speed
+               <<' '<<f.elapsed<<' '<<int(f.glow)<<' '<<f.ticks<<' '<<int(f.initial);
+        }
+    }
+    bool read(std::istream& in){
+        if(!(in>>phase)||phase<0||phase>=ScriptClock::cycles(1))return false;
+        for(auto& f:insects){
+            int glow,initial;
+            Point from;
+            if(!(in>>from.x>>from.y>>f.goal.x>>f.goal.y>>f.speed>>f.elapsed>>glow>>f.ticks>>initial)
+               ||from.x<0||from.x>320||from.y<40||from.y>140
+               ||f.goal.x<0||f.goal.x>320||(f.goal.x&1)||f.goal.y<60||f.goal.y>120
+               ||f.speed<6||f.speed>9||f.elapsed<0||f.elapsed>10
+               ||glow<0||glow>int(Glow::Fade)||(initial!=0&&initial!=1))return false;
+            f.glow=Glow(glow);
+            f.initial=initial!=0;
+            if(f.ticks<0||f.ticks>(f.initial?11:6)||(f.initial&&f.glow!=Glow::Hidden)
+               // Al agotarse la espera, LS 202 conserva ambas fases cerca del héroe.
+               ||(!f.ticks&&f.glow!=Glow::Bright&&f.glow!=Glow::Hidden)
+               ||((f.glow==Glow::Dim||f.glow==Glow::Fade)&&f.ticks!=1)
+               ||(f.glow==Glow::Flash&&f.ticks>5))return false;
+            // Diez avances como máximo restauran también los restos de la marcha.
+            f.pos=from;
+            f.leg.begin(from,f.goal,{f.speed,f.speed});
+            for(int i=0;i<f.elapsed;++i)f.pos=f.leg.advance(f.pos);
+        }
+        tracked=true;
+        return true;
     }
     void draw(Screen& screen)const{
         for(auto& f:insects){

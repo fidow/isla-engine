@@ -309,6 +309,7 @@ inline std::string saveGame(const Coast& game){
     }
     if(game.location==Location::Jail)cell.writeLights(out);
     if(game.location==Location::Clearing)game.flags.write(out);
+    if(woods::contains(int(game.location)))game.fireflies.write(out);
     if(game.location==Location::Clearing&&
        (game.hero.pos.x==228||game.screen.camera!=game.clearingCamera))
         out<<" @CLEARING "<<game.screen.camera<<' '<<game.clearingCamera;
@@ -323,6 +324,7 @@ inline std::string saveGame(const Coast& game){
     }
     if(!game.onIsland())game.writeTownOrder(out);
     if(game.townList&&!game.onIsland()&&!departure::onShip(game.location))out<<" @MELEELIST "<<game.townOffset();
+    if(game.initialHead&&Coast::townHeadRoom(game.location))out<<" @HEAD1";
     game.writeCargo(out);
     game.trail.write(out);
     out<<'\n';
@@ -532,6 +534,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             std::string tag;
             if(!(in>>tag)||tag!="@BAR28"||!game->town.readBar(in))return {};
             in>>std::ws;
+            if(!in.eof()&&data.compare(size_t(in.tellg()),7,"@POSE28")==0){
+                int& at=game->town.leadersAt;
+                if(!(in>>tag>>at)||tag!="@POSE28"||at<1||at>game->town.barCycle())return {};
+                in>>std::ws;
+            }
         }
         if(elapsed){
             // Reconstruir el trayecto con la misma cadencia que al guardar.
@@ -1446,6 +1453,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(!(in>>tag)||tag!="@FLAGS"||!game->flags.read(in))return {};
         in>>std::ws;
     }
+    bool savedFireflies=false;
+    if(woods::contains(room)&&version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@FLIES")==0){
+        std::string tag;
+        if(!(in>>tag)||tag!="@FLIES"||!game->fireflies.read(in))return {};
+        savedFireflies=true;
+        in>>std::ws;
+    }
     int savedPan=-1;
     if(room==52&&version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),9,"@CLEARING")==0){
         std::string tag;
@@ -1486,6 +1500,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(aboard||!(in>>tag>>game->townScroll)||tag!="@MELEELIST"||game->townScroll<0||
            game->townScroll!=game->townOffset())return {};
         game->townList=true;
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@HEAD1")==0){
+        std::string tag;
+        if(!(in>>tag)||tag!="@HEAD1"||!Coast::townHeadRoom(Location(room)))return {};
+        game->initialHead=true;
         in>>std::ws;
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@CARGO")==0){
@@ -1571,7 +1591,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==61||c.met||game->visitAtHouse.heard)game->housePath.discovered=true;
     // Las partidas de 0.44 podían terminar justo después de la despedida.
     if(room==70&&game->landing.atlas.home.learned)game->landing.atlas.home.resumeCrew(game->hero);
-    if(woods::contains(room))game->fireflies.enter(room);
+    if(woods::contains(room)&&!savedFireflies)game->fireflies.legacy(room);
     if(room==85){
         if(!game->road.visits)game->enterRoad();
         else if(game->road.count&&(game->barTalk.memory.allTrials()||game->trail.room()))return {};

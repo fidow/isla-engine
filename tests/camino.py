@@ -9,6 +9,20 @@ root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 ink=tuple(vga_bytes(json.loads((assets/'palettes/0085.json').read_bytes())[15]))
 
+def name_ticks(field):
+    return int(field.split('/N:')[1].split('/')[0]) if '/N:' in field else 0
+
+def label(text,left,top):
+    glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+    with Image.open(assets/'fonts/1.png') as sheet:
+        for ch in text:
+            g=glyphs[ch]
+            for j in range(g['h']):
+                for i in range(g['w']):
+                    if sheet.getpixel((g['u']+i,g['v']+j)):
+                        yield left+g['x']+i,top+g['y']+j
+            left+=g['w']
+
 def caption(x,y):
     # SC 24 empieza en la Y elegida y limita el centro a 40–280.
     return speech_pixels('Guybrush',max(40,min(280,x)),y)
@@ -103,9 +117,11 @@ with sync_playwright() as pw:
     page.wait_for_timeout(150)
     loan=save(85).split()
     assert loan[9]=='2' and '/R:4:1:' in loan[-49],loan
+    assert name_ticks(loan[-49])>0,loan[-49]
     check_name(True)
     page.wait_for_timeout(2300)
     check_name(False)
+    assert name_ticks(save(85).split()[-49])==0
     state=initial
     # Partida en la bifurcación, recién terminada la clase.
     state[9]='173'
@@ -146,9 +162,30 @@ with sync_playwright() as pw:
     press('Escape')
     press('Escape')
     snap('road-reply')
-    for _ in range(3):press('8')
+    # Dos réplicas aprendidas más cinco fijas. Los verbos 109/110
+    # corresponden a Q/A. Ni 7 ni 8 actúan sobre la lista.
+    def panel():
+        return frame().crop((0,144,320,200))
+    before=panel()
+    assert before.crop((0,28,16,52)).getbbox() and not before.crop((0,1,16,25)).getbbox()
+    for key in ('7','8','a','q'):
+        press(key)
+        assert (panel().tobytes()==before.tobytes())==(key!='a'),key
+    press('a')
     snap('road-end')
+    after=panel()
+    assert after.crop((0,1,16,25)).getbbox() and not after.crop((0,28,16,52)).getbbox()
+    surrender=json.loads((root/'game/duelos.json').read_bytes())['yieldReply'][0]
+    palette=json.loads((assets/'palettes/0049.json').read_bytes())
+    green=tuple(vga_bytes(palette[2]))
+    expected=set(label(surrender,16,41))
+    actual={(x,y) for y in range(41,49) for x in range(16,320) if after.getpixel((x,y))==green}
+    assert expected==actual,(len(expected),len(actual),errors)
     press('6')
+    snap('road-yield')
+    # El primer ataque genérico perdió el punto y Guybrush retrocedió 16 píxeles.
+    spoken=frame()
+    assert all(spoken.getpixel(p)==tuple(vga_bytes(palette[15])) for p in speech_pixels(surrender,118,41))
     press('Escape')
     check_name(True)
     page.evaluate('holdMap()')
@@ -158,6 +195,8 @@ with sync_playwright() as pw:
     # y el tiempo del menú ya consumen el mismo generador que los insultos.
     assert int(result[-65])&130==130 and int(result[-65]).bit_count() in (2,3) and result[-64]=='130',result
     assert result[3:5]==state[3:5] and result[-61].startswith('1~:2:') and '/R:4:1:' in result[-49],result
+    remaining=name_ticks(result[-49])
+    assert remaining>0,result[-49]
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.evaluate('holdMap()')
@@ -165,8 +204,10 @@ with sync_playwright() as pw:
     page.wait_for_timeout(300)
     page.evaluate("localStorage.removeItem('isla.coast.save')")
     assert save(85).split()==result
+    check_name(True)
     page.evaluate('resumeMap()')
     page.wait_for_timeout(240)
-    assert save(85).split()[-49]!=result[-49]
+    resumed=save(85).split()
+    assert 0<name_ticks(resumed[-49])<remaining,resumed[-49]
     browser.close()
-    print('OK préstamo de mentas, duelo, rótulo temporal de Guybrush y reanudación del mapa')
+    print('OK préstamo, desplazamiento Q/A, retirada, rótulo /N y reanudación del mapa')

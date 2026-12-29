@@ -51,6 +51,80 @@ static void checkMapEntries(bool trace){
                           <<' '<<actor.facing<<' '<<path.path.trail.current<<'\n';
     }
 }
+// Las instantáneas de la copia local aportan los registros justo antes de EN.
+// En la prueba aislada se consume SC 156 antes de reanudar las tareas de la sala.
+static void traceAmbient(){
+    int room,cycles,x,y;
+    unsigned first,second;
+    while(std::cin>>room>>cycles>>first>>second>>x>>y){
+        CHECK((room==52||woods::contains(room))&&cycles>0&&cycles<=10000);
+        ScriptRandom random{first,second};
+        clearing::Flags flags;
+        woods::Fireflies flies;
+        if(room!=52)flies.enter(random);
+        for(int t=0;t<=cycles;++t){
+            if(t){
+                random(233);
+                for(int i=0;i<3;++i){
+                    if(room==52)flags.step(random);
+                    else flies.step({x,y},random);
+                }
+            }
+            std::cout<<t<<' '<<random.first<<' '<<random.second;
+            if(room==52)flags.write(std::cout);
+            else for(auto& f:flies.insects)
+                std::cout<<' '<<f.pos.x<<' '<<f.pos.y<<' '<<f.goal.x<<' '<<f.goal.y<<' '<<f.speed
+                         <<' '<<f.elapsed<<' '<<int(f.glow!=woods::Glow::Hidden);
+            std::cout<<'\n';
+        }
+    }
+}
+static void checkFireflySave(Coast& game){
+    auto visit=loadGame(saveGame(game));
+    CHECK(visit);
+    walk(*visit,{70,87},Location::ForkTrail);
+    auto marker=[](const Coast& g){
+        std::ostringstream stream;
+        g.fireflies.write(stream);return stream.str();
+    };
+    const auto old=saveGame(*visit);
+    auto block=marker(*visit);
+    auto at=old.find(block);
+    CHECK(!block.empty()&&at!=std::string::npos);
+    auto replace=[&](std::string data){
+        return old.substr(0,at)+data+old.substr(at+block.size());
+    };
+    auto legacy=loadGame(replace(""));
+    CHECK(legacy&&saveGame(*legacy)==replace(""));
+    CHECK(legacy->training.record.scriptRandom==visit->training.record.scriptRandom);
+    legacy->step();
+    CHECK(loadGame(saveGame(*legacy))&&!marker(*legacy).empty());
+    for(const char* fields:{"3","-1","1 100 90 200 70 9 10 2 1","0 100 90 200 70 8 11 1 4 0",
+                            "1 100 90 201 70 6 0 0 1 1","1 100 90 200 70 6 0 0 12 1",
+                            "1 100 90 200 70 2 0 0 1 1","1 100 90 200 70 6 0 5 1 1"})
+        CHECK(!loadGame(replace(std::string(" @FLIES ")+fields+" 90 90 80 80 7 3 2 1 0")));
+    // En LF 212 ambas luces pueden esperar junto al jugador con la cuenta a cero.
+    const auto near=replace(" @FLIES 1 114 62 236 106 9 4 0 0 0 161 92 134 76 7 3 0 0 0");
+    auto waiting=loadGame(near);
+    CHECK(waiting&&saveGame(*waiting)==near);
+    for(auto& firefly:waiting->fireflies.insects){
+        CHECK(firefly.glow==woods::Glow::Hidden&&firefly.ticks==0&&!firefly.initial);
+        firefly.blink(firefly.pos);
+        CHECK(firefly.glow==woods::Glow::Hidden&&firefly.ticks==0);
+        firefly.blink({firefly.pos.x+41,firefly.pos.y});
+        CHECK(firefly.glow==woods::Glow::Dim&&firefly.ticks==1);
+    }
+    auto copy=loadGame(old);
+    CHECK(copy);
+    for(int tick=0;tick<150;++tick){
+        if(tick==7||tick==32||tick==74||tick==149)copy=loadGame(saveGame(*visit));
+        CHECK(copy&&saveGame(*copy)==saveGame(*visit));
+        visit->draw();copy->draw();
+        CHECK(visit->screen.pixels==copy->screen.pixels);
+        CHECK(copy->training.record.scriptRandom==visit->training.record.scriptRandom);
+        visit->step();copy->step();
+    }
+}
 static void checkClearingFlags(Coast& game){
     auto saved=saveGame(game);
     auto flags=saved.find(" @FLAGS "),camera=saved.find(" @CLEARING ");
@@ -61,10 +135,12 @@ static void checkClearingFlags(Coast& game){
     auto legacy=replace("");
     CHECK(legacy&&legacy->flags==clearing::Flags{}&&legacy->screen.camera==game.screen.camera);
     CHECK(saveGame(*legacy).find(" @FLAGS ")==std::string::npos);
-    // Las dos primeras esperas son de seis y doce pasos, incluido el ciclo inicial.
-    for(int t=0;t<3;++t)legacy->step();
+    // Con el estado inicial de la prueba aislada se conservan las dos esperas
+    // de seis y doce pasos. En una partida los sorteos usan el reloj compartido.
+    ScriptRandom initial;
+    for(int t=0;t<3;++t)legacy->flags.step(initial);
     CHECK(saveGame(*legacy).find(" @FLAGS 0 3 0 9 3728078728 2663895483 ")!=std::string::npos);
-    for(int t=0;t<6;++t)legacy->step();
+    for(int t=0;t<6;++t)legacy->flags.step(initial);
     CHECK(saveGame(*legacy).find(" @FLAGS 1 9 0 3 905414852 4197935314 ")!=std::string::npos);
     CHECK(replace(" @FLAGS 3 6 0 1 4294967295 1"));
     for(auto fields:{"-1 1 0 1 1 1","4 1 0 1 1 1","0 1 4 1 1 1","0 0 0 1 1 1",
@@ -520,7 +596,8 @@ static void checkRoadCoins(){
 static void checkFireflies(Screen& screen){
     using woods::Glow;
     woods::Fireflies swarm;
-    swarm.enter(201);
+    isla::ScriptRandom draw;
+    swarm.legacy(201);
     auto& insects=swarm.insects;
     CHECK(insects.size()==2);
     auto initial=insects;
@@ -530,7 +607,7 @@ static void checkFireflies(Screen& screen){
     bool moved[2]{},turned[2]{};
     for(int tick=0;tick<600;++tick){
         auto previous=insects;
-        swarm.step({160,110});
+        swarm.step({160,110},draw);
         for(int i=0;i<2;++i){
             const auto& bug=insects[i];
             if(tick%3!=2)CHECK(bug.pos==previous[i].pos&&bug.ticks==previous[i].ticks);
@@ -545,11 +622,11 @@ static void checkFireflies(Screen& screen){
         bug.glow=Glow::Bright;
         bug.ticks=6;
         for(int tick=0;tick<48;++tick){
-            swarm.step({bug.pos.x+40,bug.pos.y-40});
+            swarm.step({bug.pos.x+40,bug.pos.y-40},draw);
             CHECK(bug.glow==Glow::Bright);
         }
         swarm.draw(screen);
-        auto away=[&]{for(int n=0;n<3;++n)swarm.step({bug.pos.x+41,bug.pos.y});};
+        auto away=[&]{for(int n=0;n<3;++n)swarm.step({bug.pos.x+41,bug.pos.y},draw);};
         away();
         CHECK(bug.glow==Glow::Dim);
         for(int tick=0;tick<5;++tick){
@@ -564,7 +641,7 @@ static void checkFireflies(Screen& screen){
         }
     }
     for(auto& bug:insects){bug.glow=Glow::Flash;bug.ticks=1;}
-    swarm.enter(201);
+    swarm.legacy(201);
     for(int i=0;i<2;++i){
         CHECK(insects[i].glow==initial[i].glow&&insects[i].ticks==initial[i].ticks);
         CHECK(insects[i].pos==initial[i].pos&&insects[i].goal==initial[i].goal);
@@ -2172,6 +2249,7 @@ static void cuartoActo(){
     for(int roomId:{59,43,32,83})std::cout<<Finale::venue(roomId).camera()<<'\n';
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--azar-melee"){traceAmbient();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--entradas-melee"){checkMapEntries(true);return 0;}
     checkMapEntries(false);
     if(argc==2&&std::string_view(argv[1])=="--camino-grieta"){crackApproach(true);return 0;}
@@ -2380,6 +2458,7 @@ int main(int argc,char** argv){
     CHECK(loadGame(old));
     walk(game,{300,72},Island);
     CHECK(game.hero.pos==island::approach868&&game.hero.facing==Right);
+    checkFireflySave(game);
     {
         auto map=loadGame(saveGame(game));
         CHECK(map);
@@ -2618,11 +2697,14 @@ int main(int argc,char** argv){
             while(v.active()&&++steps<10000){
                 auto e=v.effect();
                 int index=-1,zero=-1;
-                // Despachador original con el padre en la primera ranura.
+                // Partida VGA, LS 203/204 y 208 antes que 210. LS 207 después.
+                for(auto& text:fortune::lines.at("governor"))CHECK(v.pages.current().text!=text);
                 if(e==Shop::Rise||e==Shop::Sink){
                     int t=e==Shop::Rise?rise++:sink++;
                     int pos=std::clamp(t/3-int(e==Shop::Sink),0,19);
                     CHECK(v.water.pos.y==(e==Shop::Rise?124-pos:105+pos));
+                    CHECK(v.light.pos.y==(e==Shop::Rise?100-pos:81+std::min(t/3,20)));
+                    CHECK(v.water.pose==(e==Shop::Sink&&t>=63?6:7));
                     if((t>=18&&t<30)||(t>=45&&t<57)){
                         constexpr int ink[]={1,9,3,1},black[]={0,1,9,0};
                         int frame=(t>=45?t-45:t-18)/3;
@@ -2641,11 +2723,42 @@ int main(int argc,char** argv){
                 else CHECK(colors[0]==original[zero]&&colors[1]==original[index]&&colors[255]==original[index]);
                 v.step(screen,actor,trials,false,true,seerDraw);
             }
-            CHECK(!v.active()&&rise==75&&sink==78&&appear==(first?0:78)&&vanish==33);
+            CHECK(!v.active()&&rise==72&&sink==75&&appear==(first?0:75)&&vanish==30);
             CHECK(!v.visible&&v.water.pos.y==124&&v.vision==(trials?2:1));
             CHECK((v.returning&&!actor.path.empty()&&actor.path.back()==Point{200,107}));
         };
         checkVision(true,false);checkVision(false,true);checkVision(true,true);
+        // Escape en cada ciclo de LS 203. El vaso termina de subir mientras
+        // el nuevo LS 204 espera. El azul en curso no se recorta.
+        for(int at=0;at<24;++at){
+            Shop v;v.trials=true;v.inside=true;v.predict(true);
+            auto hero=game.hero;hero.pos={300,107};hero.path.clear();
+            auto step=[&]{v.step(screen,hero,true,false,true,seerDraw);};
+            for(int i=0;i<2000&&v.effect()!=Shop::Rise;++i)step();
+            CHECK(v.effect()==Shop::Rise);
+            for(int i=0;i<3*at;++i)step();
+            v.skip();
+            for(int frame=at;frame<49;++frame){
+                CHECK(v.effect()==Shop::Sink);
+                int height=frame<24?std::min(19,frame):std::max(0,43-frame);
+                CHECK(v.water.pos.y==124-height&&v.light.pos.y==101-height-int(frame<24));
+                CHECK(v.water.pose==(frame<44?7:6));
+                CHECK((v.motionFrame()>=0&&v.motionFrame()<20)==(frame<20||(frame>=24&&frame<44)));
+                auto blue=[&](int origin){return frame>=origin&&frame<origin+4;};
+                bool active=(at>=6&&blue(6))||(at>=15&&blue(15))||blue(at+6)||blue(at+(at<18?15:14));
+                CHECK((v.palette(fortune::scene.colors)!=fortune::scene.colors)==active);
+                for(int n=0;n<3;++n)step();
+            }
+            CHECK(v.effect()==Shop::Vanish&&v.vision==1);
+        }
+        {
+            Shop v;v.trials=true;v.inside=true;v.predict(true);
+            auto hero=game.hero;hero.pos={300,107};hero.path.clear();
+            v.skip();
+            for(int i=0;i<75;++i)v.step(screen,hero,true,false,true,seerDraw);
+            CHECK(v.effect()==Shop::Vanish&&v.light.pos.y==121&&v.water.pose==6);
+            v.enter(false,seerDraw);CHECK(v.light.pos.y==101);
+        }
         // 08D4, 0DB2, 0DE1. La segunda anulación pasa a estar vigente tras «¡Socorro!».
         for(int mode=0;mode<3;++mode){
             Shop v;v.trials=true;v.inside=true;v.predict(mode==0);

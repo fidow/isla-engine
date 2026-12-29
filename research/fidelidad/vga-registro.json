@@ -2,7 +2,7 @@
   "casos": {
     "R29": {
       "estado": "I",
-      "nota": "research/partida_web.md"
+      "nota": "research/partida_web_inicio.md"
     },
     "R31": {
       "estado": "I",
@@ -25,16 +25,18 @@
     },
     "R121": {
       "estado": "I",
-      "nota": "research/recorrido_vga.md#carpa-del-circo"
+      "nota": "research/fidelidad/ampliacion-duelos.md"
     },
     "R133": {
       "estado": "I"
     },
     "R145": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/partida_web_taberna.md"
     },
     "R171": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/partida_web_taberna.md"
     },
     "R189": {
       "estado": "I"
@@ -55,19 +57,19 @@
     },
     "L38": {
       "estado": "I",
-      "nota": "research/partida_web.md"
+      "nota": "research/partida_web_inicio.md"
     },
     "L96": {
       "estado": "I",
-      "nota": "research/partida_web.md"
+      "nota": "research/partida_web_inicio.md"
     },
     "L33": {
       "estado": "I",
-      "nota": "research/partida_web.md"
+      "nota": "research/partida_web_inicio.md"
     },
     "L51": {
       "estado": "I",
-      "nota": "research/fidelidad/comparacion-vga.md"
+      "nota": "research/fidelidad/ampliacion-duelos.md"
     },
     "L52": {
       "estado": "I",
@@ -91,15 +93,15 @@
     },
     "L28": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md"
+      "nota": "research/partida_web_taberna.md"
     },
     "L41": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md"
+      "nota": "research/partida_web_taberna.md"
     },
     "R39": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md"
+      "nota": "research/auditoria_comercio.md"
     },
     "R109": {
       "estado": "I",
@@ -118,8 +120,12 @@
       "nota": "research/fidelidad/partidas-vga.md#d006-y-d007--guardián-del-puente"
     },
     "R139": {
-      "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#d006-y-d007--guardián-del-puente"
+      "estado": "C",
+      "original": "research/auditoria_avisos.py",
+      "motor": "research/auditoria_comercio_puente.cpp",
+      "medida": "Boca y aviso sobre el puente, 1.428 ciclos de composición y captura continua de los avisos. Siete barridos parciales se comprobaron contra cada una de las dos imágenes contiguas.",
+      "regresion": "tests/pueblo.cpp",
+      "nota": "research/auditoria_comercio.md"
     },
     "R49": {
       "estado": "C",
@@ -206,7 +212,7 @@
     },
     "R113": {
       "estado": "I",
-      "nota": "research/fidelidad/comparacion-vga.md"
+      "nota": "research/auditoria_comercio.md"
     },
     "L30": {
       "estado": "I",
@@ -218,11 +224,11 @@
     },
     "H-COM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
     },
     "T-OMC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
     },
     "R69": {
       "estado": "I",
@@ -262,15 +268,15 @@
     },
     "R123": {
       "estado": "I",
-      "nota": "research/fidelidad/ciclos-vga.md#compras-y-cartas"
+      "nota": "research/auditoria_comercio.md"
     },
     "R159": {
       "estado": "I",
-      "nota": "research/fidelidad/ciclos-vga.md#compras-y-cartas"
+      "nota": "research/auditoria_comercio.md"
     },
     "R89": {
       "estado": "I",
-      "nota": "research/fidelidad/ciclos-vga.md#compras-y-cartas"
+      "nota": "research/auditoria_comercio.md"
     },
     "R99": {
       "estado": "I",
@@ -278,11 +284,11 @@
     },
     "R103": {
       "estado": "I",
-      "nota": "research/recorrido_vga.md#carpa-del-circo"
+      "nota": "research/fidelidad/ampliacion-duelos.md"
     },
     "R163": {
       "estado": "I",
-      "nota": "research/auditoria_pueblo.md#r163"
+      "nota": "research/auditoria_pueblo.md"
     },
     "R161": {
       "estado": "C",
@@ -313,15 +319,99 @@
     },
     "H-MCO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
     },
     "T-CMO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
     },
     "T-MOC-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+    },
+    "R147": {
+      "estado": "I",
+      "nota": "research/auditoria_pueblo.md"
+    },
+    "L29": {
+      "estado": "I",
+      "nota": "research/auditoria_pueblo.md"
+    },
+    "R107": {
+      "estado": "I",
+      "nota": "research/auditoria_pueblo.md"
+    },
+    "L209": {
+      "estado": "I",
+      "nota": "research/auditoria_comercio.md"
+    },
+    "R143": {
+      "estado": "I",
+      "nota": "research/auditoria_comercio.md"
+    },
+    "R149": {
+      "estado": "I",
+      "nota": "research/auditoria_comercio.md"
+    },
+    "R151": {
+      "estado": "I",
+      "nota": "research/auditoria_comercio.md"
+    },
+    "R37": {
+      "estado": "I",
+      "nota": "research/auditoria_comercio.md"
+    },
+    "R59": {
+      "estado": "C",
+      "original": "research/partida_web_taberna.py",
+      "motor": "research/partida_web_taberna.cpp",
+      "medida": "Coinciden 22 pasos seguidos desde el clic de acceso hasta el umbral y 250 imágenes de la cocina con ocho estados. El objeto 333 cubre el hueco al llevarse la olla.",
+      "regresion": "tests/ruta_otis.hpp",
+      "nota": "research/partida_web_taberna.md"
+    },
+    "R47": {
+      "estado": "C",
+      "original": "research/auditoria_panel_comercio.py",
+      "motor": "research/auditoria_panel_comercio.cpp",
+      "medida": "Se verificaron los cambios al salir de la tienda, los 24 rótulos, 192 clics físicos de borde, 28 paneles y 25.487 píxeles. La primera zancada del bosque se cotejó por separado.",
+      "regresion": "tests/ruta_comercio.hpp",
+      "nota": "research/auditoria_comercio.md"
+    },
+    "H-CMO-continua": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+    },
+    "H-COM-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+    },
+    "H-MOC-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+    },
+    "H-OCM-continua": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+    },
+    "T-CMO-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+    },
+    "T-MCO-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+    },
+    "T-OCM-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+    },
+    "L212": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cola-de-las-luciérnagas"
+    },
+    "R117": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cola-de-las-luciérnagas"
     }
   },
   "fallos": {
@@ -652,8 +742,10 @@
       "casos": [
         "R107"
       ],
-      "estado": "D",
-      "observacion": "El retorno tras los siete parpadeos no respeta la prioridad de las ranuras 1 y 3."
+      "estado": "C",
+      "observacion": "El retorno tras los siete parpadeos no respeta la prioridad de las ranuras 1 y 3.",
+      "comparacion": "research/auditoria_vga_pueblo.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D034": {
       "casos": [
@@ -702,16 +794,20 @@
         "L28",
         "R145"
       ],
-      "estado": "D",
-      "observacion": "El borde de la mesa diagonal queda tapado por las piernas de los tres piratas y difiere en 257 a 309 píxeles."
+      "estado": "C",
+      "observacion": "El borde de la mesa diagonal queda tapado por las piernas de los tres piratas y difiere en 257 a 309 píxeles.",
+      "comparacion": "research/partida_web_taberna.py",
+      "regresion": "tests/taberna.cpp"
     },
     "D040": {
       "casos": [
         "L28",
         "R145"
       ],
-      "estado": "D",
-      "observacion": "La fase de las piernas avanza cada cinco pasos y la cadencia observada es de tres."
+      "estado": "C",
+      "observacion": "La fase de las piernas avanza cada cinco pasos y la cadencia observada es de tres.",
+      "comparacion": "research/partida_web_taberna.py",
+      "regresion": "tests/taberna.cpp"
     },
     "D041": {
       "casos": [
@@ -722,8 +818,10 @@
         "L34",
         "L30"
       ],
-      "estado": "D",
-      "observacion": "Al pararse de espaldas, el protagonista usa la acción de cabeza 1 donde se observa la acción 5."
+      "estado": "C",
+      "observacion": "Al pararse de espaldas, el protagonista usa la acción de cabeza 1 donde se observa la acción 5.",
+      "comparacion": "research/partida_web_taberna.py",
+      "regresion": "tests/taberna.cpp"
     },
     "D042": {
       "casos": [
@@ -799,8 +897,10 @@
         "L29",
         "R147"
       ],
-      "estado": "D",
-      "observacion": "El orden de la esfera, la conversación y el destello de la adivina alarga tres segmentos."
+      "estado": "C",
+      "observacion": "El orden de la esfera, la conversación y el destello de la adivina alarga tres segmentos.",
+      "comparacion": "research/auditoria_adivina.py",
+      "regresion": "tests/isla.cpp"
     },
     "D051": {
       "casos": [
@@ -871,11 +971,13 @@
     },
     "D059": {
       "casos": [
-        "L61",
+        "L209",
         "R143"
       ],
-      "estado": "D",
-      "observacion": "El inicio del barranco al seguir al tendero se proyecta en (111,110) durante la carga y conserva Y=125 en Isla."
+      "estado": "C",
+      "observacion": "El inicio del barranco al seguir al tendero se proyecta en (111,110) durante la carga y conserva Y=125 en Isla.",
+      "comparacion": "research/auditoria_seguimiento.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D060": {
       "casos": [
@@ -904,8 +1006,10 @@
         "L28",
         "R59"
       ],
-      "estado": "D",
-      "observacion": "Antes de entrar a la cocina hay un segundo ajuste de la rampa hasta (592,126) que falta en el recorrido de ida."
+      "estado": "C",
+      "observacion": "Antes de entrar a la cocina hay un segundo ajuste de la rampa hasta (592,126) que falta en el recorrido de ida.",
+      "comparacion": "research/partida_web_taberna.py",
+      "regresion": "tests/ruta_otis.hpp"
     },
     "D063": {
       "casos": [
@@ -921,8 +1025,10 @@
         "L41",
         "R171"
       ],
-      "estado": "D",
-      "observacion": "El vuelo de la gaviota junto a (280,120) se separa un píxel de la trayectoria observada."
+      "estado": "C",
+      "observacion": "El ala de la gaviota al salir del muelle cubre un píxel en (280,120) que debe quedar oculto en el plano 1.",
+      "comparacion": "research/partida_web_taberna.py",
+      "regresion": "tests/taberna.cpp"
     },
     "D065": {
       "casos": [
@@ -945,16 +1051,20 @@
       "casos": [
         "R47"
       ],
-      "estado": "D",
-      "observacion": "El verbo activo conserva otro color y la selección se extiende por los huecos sin texto. La copia usa el índice 2 y los límites de cada rótulo."
+      "estado": "C",
+      "observacion": "El verbo activo conserva otro color y la selección se extiende por los huecos sin texto. La copia usa el índice 2 y los límites de cada rótulo.",
+      "comparacion": "research/auditoria_panel_comercio.py",
+      "regresion": "tests/ruta_comercio.hpp"
     },
     "D068": {
       "casos": [
         "R103",
         "L51"
       ],
-      "estado": "D",
-      "observacion": "En la carpa la respuesta al combinar objetos con los dos hermanos difiere según la orden y la posición."
+      "estado": "C",
+      "observacion": "En la carpa la respuesta al combinar objetos con los dos hermanos difiere según la orden y la posición.",
+      "comparacion": "research/recorrido_vga_carpa.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D069": {
       "casos": [
@@ -962,7 +1072,7 @@
         "L51"
       ],
       "estado": "D",
-      "observacion": "LS 207 espera la lectura de todas las frases y tarda unos 63,8 s hasta la oferta frente a 45,2 s. LS 208 también acorta los saltos."
+      "observacion": "LS 208 ya reproduce 14 saltos y LS 207 las 27 franjas de texto. El retorno tarda 43,67 s frente a 45,14–45,20 s en el perfil 2750, antes tardaba 63,8 s."
     },
     "D070": {
       "casos": [
@@ -993,8 +1103,10 @@
         "L38",
         "R29"
       ],
-      "estado": "D",
-      "observacion": "La hoguera del mirador usa la orientación de frente y recorre cuatro imágenes, una por ciclo. Isla la dibuja hacia la derecha y espera cinco pasos."
+      "estado": "C",
+      "observacion": "La hoguera del mirador usa la orientación de frente y recorre cuatro imágenes, una por ciclo. Isla la dibuja hacia la derecha y espera cinco pasos.",
+      "comparacion": "research/partida_web_inicio.py",
+      "regresion": "tests/mirador.cpp"
     },
     "D074": {
       "casos": [
@@ -1005,7 +1117,8 @@
     },
     "D075": {
       "casos": [
-        "L20"
+        "L130",
+        "R127"
       ],
       "estado": "D",
       "observacion": "La retirada de Herman impide andar mientras que en la copia se recupera el control cuando el personaje aún se marcha."
@@ -1018,6 +1131,89 @@
       ],
       "estado": "D",
       "observacion": "Al cargar desde el menú de usuario se conserva la posición del tema. La copia lo reinicia en cuatro escenas comprobadas, entre ellas la carta y el epílogo."
+    },
+    "D077": {
+      "casos": [
+        "R117",
+        "L212"
+      ],
+      "estado": "D",
+      "observacion": "Al restaurar una partida junto a dos luciérnagas apagadas se rechazaba su espera con contador cero. LS 202 conserva esa fase mientras el personaje está cerca."
+    },
+    "D078": {
+      "casos": [
+        "R33",
+        "L33"
+      ],
+      "estado": "D",
+      "observacion": "En el panel inicial del muelle aparecen 83 píxeles de la etiqueta Lista que no están en la referencia."
+    },
+    "D079": {
+      "casos": [
+        "R113",
+        "L30"
+      ],
+      "estado": "D",
+      "observacion": "En el menú de la tienda faltan las preguntas condicionales sobre limas e insecticida y cambia el orden de las mentas y la maestra."
+    },
+    "D080": {
+      "casos": [
+        "R93",
+        "L135"
+      ],
+      "estado": "D",
+      "observacion": "El invitado de la boda sale hacia la derecha y detiene su paso durante el aviso. La trayectoria original gira en X −25 y muestra el aviso al pasar por X 8."
+    },
+    "D081": {
+      "casos": [
+        "R131",
+        "L45"
+      ],
+      "estado": "D",
+      "observacion": "Las opciones de la iglesia llevan números añadidos y están desplazadas."
+    },
+    "D082": {
+      "casos": [
+        "R71",
+        "R149"
+      ],
+      "estado": "D",
+      "observacion": "En las tomas de audio del cañón AD 30 queda entre 7,15 y 7,20 dB por debajo y AD 10 entre 2,21 y 2,38 dB por encima de los picos del perfil observado."
+    },
+    "D083": {
+      "casos": [
+        "R65",
+        "L20",
+        "L40"
+      ],
+      "estado": "D",
+      "observacion": "Las órdenes de la tinta fuera de la aldea se ejecutan unas tres veces más deprisa. La ruta de 17 desplazamientos se comprime en 17 pasos en vez de ocupar unos 51."
+    },
+    "D084": {
+      "casos": [
+        "R200",
+        "L16"
+      ],
+      "estado": "D",
+      "observacion": "La lectura de notas deja una pose frontal fija en lugar del gesto de apertura, lectura y cierre del traje 68."
+    },
+    "D085": {
+      "casos": [
+        "R31",
+        "L33"
+      ],
+      "estado": "D",
+      "observacion": "Una disolución de entrada al muelle tarda 10 pasos, unos 333 ms. Cuatro recorridos de la referencia dan 6, 9, 8 y 6 refrescos de vídeo, unos 103 ms de media."
+    },
+    "D086": {
+      "casos": [
+        "L38",
+        "R29"
+      ],
+      "estado": "C",
+      "observacion": "En la primera marcha faltaba el ciclo de preparación. Dos poses se prolongaban y las bocas conservaban el reloj de la página anterior.",
+      "comparacion": "research/partida_web_inicio.py",
+      "regresion": "tests/mirador.cpp"
     }
   },
   "internas": {}

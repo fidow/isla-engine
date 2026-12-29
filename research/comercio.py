@@ -356,7 +356,15 @@ def guide(route, crossing=False):
         cpu.reg_write(UC_X86_REG_SP,0xf000)
         cpu.mem_write(0x3f000,pack('<HH'+'h'*len(args),0x7000,0,*args))
         o.run(offset,0x7000,limit=50000)
+    if stage==209 and not crossing:
+        # La carga conserva las zonas de 217 antes de ejecutar EN de 209.
+        prev=json.loads((ROOT/'game/rooms/bosque.json').read_bytes())['217']['areas']
+        for idx in range(len(scene['areas'])):
+            cpu.mem_write(0x42000+1+idx*20+17,bytes([0 if idx in prev else 128]))
     call(0xcae2,x,y)
+    if stage==209 and not crossing:
+        for idx,area in enumerate(scene['areas']):
+            cpu.mem_write(0x42000+1+idx*20+17,bytes([area['flags']]))
     zone=cpu.mem_read(o.DS+0x6f32,1)[0]
     sx,sy=[unpack('<h',cpu.mem_read(o.DS+addr,2))[0] for addr in [0x2eea,0x2efe]]
     if not direct:

@@ -24,7 +24,7 @@ struct InventorySlot {
         return p.x>=(origin.x==261?255:origin.x)&&p.x<end&&p.y>=origin.y&&p.y<origin.y+height;
     }
 };
-struct ActionColors { int verb=2,selected=11,title=3,hover=14,issued=11; };
+struct ActionColors { int verb=2,selected=2,title=3,hover=14,issued=11; };
 struct Actions {
     Verb selected=Verb::Walk;
     Point cursor{-1,-1};
@@ -39,9 +39,14 @@ struct Actions {
         constexpr int x[]={2,48,100};
         return {x[index/4],153+9*(index%4)};
     }
-    static int hit(Point p){
-        if(p.x<0||p.x>=150||p.y<153||p.y>=189)return -1;
-        return (p.x>=100?8:p.x>=48?4:0)+(p.y-153)/9;
+    // SC 22. Los doce rótulos tienen ocho filas activas. La separación
+    // vertical y el espacio al final de cada palabra no admiten clics.
+    using Widths=std::array<int,12>;
+    static constexpr Widths verbWidths{26,36,42,26,18,30,43,18,24,28,47,36};
+    static int hit(Point p,const Widths& widths=verbWidths){
+        if(p.x<2||p.x>=150||p.y<153||p.y>=189||(p.y-153)%9==8)return -1;
+        const int index=(p.x>=100?8:p.x>=48?4:0)+(p.y-153)/9;
+        return p.x-origin(index).x<widths[index]?index:-1;
     }
     std::u32string sentence(std::u32string_view target,std::u32string_view item={},std::u32string_view link={})const{
         std::u32string line=verbs[int(selected)].label;
@@ -60,9 +65,10 @@ struct Actions {
     }
     void drawCommand(Screen& screen,std::u32string_view title,ActionColors colors={},
                      std::optional<Verb> hint={})const{
+        const int hover=hit(cursor);
         for(int i=0;i<12;++i){
             auto& btn=verbs[i];
-            screen.label(btn.label,origin(i),hit(cursor)==i?colors.hover:hint==btn.verb?14:selected==btn.verb?colors.selected:colors.verb);
+            screen.label(btn.label,origin(i),hover==i?colors.hover:hint==btn.verb?14:selected==btn.verb?colors.selected:colors.verb);
         }
         if(!issued.empty())title=issued;
         screen.label(title,{(320-screen.textWidth(title))/2,144},issued.empty()?colors.title:colors.issued);
