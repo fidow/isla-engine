@@ -87,6 +87,18 @@
     "R39": {
       "estado": "I",
       "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "R109": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#d017--regreso-del-retrato-al-acantilado"
+    },
+    "L70": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#d017--regreso-del-retrato-al-acantilado"
+    },
+    "R23": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
     }
   },
   "fallos": {
@@ -233,8 +245,10 @@
         "L70",
         "R109"
       ],
-      "estado": "D",
-      "observacion": "Al volver del primer plano se omite la entrada que guarda la cabeza y retrasa la entrega del control."
+      "estado": "C",
+      "observacion": "Al volver del primer plano se omite la entrada que guarda la cabeza y retrasa la entrega del control.",
+      "comparacion": "research/fidelidad/partidas-vga.md#d017--regreso-del-retrato-al-acantilado",
+      "regresion": "tests/debug.cpp"
     },
     "D018": {
       "casos": [
@@ -265,8 +279,10 @@
         "L70",
         "R109"
       ],
-      "estado": "D",
-      "observacion": "Al proyectar la diagonal del suelo (143, 119), el guion elegía la zona 2 en lugar de la 9."
+      "estado": "C",
+      "observacion": "Al proyectar la diagonal del suelo (143, 119), el guion elegía la zona 2 en lugar de la 9.",
+      "comparacion": "research/fidelidad/partidas-vga.md#d021--posición-exacta-en-una-rampa",
+      "regresion": "research/auditoria_final_suelo.py"
     },
     "D022": {
       "casos": [
@@ -283,6 +299,24 @@
       ],
       "estado": "D",
       "observacion": "Al volver de la cocina se omite el ajuste final del suelo a (592, 126) con la zona 10 cerrada."
+    },
+    "D024": {
+      "casos": [
+        "L72",
+        "L77",
+        "R105",
+        "R200"
+      ],
+      "estado": "D",
+      "observacion": "Al entrar al camarote faltan siete ciclos de marcha y la orientación termina hacia la izquierda en vez de hacia el frente."
+    },
+    "D025": {
+      "casos": [
+        "L33",
+        "R29"
+      ],
+      "estado": "D",
+      "observacion": "La marcha al llegar por primera vez al muelle arranca con la velocidad de LS 202 antes de tiempo."
     }
   },
   "internas": {}

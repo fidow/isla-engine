@@ -2,8 +2,9 @@
 
 Se omiten el intercambio de recursos, los textos y la cámara de carga. El
 planificador, getActorCostume, getActorWalkBox, animateCostume(245),
-WaitForActor y B81C se ejecutan en la copia. tests/debug.cpp verifica en
-el motor los mismos intervalos y el bloqueo de las órdenes y del guardado.
+WaitForActor y B81C se ejecutan en la copia. Las duraciones de SC 137
+aislado excluyen EN 70 y LS 200. Para el tiempo hasta recuperar el
+control véase auditoria_final_navegante.py y tests/debug.cpp.
 """
 from functools import lru_cache
 import json
@@ -116,7 +117,7 @@ def check():
         require((108, 0x55) not in events, events)
         events, _ = measure(137, 1, zone)
         require((108, 0x55) not in events and events[137, 0xc4f] == 24, events)
-    print('Zonas 8, 9 y 12. Sin cambio de traje, SC 137 recupera el control en 24 pasos')
+    print('Zonas 8, 9 y 12. SC 137 aislado, 24 pasos con las manos libres y sin cambio de traje')
     for face, delay in enumerate((0,3,6,6)):
         draw, after = measure(107, face)
         stow, end = measure(108, face)
@@ -132,7 +133,7 @@ def check():
                 require(events[137,0xc42] == events[137,0xc4f] == steps, events)
                 require(((108, 0x55) in events) != held, events)
     print('SC 107 y 108. Giro de 0, 3, 6 y 6 pasos antes de los 12 de sacar o los 3 de guardar')
-    print('SC 137. 16 regresos, 21 pasos con la cabeza en la mano y 27 o 30 si la saca al hablar')
+    print('SC 137 sin EN 70. 16 muestras, 21 pasos con la cabeza en la mano y 27 o 30 si la saca al hablar')
     print('En la otra asignación de ranuras, SC 108 termina tres pasos antes para el padre')
 
 

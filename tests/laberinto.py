@@ -169,8 +169,7 @@ with sync_playwright() as pw:
     for answer in '22':
         key(answer)
         key('Escape')
-    key('u')
-    tap(166,193)
+    # Al volver al acantilado LS 200 ya ha guardado la cabeza.
     tap(85,193)
     before=snap('collar-antes',debug=True)
     key('u')

@@ -142,10 +142,14 @@ struct Landing {
             default:break;
         }
     }
-    void skip(){
-        if(atlas.navigatorTalk.portrait&&atlas.navigatorTalk.pendingReply>=0)
-            atlas.navigatorTalk.advance(text);
-        if(!atlas.navigatorTalk.active)atlas.navigatorTalk.closeView();
+    void skip(Actor& hero){
+        auto& nav=atlas.navigatorTalk;
+        if(nav.portrait&&nav.pendingReply>=0)nav.advance(text);
+        if(!nav.active){
+            if((nav.portrait&&!nav.examining)||atlas.caves.returnTicks)
+                atlas.caves.returnFromPortrait(hero,true);
+            nav.closeView();
+        }
         if(atlas.caves.searchTicks)atlas.caves.putAway();
         selectedItem=0;
         if(atlas.tribe.phase==VillageVisit::WaitGift)atlas.tribe.clock=isla::ScriptClock::delay(1200);

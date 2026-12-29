@@ -3308,7 +3308,7 @@ public:
                 landing.atlas.tribe.putBackTool(hero,landing.text);
             else if(landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide)
                 landing.atlas.tribe.delivery.skip(hero,landing.text);
-            else landing.skip();
+            else landing.skip(hero);
             return;
         }
         if(crossing.busy()){advancePassage(true);return;}

@@ -4107,12 +4107,46 @@ int main(int argc,char** argv){
         nav.memory=nav.Met|nav.Asked;
         nav.pleas=4;nav.portrait=true;nav.handover=nav.classAt-1;
         run(1);
-        int wait=equipped?21:facing==lookout::Left?27:30;
-        if(nav.portrait||!nav.allowed()||!m.equipped||m.returnTicks!=wait)return 909;
-        run(wait-1);
+        int turn=facing==lookout::Left?0:!equipped||facing==lookout::Right?3:6;
+        int wait=(equipped?57:60)+turn;
+        if(nav.portrait||!nav.allowed()||!m.equipped||m.returnTicks!=wait||m.stowDelay!=45)return 909;
+        run(11);
+        if(m.freezesScripts())return 919;
+        run(1);
+        if(!m.freezesScripts())return 920;
+        run(32+turn);
+        if(!m.equipped||m.guidePose(island->location,island->hero)==10)return 912;
+        run(1);
+        if(m.searchPose()!=10||island->hero.facing!=(facing==lookout::Left?lookout::Left:lookout::Right))return 913;
+        run(3);
+        if(m.equipped||m.searchPose()||m.freezesScripts())return 914;
+        run(wait-49-turn);
         if(!island->landing.controlsBusy()||!saveGame(*island).empty())return 910;
         run(1);
-        if(island->landing.controlsBusy()||m.equipped!=equipped||saveGame(*island).empty())return 911;
+        if(island->landing.controlsBusy()||m.equipped||saveGame(*island).empty())return 911;
+    }
+    {
+        const auto& map=lookout::departure::cliff::scene.map;
+        auto at=[&](isla::Point p,int expected){
+            auto projected=isla::scriptFloor(map,p);
+            return projected.area==expected&&projected.point==p;
+        };
+        // Extremos, mitad y prolongación de la rampa 9. El extremo derecho
+        // coincide con el inicio de la 12 y CAE2 recorre las áreas al revés.
+        if(!at({130,125},9)||!at({143,119},9)||!at({156,113},12))return 922;
+        if(isla::scriptFloor(map,{117,131}).area==9||isla::scriptFloor(map,{169,107}).area==9)return 923;
+    }
+    for(bool equipped:{false,true})for(auto point:{isla::Point{72,78},isla::Point{143,119},isla::Point{156,113}}){
+        island=create(destinations[CliffStart]);
+        auto& m=island->landing.atlas.caves;
+        island->hero.pos=point;
+        m.equipped=equipped;
+        m.returnFromPortrait(island->hero);
+        if(m.returnTicks!=(equipped?54:24)||m.stowDelay)return 915;
+        run(12);
+        if(m.freezesScripts()!=equipped)return 921;
+        run(m.returnTicks);
+        if(island->landing.controlsBusy()||m.equipped!=equipped)return 916;
     }
     // LS 204. Toda la franja de cada respuesta se puede pulsar, incluso en los extremos.
     for(bool last:{false,true}){
@@ -4165,6 +4199,12 @@ int main(int argc,char** argv){
         if(nav.pleas!=2||nav.threats!=2||nav.allowed())return 198;
         speak();reply(route);reply(route);
         if(!nav.allowed()||nav.active||nav.worn)return 199;
+        auto& m=island->landing.atlas.caves;
+        if(m.equipped||m.handlingGuide())return 917;
+        // Volver a sacarla para comprobar el rechazo de llevar ambas cosas.
+        island->key('u');island->click({166,193});
+        run(m.turnTicks+12);
+        if(!m.equipped)return 918;
         if(!inventoryPage(4))return 572;
         island->key('u');island->click({166,157});
         if(nav.worn||island->landing.text.empty())return 200;

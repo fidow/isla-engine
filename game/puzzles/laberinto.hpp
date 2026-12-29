@@ -191,6 +191,14 @@ struct Catacombs {
     bool collarWarning=false;
     int returnTicks=0;
     bool handlingGuide()const{return collarWarning||stowDelay||searchTicks||handTicks||returnTicks;}
+    bool freezesScripts()const{
+        // SC 107/108 y LS 200 dejan SC 156 en estado 130 durante el giro,
+        // los cambios de traje y la espera anterior a guardar la cabeza.
+        if(handTicks)return true;
+        if(!returnTicks||!equipped)return false;
+        int delay=stowDelay?stowDelay:returnTicks-Clock::cycles(3);
+        return delay>0&&delay<=Clock::delay(60);
+    }
     void putAway(){
         turn={};equipped=collarWarning=false;headPose=headTick=0;strideTick=-1;watchHall=false;
         hintDelay=stowDelay=searchTicks=handTicks=turnTicks=0;
@@ -205,7 +213,7 @@ struct Catacombs {
         explained=true;hintDelay=0;
     }
     static bool restricted(Point pos){
-        int area=nearest(cliff::scene.map,pos).area;
+        int area=scriptFloor(cliff::scene.map,pos).area;
         return area==8||area==9||area==12;
     }
     // SC 107 y 108 omiten la orden 245 al mirar a la izquierda. Al mirar
@@ -213,19 +221,28 @@ struct Catacombs {
     static constexpr int guideTurn(Direction facing){
         return Clock::cycles(facing==Left?0:facing==Right?1:2);
     }
-    void returnFromPortrait(Actor& hero){
-        // SC 137, 0C28–0C4F. El permiso ya está concedido, pero siguen
-        // pendientes el seguimiento de cámara y, en su caso, SC 108.
-        returnTicks=Clock::cycles(1)+Clock::delay(30);
-        if(equipped)return;
-        if(!restricted(hero.pos)){
-            // Al hablar con las manos libres, SC 107 se ejecutó al entrar.
-            equipped=true;
-            if(hero.facing!=Left)hero.facing=Right;
-            stowDelay=returnTicks;
-            returnTicks+=guideTurn(hero.facing)+putTime;
+    void returnFromPortrait(Actor& hero,bool skip=false){
+        // SC 137, 0C0A–0C4F. EN 70 arranca LS 200 si sigue activo el bit 426.
+        // Durante el retraso de LS 200 y la maniobra de SC 108 el padre se congela.
+        constexpr int storage=Clock::cycles(4)+Clock::delay(60);
+        if(restricted(hero.pos)){
+            // Las zonas 8, 9 y 12 impiden tanto sacar como guardar la cabeza.
+            returnTicks=skip?0:equipped?storage+Clock::cycles(3):Clock::delay(30)+Clock::cycles(2);
+            return;
         }
-        returnTicks+=Clock::cycles(1); // El padre vuelve a consultar al hijo.
+        if(skip){
+            if(hero.facing!=Left)hero.facing=Right;
+            putAway();
+            returnTicks=0;
+            return;
+        }
+        // SC 107 la sacó antes del retrato si íbamos con las manos libres.
+        // En ese caso SC 137 comprueba una segunda llamada a SC 108.
+        int extra=equipped?0:Clock::cycles(1);
+        if(!equipped&&hero.facing!=Left)hero.facing=Right;
+        equipped=true;
+        stowDelay=storage;
+        returnTicks=storage+guideTurn(hero.facing)+putTime+Clock::cycles(3)+extra;
     }
     void readyGuide(Dialogue& text){
         if(collarWarning)VillageVisit::say(text,"navigatorCollar");

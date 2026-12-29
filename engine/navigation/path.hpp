@@ -44,7 +44,17 @@ inline Projection projectToFloor(const WalkMap& map,Point p,int only){
             double distance=distance2(projected,p);
             if(distance<best.distance)best={projected,i,distance};
         }
-        if(pos!=neg)return {p,i,0};
+        // D2A2 exige el mismo sentido de los cuatro lados en los guiones.
+        if(script?pos&&!neg:pos!=neg)return {p,i,0};
+        // D17A acepta los puntos interiores de una rampa de ancho cero
+        // antes del redondeo de CE06. La prolongación queda fuera.
+        if(script&&!pos&&!neg){
+            for(int j=0;j<4;++j){
+                Point a=corners[j],b=corners[(j+1)%4];
+                if(p.x>=std::min(a.x,b.x)&&p.x<=std::max(a.x,b.x)&&
+                   p.y>=std::min(a.y,b.y)&&p.y<=std::max(a.y,b.y))return {p,i,0};
+            }
+        }
         if(script&&best.distance==0)return best;
     }
     return best;

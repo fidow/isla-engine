@@ -63,3 +63,21 @@ python -B research/espuma.py "$bin/prueba_isla.exe"
 ```
 
 En estos comandos, `$bin` designa la carpeta de pruebas compiladas. Pasaron 667 muestras del tramo final, 5.040 celdas de selección, 823 ciclos de pose y 9.438 píxeles de voz y contorno. Cada ensayo acredita los campos que evalúa.
+
+### D017 · Regreso del retrato al acantilado
+
+El ensayo histórico de [SC 137 aislado](../contraste_final_navegante.py) daba 21, 27 o 30 pasos al excluir la entrada del acantilado. [El nuevo ensayo](../auditoria_final_navegante.py) ejecuta EX 86, EN 70, SC 17, la cámara, la proyección al suelo y las llamadas a SC 108. Las 160 variantes combinan cinco puntos, estado inicial en mano o libre, cuatro asignaciones de guion y cuatro orientaciones. En el acantilado se guarda la cabeza tras el retrato aunque ya se llevase al hablar. Se recupera el control en 57, 60, 63 o 63 pasos si se llevaba y 60, 63, 63 o 63 al sacarla para hablar. En las zonas 8, 9 y 12 conserva su estado inicial y tarda 54 o 24 pasos. Se comprueba la congelación de SC 156 y la reactivación de los verbos.
+
+El [ensayo nativo](../../tests/debug.cpp) verifica la pose, el momento del guardado y el bloqueo y retorno del control de juego. El ensayo del original omite la conversación intermedia y el dibujo del retrato. El tiempo de carga física y los fotogramas de la transición siguen abiertos.
+
+### D021 · Posición exacta en una rampa
+
+En la diagonal de (130, 125) a (156, 113), el punto (143, 119) pertenece a la zona 9. Isla lo reasignaba a la 2 al redondear dos veces. [La comparación de CAE2](../auditoria_final_suelo.py) con [scriptFloor](../../engine/navigation/path.hpp) pasó de 53 discrepancias a cero sobre 6.670 puntos de 241 rampas en 43 salas. Se incluyen 482 extremos, 482 prolongaciones exteriores y 5.706 puntos interiores. La comparación del guion conserva la orientación de los polígonos, las rampas de anchura cero y la prioridad de las zonas en sus extremos compartidos.
+
+```powershell
+cl /nologo /std:c++20 /utf-8 /EHsc /I. research/auditoria_final_suelo.cpp /Fobuild/suelo.obj /Febuild/suelo.exe
+python -B research/auditoria_final_suelo.py build/suelo.exe
+python -B research/auditoria_final_navegante.py
+python -B research/contraste_final_navegante.py
+& "$bin/prueba_debug.exe"
+```
