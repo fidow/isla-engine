@@ -6,6 +6,7 @@ import io
 import json
 from time import monotonic
 from playwright.sync_api import sync_playwright
+from reloj_vga import comprobar_recarga, instalar_reloj
 from tipografia import speech_pixels
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -62,6 +63,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':670,'height':590})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
@@ -179,11 +181,7 @@ with sync_playwright() as pw:
     snap('estate-foyer')
     press('p');click(215,75)
     data=wait(53,lambda d:d[yard+4]=='1')
-    page.reload()
-    page.wait_for_function("!document.querySelector('#load').disabled")
-    page.click('#load')
-    page.wait_for_timeout(600)
-    assert save(53).split()==data
+    comprobar_recarga(page,data)
     snap('estate-vase')
     click(91-int(data[3])+160 if int(data[3])>160 else 91,75)
     wait(36,lambda d:d[yard+2]=='1')

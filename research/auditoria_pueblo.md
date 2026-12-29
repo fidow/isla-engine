@@ -62,13 +62,15 @@ SC 156 altera la semilla con la que se elige el apellido y las rutas de los pece
 
 ## Recorrido del programa original
 
-[La ruta de la mansión y la cárcel](ruta_vga_otis.py) entra con los duelos y el tesoro resueltos, pero antes de dormir a los perros. La ejecución continua enlaza los dos asaltos, menta, pastel, lima, interrogatorio, inmersión, secuestro, carta, pollo y liberación de Otis. [El registro](auditoria_vga_pueblo.py) usa las entradas de ratón y teclado. Guarda localmente los estados, el reloj VAR 11, ranuras, poses, posiciones, frases, semilla y extremos PCM por cuadro. Las instantáneas de la máquina sirven para tomar rutas alternativas. El guardado del propio juego requiere una comprobación separada.
+[La ruta de la mansión y la cárcel](ruta_vga_otis.py) entra con los duelos y el tesoro resueltos, pero antes de dormir a los perros. La ejecución continua enlaza los dos asaltos, menta, pastel, lima, interrogatorio, inmersión, secuestro, carta, pollo y liberación de Otis. [El registro](auditoria_vga_pueblo.py) usa las entradas de ratón y teclado. Guarda localmente los estados, el reloj VAR 11, ranuras, poses, posiciones, frases, semilla y extremos PCM por cuadro. Las instantáneas de la máquina sirven para tomar rutas alternativas. [El guardado con F5](auditoria_sonido_rutas.md#r201) se comprobó por separado.
 
 La repetición de referencia con el núcleo y la configuración de [Partida](partida_vga.py) produjo 125.785 cuadros de salida y 17.171 muestras de VAR 11. Una lectura durante la ejecución puede caer entre dos instrucciones y una repetición puede cambiar unos pocos cuadros. Los recuentos de muestras son observaciones de esa sesión. Las comparaciones de ciclos usan el planificador o la evolución completa de los contadores.
 
 ## R51
 
 **Comparado en partida.** Al llevar la jarra 375 a Otis, se activan SC 67, LS 204 y las tres instancias de LS 207 de la cárcel. La [medición de la mezcla](auditoria_sonido.md#mezcla-en-partida) registra el efecto 47 junto a la voz y los movimientos. En la cocina se recogieron también la señal de LS 215 y la transición de 48 a 67. El audio medido procede de la salida digital del núcleo. El decaimiento de una tarjeta física sigue sin grabación.
+
+El caso `jarra` repite la entrada de la cárcel con Usar en lugar de Dar. En la cerradura derecha se midieron 227 muestras de SC 67. La rata salió de la sala, Guybrush quedó en (194,120) y el bit 76 siguió a cero. La misma jarra sobre Otis produjo 203 muestras de SC 67 y 448 de LS 208. El bit 76 pasó a uno y Guybrush quedó en (125,136). En ambas ramas desapareció la jarra y el bit 532 siguió a cero.
 
 ## R53
 
@@ -84,6 +86,10 @@ La repetición de referencia con el núcleo y la configuración de [Partida](par
 
 **Corregido.** En el retrato de Elaine, LF 23, LS 200 ocupa la ranura 1 y SC 116 la 3. En las siete activaciones de la conversación se reanuda el padre en cuanto termina el hijo. Las dos primeras se observaron durante el interrogatorio y las otras cinco tras la primera respuesta. El orden de ranuras y [el reloj del original](reloj_pueblo.py) dan diez ciclos por parpadeo. [La animación de Isla](../game/cinematics/gobernadora.hpp) esperaba 33 pasos y ahora espera 30. [La prueba](../tests/pueblo.cpp) verifica la vuelta a la réplica sin recortar la pausa de la sonrisa. El tiempo de lectura antes de elegir una opción depende del jugador.
 
+**Las cinco defensas se han jugado en la copia VGA.** El caso [`elaine`](auditoria_vga_pueblo.py) recorre las cuatro filas de la pregunta de Fester y las cuatro de cada uno de los tres menús del retrato. En cada partida se pulsa siempre el mismo número. La cuarta defensa depende de la variable 199. Con la explicación de los jefes, su valor es 1. El caso `paseo` entra directamente en la cocina, recoge el casco, pasa por el circo y vuelve del bosque con la flor. Tras la entrega de las mentas y la lima se llega a la pregunta con la variable a cero y la cuarta fila cambia. Se compararon, por tanto, cinco defensas y las doce réplicas del retrato. Se observaron **35 activaciones** de LS 200 y cinco regresos a (365,131) con el control restituido.
+
+En las cinco defensas SC 156 permanece activo durante la respuesta y la risa de Fester. En LS 212, 0508, ya figura en estado 130. Se reanuda al cargar el retrato. [La prueba de Chromium](../tests/gobernadora.py) observa en cada defensa las imágenes 954, 955, 956, 955 y 954. Con incrementos de 25 ms la primera presentación de la siguiente línea se detecta en 1.025 o 1.050 ms, tras diez ciclos y la orden inicial de pasar página.
+
 ## R137
 
 **Comparado con ambas despedidas.** El recorrido continuo da la jarra sin pacto. La variante `pacto` visita antes la cárcel, anuncia el rapto y ofrece liberar a Otis a cambio de su incorporación. La entrada vuelve al mapa para realizar el mismo trayecto con las jarras y activar SC 67. En ambos casos se recogieron cinco jarras, se llenó 373 y se pasó el contenido a 374 y luego a 375.
@@ -95,16 +101,19 @@ La repetición de referencia con el núcleo y la configuración de [Partida](par
 
 La primera rama continúa con LS 208 hasta sumar 653 muestras y 16 mensajes, con Guybrush en (125,136) al final. La segunda añade la burla, la protesta y la confianza en la palabra de Otis y termina en (128,127). Se mantiene la diferencia de [las ramas de Isla](../tests/grog.py) con Guybrush, la rata y Otis en ejecución. La prueba observa los valores del bit 532 antes y después de ambas fugas. No generaliza esa observación a escrituras indirectas de otros guiones.
 
+**Suspensión de SC 156.** En 022F de SC 67 termina una secuencia y en 0238 o al encadenar LS 208 empieza la siguiente. Una lectura durante la transición puede encontrar el valor 2 en la ranura. La ejecución sigue sin una cesión entre esas órdenes. Una nueva medición a fin de ciclo confirmó la suspensión tanto en la huida de la rata como en la de Otis. [La regresión](../tests/otis.cpp) conserva la suspensión a ambos lados de la bifurcación, durante la primera charla con Otis y en las réplicas al anunciar el rapto. Los breves intervalos de SC 2 al preparar órdenes no se han medido por separado en todas las combinaciones.
+
 ## R147
 
 **Corregido y contrastado.** En las consultas anteriores y posteriores a las tres pruebas, LS 210 se ejecuta en el hueco 3. La esfera y el verde toman el hueco 1. Los azules toman el 4 o el 5. Con ese orden, [la sonda de ranuras](reloj_pueblo.py) y la ejecución de [las tres consultas](auditoria_vga_pueblo.py) sitúan el ascenso en 24 ciclos, el descenso antes del verde en 25 y la espera hasta continuar después del verde en cuatro. Las pausas completas de primera desaparición, reaparición y cierre dan 29, 25 y 35 ciclos. Se conservan los dos destellos azules por movimiento en los ciclos 6 y 15.
 
 - **Vídeo de la esfera.** Se midieron 439 cuadros con guiones de efecto activos en la primera lectura previa a las pruebas, 441 en la lectura completa y 472 en el regreso. En las tres se registraron las elevaciones de los actores 4 y 12, la visibilidad de la adivina y del objeto 400, una huella por imagen de la escena y los colores al cambiar de paleta. Los 20, 20 y 24 pares de colores completos siguen respectivamente las secuencias de [LS 207 y 208](vudu.py). En el barrido del índice cero también se observan imágenes parciales de tres colores. La comparación de pares excluye esos barridos intermedios.
 - **Escape.** Se repitió la pulsación en 24 momentos distintos del ascenso. LS 204 espera a que acabe LS 203 y los destellos iniciados continúan. La variable 293 queda en 1 y el protagonista vuelve a (200,107). El [motor](../game/rooms/vudu.hpp) separa ahora la marcha de la esfera del reloj de la paleta. [La prueba de Isla](../tests/isla.cpp#L2560) recorre las 24 fases del salto y verifica posición, pose, máscara del objeto y color. El regreso posterior completa la lectura final.
+- **Escape en el regreso.** El caso `retorno` pulsa Escape en 0DB9, 0DBC y 0DDD. En esos tres puntos, incluido el grito de socorro, se activa el descenso, 293 pasa a 2 y la adivina se retira. En 0E0A, 0EED, 0F51 y en 24 instantes del ascenso iniciado en 0EF6 se ve la despedida breve. La adivina permanece en la sala, 293 vuelve a cero y no se inicia el descenso. LS 203 termina el ascenso de los actores 4 y 12 con elevaciones 0 y 25 y pose 7 del agua. Las 30 interrupciones devuelven el control en (200,107). La prueba de Isla recorre también los 24 instantes del segundo ascenso.
 - **Texto de regreso.** En 0E0C, la línea sobre la Gobernadora se sustituye por la réplica en 0E78 o 0EB0 dentro de la misma ejecución de LS 210. No hay WaitForMessage entre las dos impresiones. Las dos páginas que prolongaban la consulta en Isla se retiraron de la cola de presentación.
 - **Trajes.** Se separaron el torso, la boca y los brazos de la adivina y se sincronizaron el agua y el resplandor con el reloj de guion. [La traza](auditoria_adivina.cpp) envía las órdenes de una lectura completa al [dibujante del original](auditoria_adivina.py). Coinciden los índices de capa en 1.234 ciclos del traje 15, 1.234 del 30 y 1.232 del 76, con 6.179, 2.468 y 3.696 celdas dibujadas, respectivamente. Esta prueba contrasta las celdas para las mismas órdenes. Las órdenes y su momento en la partida se revisan aparte.
 
-No se atribuye al motor la fase eléctrica exacta del barrido de paleta. Las huellas continuas permiten localizar cada imagen de la copia en los tres recorridos y en los 24 ensayos del primer ascenso.
+No se atribuye al motor la fase eléctrica exacta del barrido de paleta. Las huellas continuas permiten localizar cada imagen de la copia en los tres recorridos y los 54 ensayos de interrupción.
 
 ## R153
 
@@ -113,6 +122,8 @@ No se atribuye al motor la fase eléctrica exacta del barrido de paleta. Las hue
 ## R155
 
 **Comparado en partida.** El patio tiene inicialmente cinco LS 202 en los huecos 5, 6, 7, 8 y 10. En la rama de la carne con pétalo se observan 110 muestras con los cinco y después quedan dormidos. La rama `perros` entrega la carne sin flor desde la misma entrada. Se midieron 46 muestras con los cinco guiones antes de la comida y 73 tras reanudarlos en las mismas ranuras. La transición de sus capas se contrasta en [la sonda de los retardos](contraste_pueblo.py). El instante del reinicio se puede medir en la sesión actual. Las partidas antiguas que carecen de ese dato siguen sin permitir reconstruirlo.
+
+OC 475 mantiene a SC 156 suspendido mientras LS 201 alimenta a los perros. Se midieron 60 muestras con la carne sola y 89 con el pétalo. Al presentar el cartel ya se ha reanudado el guion.
 
 ## R157
 
@@ -132,7 +143,15 @@ No se atribuye al motor la fase eléctrica exacta del barrido de paleta. Las hue
 
 **Verificado en partida.** Se han cruzado el muelle y las dos calles en ambos sentidos durante los dos robos y el traslado de grog. En la ruta del crédito, [el pagaré](ruta_vga_pagare.py) se obtiene observando los cambios de orientación del tendero con LS 201 activo. La secuencia de esta partida es de 4, 2, 3 y 3 movimientos alternos. Los giros de reinicio quedan fuera del recuento. El comprobante 411 y la vuelta a la sala 85 se verifican en la propia ruta.
 
-**Límites.** Los pasos anteriores no fuerzan la aparición natural del peatón de la sala 33. Se mantienen los [límites del muelle](fidelidad/cierre-pueblo.md#r200) sobre reanudación exacta de música y orden histórico de la cocción y el pétalo en partidas que carecen del dato.
+**Recarga de la música.** En el muelle se guardó con F5 mientras sonaba 117. Se esperó a oír 118 antes de recuperar la partida. La copia reinició 117. [La prueba de sonido](auditoria_sonido_rutas.md#r201) contrasta esta misma operación en la interfaz de Isla. El método interno de restauración conserva el cursor para las pruebas que reproducen la ejecución paso a paso.
+
+**Límites.** Los pasos anteriores no fuerzan la aparición natural del peatón de la sala 33. Se mantiene el [límite del muelle](fidelidad/cierre-pueblo.md#r200) sobre el orden histórico de la cocción y el pétalo en partidas que carecen del dato.
+
+## Regresiones web de Isla
+
+[El reloj de la prueba](../tests/reloj_vga.py) permite recuperar la partida y guardarla sin avanzar la simulación entre ambas operaciones. Se retira primero el registro anterior del navegador para que una lectura antigua no pueda pasar la prueba. Se compara el estado completo, incluidas las palabras del generador y la fase de SC 156, en [la cárcel](../tests/carcel.py), [la mansión](../tests/mansion.py), [el despacho](../tests/despacho.py) y [el retrato](../tests/gobernadora.py).
+
+[La prueba de la calle alta](../tests/calle_alta.py) elige la vigésima salida de la secuencia de SC 47 con el callejón libre. Quedan doce pasos antes de que el actor 8 comience su recorrido de la tienda a la iglesia. El guardado confirma el trayecto 5 a 4. Se comprueban las dos aperturas y la restauración de la fachada. [La espalda en la salida de la iglesia](../tests/salida_iglesia.py) se localiza con los valores RGB resultantes del DAC VGA. [El inventario](../tests/pueblo.py) comprueba por separado la fase de las burbujas de cocina y el orden de los objetos.
 
 ## Reproducción del contraste de ciclos
 
@@ -159,10 +178,15 @@ $ruta = "build/vga-pueblo/recorrido"
 python -B -X utf8 $sonda recorrido build/partidas/fin_tesoro_mapa.estado
 python -B -X utf8 $sonda perros "$ruta/perros.estado"
 python -B -X utf8 $sonda esfera "$ruta/pollo.estado"
+python -B -X utf8 $sonda retorno "build/vga-pueblo/esfera/tras_escapar.estado"
+python -B -X utf8 $sonda elaine "$ruta/segundo_robo.estado"
+python -B -X utf8 $sonda paseo build/partidas/bar.estado
+python -B -X utf8 $sonda elaine build/vga-pueblo/paseo/segundo_robo.estado --salida build/alternativa
 python -B -X utf8 $sonda agua "$ruta/entrada_42.estado" --sonda "$build/auditoria_pueblo.exe"
 python -B -X utf8 $sonda escalera "$ruta/agua.estado"
 python -B -X utf8 $sonda iglesia build/partidas/continuo_alterna.estado --sonda "$build/auditoria_pueblo.exe"
 python -B -X utf8 $sonda pacto "$ruta/fin_inmersion.estado"
+python -B -X utf8 $sonda jarra "$ruta/otis_grog.estado"
 python -B -X utf8 $sonda sheriff build/partidas/fin_tesoro_mapa.estado
 python -B -X utf8 $sonda primera build/partidas/continuo_alterna.estado
 python -B -X utf8 $sonda callejon build/partidas/continuo_alterna.estado

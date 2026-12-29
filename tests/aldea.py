@@ -121,7 +121,15 @@ with sync_playwright() as pw:
     key('g')
     tap(165,174)
     tap(141,116)
-    snap('aldea-gracias',debug=True)
+    # LS 205 tarda 30 pasos en pasar el ídolo. Esc durante ese gesto no
+    # puede adelantar una réplica que aún no ha comenzado.
+    thanks=json.loads((root/'game/dialogues/playa.json').read_bytes())['villageThanks']
+    patterns=[speech_pattern(phrase,141,14) for phrase in thanks[:4]]
+    for _ in range(24):
+        reply=snap('aldea-gracias',debug=True)
+        if any(all(reply.getpixel(p)==(ink if v==1 else outline) for p,v in pattern.items())
+               for pattern in patterns):break
+    else:raise AssertionError('No se vio la aceptación del ídolo')
     key('Escape')
     page.wait_for_timeout(500)
     tap(1,135)

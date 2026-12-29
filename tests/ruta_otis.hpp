@@ -44,15 +44,16 @@ static void rutaOtis(Recorrido& r){
     go(310,100);
     r.check(g.location==L::Street,"Llegar a la calle baja con el grog");
     go(5,130);go(10,125);
-    pour(1);
     go(160-g.screen.camera,72);
     r.check(g.location==L::HighStreet,"Subir al pueblo con el grog");
+    pour(1);
     for(int i=0;i<5&&g.screen.camera>455;++i)go(18,115);
-    pour(2);
     go(462-g.screen.camera,66);
     r.check(g.location==L::Jail,"Entrar en la cárcel con el grog");
-    r.click(170,182);go(77,95);
+    r.click(170,173);go(77,95);
     r.check(mugs.otisFree&&!mugs.ratFree,"Disolver la cerradura de Otis");
+    r.check(mugs.state(376)==lookout::grog::State::Empty&&mugs.state(377)==lookout::grog::State::Empty,
+            "Conservar las dos últimas jarras tras los dos trasvases de la ruta VGA");
     for(int i=0;i<5000&&g.prison.active();++i)r.step();
     r.check(!g.prison.active(),"Terminar la conversación con Otis");
     go(265,95);

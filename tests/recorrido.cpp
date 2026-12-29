@@ -92,7 +92,7 @@ struct Recorrido {
                 check(!choices.empty()&&choices.size()<10,"Faltan respuestas a Herman");
                 key(char('0'+choices.size()));
             }
-            if(!landing.busy()&&g.hero.path.empty()&&!landing.gap.boarding&&!g.town.busy()&&!g.highArch.moving
+            if(!(g.followsIsland()&&g.followCamera.moved)&&!landing.busy()&&g.hero.path.empty()&&!landing.gap.boarding&&!g.town.busy()&&!g.highArch.moving
                &&!g.shop.door.active()&&!g.voodoo.door.active()&&!g.service.crossing){
                 dibujar();return;
             }
@@ -386,35 +386,26 @@ static void rutaFinal(Recorrido& r){
 static void rutaTripulacion(Recorrido& r,std::string_view order){
     using L=lookout::Location;
     auto& g=r.g;
+    // La ruta VGA recoge el pollo antes de volver al mapa, también si Otis
+    // o Carla son los primeros. Así se puede comparar la bolsa en fin_inmersion.
+    r.check(g.location==L::Dock&&g.plunge.hasLetter,"Muelle con la carta de Elaine");
+    for(int i=0;i<6&&g.screen.camera<688;++i){r.click(305,138);r.run(190);}
+    r.click(309,96);r.run(240);
+    r.click(5,130);r.run(240);r.click(10,125);r.run(240);
+    rutaPollo(r);
+    rutaSalirDelPueblo(r);
+    r.check(g.location==L::Island&&g.voodoo.chicken,"Mapa con el pollo antes del primer recluta");
     unsigned crew=0;
     for(char recruit:order){
-        if(g.location==L::Island&&(recruit=='O'||(recruit=='M'&&!g.voodoo.chicken))){
+        if(recruit=='O'){
             r.melee(66,124);r.run(180);
             for(int i=0;i<5&&g.screen.camera<510;++i){r.click(305,138);r.run(240);}
-        }
-        if(recruit=='O'){
             rutaOtis(r);
+            rutaSalirDelPueblo(r);
         }else if(recruit=='C'){
-            if(g.location==L::Dock){
-                for(int i=0;i<8&&g.screen.camera>0;++i){r.click(10,137);r.run(240);}
-                r.click(15,75);r.run(480);
-                r.check(g.location==L::Lookout,"Subir al mirador con la carta");
-                r.click(300,72);r.run(500);
-            }
             rutaReclutarCarla(r);
         }else{
-            if(!g.voodoo.chicken){
-                for(int i=0;i<6&&g.screen.camera<688;++i){r.click(305,138);r.run(190);}
-                r.click(309,96);r.run(240);
-                r.click(5,130);r.run(240);r.click(10,125);r.run(240);
-                rutaPollo(r);
-                rutaSalirDelPueblo(r);
-            }
             rutaMeathook(r);
-        }
-        if(g.location==L::Street){
-            if(!g.voodoo.chicken)rutaPollo(r);
-            rutaSalirDelPueblo(r);
         }
         crew|=recruit=='C'?1u:recruit=='M'?2u:4u;
         auto members=[](const lookout::Coast& game){

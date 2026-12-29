@@ -10,19 +10,19 @@ Ampliación de [la revisión anterior](fidelidad/cierre-sonidos.md) para R45, R5
 
 **R53, R59, R198 y R200 · Corregido.** Los efectos de la cocina estaban demasiado altos. También se midió el exceso lejos de la cocina. Por ejemplo, el primer segundo de AD 47 en la cárcel daba −22,53 dBFS en Isla y −25,13 en la copia. La [ganancia de los efectos](../engine/audio/effects.hpp) pasa de 0,25 a 0,25/√2, una reducción de 3,01 dB. La ganancia del reproductor de música se conserva. Los valores anteriores de [medidas.md](fidelidad/medidas.md#efectos) son históricos.
 
-Cada columna de pico usa el máximo del RMS de ventanas consecutivas de 1/300 s, 160 muestras estéreo o 147 mono. Se cuenta desde la primera marca de ocupación del recurso. En las tomas repetidas se usa la mediana. Se conservan el mínimo, la mediana y el máximo de [la captura de referencia](auditoria_sonido_partida.json). En el tablón se descartan ventanas con otra orden cercana. Para AD 67 se excluye también el primer segundo tras un golpe o aleteo, pues el sonido puede continuar aunque deje de cambiar la marca. Las pruebas de [nivel](../tests/efectos.cpp) emplean tolerancias entre 1 y 2 dB.
+Cada columna de pico usa el máximo del RMS de ventanas consecutivas de 1/300 s, 160 muestras estéreo o 147 mono. Se cuenta desde la primera marca de ocupación del recurso. En las tomas repetidas se usa la mediana. Se conservan el mínimo, la mediana y el máximo de [la captura de referencia](auditoria_sonido_partida.json). En el tablón se descartan ventanas con otra orden cercana. Para AD 67 se excluye también el primer segundo tras un golpe o aleteo, pues el sonido puede continuar aunque deje de cambiar la marca. La tabla incorpora la [calibración de las voces](auditoria_sonido_rutas.md#r198). Las pruebas de [nivel](../tests/efectos.cpp) emplean tolerancias de 0,5 a 2 dB.
 
 | Recurso y acción | Intervalo en ms | Pico de la copia en dBFS | Pico de Isla en dBFS | RMS de la copia e Isla en dBFS |
 |---|---:|---:|---:|---:|
-| 2, abrir el bar cinco veces | 0–1.000 | −17,47 | −18,45 | −31,25 / −32,00 |
-| 3, cerrarlo cinco veces | 0–1.000 | −17,04 | −16,81 | −27,13 / −27,18 |
-| 7, cuatro grupos de giros de la caja | 0–150 | −26,63 | −27,33 | −39,89 / −37,92 |
-| 28, vapor al añadir la canela | 0–1.000 | −10,81 | −9,36 | −16,61 / −16,49 |
-| 47, grog en la reja de la cárcel | 0–1.000 | −20,78 | −21,23 | −25,13 / −25,54 |
-| 48, llenar la jarra | 0–1.000 | −21,77 | −23,50 | −22,97 / −24,09 |
-| 67, hervor | 10–60 | −35,76 | −35,65 | — |
-| 69, golpe de tablón | 10–60 | −16,39 | −16,48 | — |
-| 70, aleteo | 200–250 | −27,21 | −27,74 | — |
+| 2, abrir el bar cinco veces | 0–1.000 | −17,47 | −18,44 | −31,25 / −32,14 |
+| 3, cerrarlo cinco veces | 0–1.000 | −17,04 | −17,13 | −27,13 / −26,78 |
+| 7, cuatro grupos de giros de la caja | 0–150 | −26,63 | −27,04 | −39,89 / −39,70 |
+| 28, vapor al añadir la canela | 0–1.000 | −10,81 | −11,50 | −16,61 / −16,66 |
+| 47, grog en la reja de la cárcel | 0–1.000 | −20,78 | −21,14 | −25,13 / −25,58 |
+| 48, llenar la jarra | 0–1.000 | −21,77 | −22,02 | −22,97 / −23,46 |
+| 67, hervor | 10–60 | −35,80 | −35,63 | — |
+| 69, golpe de tablón | 10–60 | −16,39 | −17,06 | — |
+| 70, aleteo | 200–250 | −27,21 | −27,86 | — |
 
 **R51 · Medición directa con diferencia.** En la [ruta de Otis](ruta_vga_otis.py) AD 47 estuvo marcado 1.298,40 ms. La ventana con RMS superior a 0,0003 abarcó de 46,67 a 1.316,67 ms frente a 6,67–1.260 en Isla. La cola observada en esa partida llega unos 18 ms después de caer la marca. Es compatible con la liberación antes del corte programado tras 45 pasos. Desde la misma instantánea se eligió Usar la jarra 375 con la segunda celda, objeto 415. Se verificaron los bits 134 activo y 76 inactivo. AD 47 estuvo marcado 1.284,13 ms. Hubo señal entre 23,33 y 1.383,33 ms y el mismo RMS de −25,13 dBFS en el primer segundo. La siguieron AD 2 y 3 con picos RMS de −17,42 y −17,04 dBFS. La señal medida corresponde al conjunto de la escena. El tiempo posterior a la marca de 47 incluye la respuesta digital del mezclador.
 
@@ -34,7 +34,7 @@ Cada columna de pico usa el máximo del RMS de ventanas consecutivas de 1/300 s,
 
 **R59, R197 y R200 · Corregido.** En la [entrada a la cocina](ruta_vga_inicio.py), SC 156 ocupa la ranura 2, con contador de programa 5. Sortea un entero de 0 a 232 y cede una vez por ciclo. En la copia en reposo LS 201 ocupa la ranura 5. Primero se consume el sorteo global y después, si toca, LS 201 ordena AD 67 y sortea la demora entre 3, 6, 9, 12 y 15 pasos. El [reloj de la escena](../game/rooms/costa.hpp) y [el hervor](../game/rooms/cocina.hpp) usan ahora los mismos dos registros.
 
-La sonda lee una vez ambos registros y la espera inicial de LS 201. En adelante compara en cada ciclo el valor de los dos registros, la demora y el estado de AD 67. **Los 600 ciclos coincidieron, con 200 inicios**. Duraron 61.267,02 ms en la captura y 60.000 ms nominales en Isla. Sobre 0,0001 por muestra, la mediana de la anchura del hervor fue 84,06 ms frente a 84,44. El RMS mediano por ciclo fue −37,86 frente a −37,27 dBFS. En tres ejecuciones consecutivas coincidieron los 200 inicios y la mediana de 84,06 ms. La duración de cada toma estuvo entre 61.267,02 y 61.281,29 ms.
+La sonda lee una vez ambos registros y la espera inicial de LS 201. En adelante compara en cada ciclo el valor de los dos registros, la demora y el estado de AD 67. **Los 600 ciclos coincidieron, con 200 inicios**. Duraron 61.267,02 ms en la captura y 60.000 ms nominales en Isla. Sobre 0,0001 por muestra, la mediana de la anchura del hervor fue 84,06 ms frente a 84,51. El RMS mediano por ciclo fue −37,84 frente a −37,37 dBFS. En tres ejecuciones consecutivas coincidieron los 200 inicios y la mediana de 84,06 ms. La duración de cada toma estuvo entre 61.267,02 y 61.281,29 ms.
 
 | Ranura observada en el tablón | Guion | Efecto en el orden de ejecución |
 |---:|---|---|
@@ -73,7 +73,7 @@ En el sentido contrario, tras desactivarse AD 101 cambió la sala a los 42,79 ms
 
 **R198 · Coincide en las órdenes.** La [sonda de control](auditoria_sonido.py) exige los resultados siguientes antes de emitir las mediciones.
 
-- Al variar las respuestas de las tres detecciones, el despachador elige 0, 1, 2, 2, 3, 3, 3 y 3. Al fijar las tarjetas 0 a 4 se alcanzan respectivamente las entradas 1191B, 11922, 1213C, 12AFD y 139C9 en la imagen de prueba. En la partida se observaron la tarjeta 3 y la variable 48 igual a 3.
+- Al variar las respuestas de las tres detecciones, el despachador elige 0, 1, 2, 2, 3, 3, 3 y 3. Al fijar las tarjetas 0 a 4 se alcanzan respectivamente las entradas 1191B, 11922, 1213C, 12AFD y 139C9 en la imagen de prueba. En la partida se observaron la tarjeta 3 y la variable 48 igual a 3 antes de la [recarga de F5](auditoria_sonido_rutas.md#r201).
 - SC 1 asigna las 19 variables de [temas](temas.json) en las cinco configuraciones. Normaliza 2 a 3 y en la rama 4 añade 50. Las 73 órdenes identificadas generan 310 ensayos directos y 220 con consulta de recurso, al variar la tarjeta y las marcas 0, 1, 128 y 129. EN 85 consulta el 114 antes de pedir el 112 en AD.
 - Otros 160 casos de EN 28 varían el regreso, el número de pruebas, la tarjeta y la marca del tema. Otros 60 de EN 58 varían la tarjeta, la marca y la presencia de SC 64 suspendido. Se ejecuta el fragmento responsable de la decisión y se omiten las operaciones gráficas ajenas a ella.
 - La cola admite diez peticiones, las vacía de atrás hacia delante y elimina las pendientes del mismo recurso al pararlo. Hay cinco pruebas de orden, cancelación y capacidad. En 26 cruces de música y efectos se confirma que el efecto se descarta durante la partitura y que solo vuelve ante una nueva petición. Se cruzan AD 101 con 67, 69 y 70, AD 103 con 2, AD 117 y 118 con 17 a 20, y AD 115 con 28 en ambos órdenes.
@@ -83,9 +83,9 @@ En el sentido contrario, tras desactivarse AD 101 cambió la sala a los 42,79 ms
 
 **R198 y R201 · Diferencias pendientes de síntesis.** La [tabla](auditoria_sonido.csv) conserva dos ensayos del mismo flujo de escrituras. En `opl` se aplican todas las de una interrupción a la misma muestra. En `buffered` se usa la cola de escritura del modelo OPL, que puede distinguir la desactivación y el nuevo ataque de una voz. El código de la copia en 131A0–131B7 intercala dos bucles de espera entre escrituras. La sonda no reproduce la duración de cada instrucción de la CPU física.
 
-Las columnas `first` y `last` del CSV son índices de ventana desde cero, ambos inclusive. Se exige RMS superior al mayor entre 0,0003 y el 1 % del máximo de cada serie. `correlation` compara las envolventes RMS. En la vía inmediata, en 65 de 70 efectos la primera ventana difiere a lo sumo en una unidad. La última queda dentro de ese margen en 17 de 70 y ambos extremos en 15 de 70. La correlación mediana es 0,928. El modelo OPL aislado tiene otra escala de salida. El RMS de Isla queda 3,53 dB por encima en la mediana, de modo que la calibración de volumen se ha hecho contra la mezcla de partida.
+Las columnas `first` y `last` del CSV son índices de ventana desde cero, ambos inclusive. Se exige RMS superior al mayor entre 0,0003 y el 1 % del máximo de cada serie. `correlation` compara las envolventes RMS. En la vía inmediata, en 65 de 70 efectos la primera ventana difiere a lo sumo en una unidad. La última queda dentro de ese margen en 22 de 70 y ambos extremos en 22 de 70. La correlación mediana es 0,923. El modelo OPL aislado tiene otra escala de salida. El RMS de Isla queda 3,48 dB por encima en la mediana, de modo que la calibración de volumen se ha hecho contra la mezcla de partida.
 
-Con el búfer la correlación mediana sigue en 0,928, pero AD 15 pasa de 0,591 a 0,993. Su última ventana pasa de 73 a 598, igual que en Isla. En 51 y 56 el último índice cambia de 518 a 191 frente a 192 en Isla. En 66 la correlación sube de 0,204 a 0,481 y sigue siendo baja. El contraste con ambos relojes impide atribuir todo el desvío de las colas al motor. Quedan por separar los tiempos de escritura de la respuesta de cada envolvente. Las observaciones de [R73, R105, R129, R133, R135 y R165](fidelidad/cierre-sonidos.md) conservan sus propios límites. La prueba aislada de un efecto y los cruces de AD 117 y 118 no acreditan el sonido de toda una escena. Siguen fuera de esta medición la latencia de altavoces, las tarjetas físicas, el resultado acústico de las ramas RO y WA y las salidas de cada plataforma.
+Con el búfer la correlación mediana es 0,949. AD 15 pasa de 0,612 a 0,997. Su última ventana pasa de 73 a 598, igual que en Isla. En 51 y 56 el último índice cambia de 518 a 191 frente a 192 en Isla. En 66 la correlación sube de 0,090 a 0,930. En el tablón 69 queda en 0,795 y 0,867 frente a 0,942 y 0,966 de la medición anterior. La comprobación de su pico en partida mantiene la tolerancia de 1 dB. El contraste con ambos relojes impide atribuir todo el desvío de las colas al motor. Quedan por separar los tiempos de escritura de la respuesta de cada envolvente. La [segunda medición](auditoria_sonido_rutas.md) contrasta el arranque, la cartela, el barco, las recargas, el muelle y el final en ejecución completa. La prueba aislada de un efecto y los cruces de AD 117 y 118 no acreditan el sonido de toda una escena. Siguen fuera de esta medición la latencia de altavoces, las tarjetas físicas, el resultado acústico de las ramas RO y WA y las salidas de cada plataforma.
 
 ## Reproducción
 

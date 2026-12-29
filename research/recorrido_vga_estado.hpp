@@ -97,12 +97,7 @@ struct InspectorRecorridoVga {
         auto add=[&](int id){if(id)out<<comma()<<id;};
         if(g.onIsland()){
             if(weddingRoom(g.location)){
-                if(g.landing.atlas.wedding.finale.active()){
-                    for(const auto& entry:g.inventorySlots())add(entry.id);
-                }else{
-                    if(g.purse.balance)add(497);
-                    if(g.landing.atlas.home.bottle)add(783);
-                }
+                for(const auto& entry:g.inventorySlots())add(entry.id);
             }else for(const auto& entry:g.islandEntries())add(entry.id);
         }else if(g.aboard()){
             for(const auto& entry:g.packedCargo())add(entry.id);

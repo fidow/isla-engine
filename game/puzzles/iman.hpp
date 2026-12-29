@@ -57,7 +57,7 @@ struct MagnetPuzzle {
         }
         return nullptr;
     }
-    void click(Point p,L l,bool secondary,Actor& h,Actions& actions,int& pending,Verb& order,int& item){
+    void click(Point p,L l,bool secondary,Actor& h,Actions& actions,int& pending,Verb& order,int& item,auto&& walk){
         auto o=hit(l,p);
         order=actions.selected;actions.selected=Verb::Walk;
         if(!o||secondary||(order!=Verb::Use&&order!=Verb::Give))item=0;
@@ -74,7 +74,7 @@ struct MagnetPuzzle {
             }
         }
         if(l==L::CaptainRoom)walkCabin(h,p,o?o->facing:-1);
-        else h.walk(findRoom(int(l))->map,p);
+        else walk(p,o?o->facing:-1);
     }
     void finish(Actor& h,L& l,int id,Verb verb,int item,Dialogue& d){
         bool look=verb==Verb::Look,take=verb==Verb::Take,walk=verb==Verb::Walk||verb==Verb::Use;

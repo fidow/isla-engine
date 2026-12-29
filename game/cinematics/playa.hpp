@@ -38,8 +38,9 @@ struct Landing {
     }
     bool mintsGiven=false;
     int mintTicks=0;
-    int giftTicks=0,hermanItem=0;
-    bool beforeReply()const{return giftTicks||mintTicks||atlas.fortHint;}
+    int giftTicks=0,hermanItem=0,keyTicks=0;
+    bool waitingForKey=false;
+    bool beforeReply()const{return giftTicks||mintTicks||keyTicks||atlas.fortHint;}
     // SC 93. Las ofertas sin intercambio dejan la propiedad intacta.
     void offerHerman(Actor& hero,Location room){
         if(room==Location::Pond&&selectedItem==583){
@@ -49,11 +50,31 @@ struct Landing {
             for(auto& obj:pond::scene.objects)if(obj.id==583)atlas.walk(hero,room,obj.approach);
             return;
         }
+        if(remoteBeach(room)){
+            // SC 2, 00BE. Dar a un actor exige acercarse antes de SC 93.
+            // El destino en la playa está a 36 píxeles por el lado de llegada.
+            auto target=atlas.visitor.pos;
+            target.x+=hero.pos.x<target.x?-36:36;
+            pending=7;order=Verb::Give;
+            auto& motion=atlas.entryWalk.emplace();
+            motion.reset(hero,*findRoom(int(room)));
+            motion.go(hero,atlas.terrain(room),target);
+            return;
+        }
+        beginHermanGift(hero,room);
+    }
+    void beginHermanGift(Actor& hero,Location room){
         hermanItem=selectedItem;selectedItem=pending=0;hero.path.clear();
         bool village=room==Location::Village;
         hero.facing=village||hero.pos.x<atlas.visitor.pos.x?Right:Left;
         if(!village){
             atlas.visitor.facing=hero.facing==Left?Right:Left;
+            // SC 2, 00F2. OC 312 tiene su propia entrada Dar, previa a SC 93.
+            if(hermanItem==312){
+                hermanItem=0;
+                VillageVisit::say(text,"neck017A");
+                return;
+            }
             atlas.visitor.phase=HermanVisit::GiftReply;
         }
         giftTicks=isla::ScriptClock::cycles(4);
@@ -64,10 +85,11 @@ struct Landing {
         if(item==321&&atlas.tribe.picker){
             if(room==Location::Village)atlas.tribe.exchange(text);
             else{
-                auto& visitor=atlas.visitor;
-                visitor.phase=HermanVisit::Conversation;
-                visitor.talk.active=false;visitor.talk.key=visitor.talk.immediateExit=true;
-                for(int i=0;i<5;++i)VillageVisit::say(text,"villageExchange",i<3?7:0,i);
+                // SC 93, 0033–00BE. El recogedor desaparece al comenzar
+                // la respuesta. Tras ella hay dos ciclos antes de recibir 277.
+                atlas.tribe.picker=false;
+                waitingForKey=true;
+                for(int i=0;i<3;++i)VillageVisit::say(text,"villageExchange",7,i);
             }
             return;
         }
@@ -188,7 +210,7 @@ struct Landing {
             selectedItem=0;return;
         }
         if(where==Location::Crack){gap.click(p,secondary,hero,actions);return;}
-        if(where==Location::Grove){visit.click(p,secondary,hero,actions,text,pending);return;}
+        if(where==Location::Grove){visit.click(p,secondary,hero,actions,text,pending,order);return;}
         if(mapRegion(where)){
             auto obj=atlas.hit(where,p,gap);
             if(!gap.rowing){
@@ -231,19 +253,40 @@ struct Landing {
         }
         if(int button=Actions::hit(p);button>=0){selectedItem=0;actions.selected=verbs[button].verb;return;}
         if(p.y>=144)return;
+        // SC 2 retoma la orden un ciclo después del reposo. Si ya está
+        // mirando al destino, se espera además el ciclo de la propia orden.
+        auto waitForArrival=[&]{
+            if(!pending)return;
+            remoteTicks=atlas.entryWalk&&atlas.entryWalk->moving(hero)?
+                isla::ScriptClock::cycles(1)+1:isla::ScriptClock::cycles(2);
+            // OC 746, 0074. La pasarela espera un ciclo tras iniciar SC 108.
+            if(where==Location::Cliff&&pending>=746&&pending<=748&&(order==Verb::Walk||order==Verb::Use))
+                remoteTicks+=isla::ScriptClock::cycles(1);
+        };
+        auto walkChosen=[&](Point goal,int facing){
+            atlas.walkOnFoot(hero,where,goal,facing);
+            waitForArrival();
+        };
         if(Catacombs::here(where)){
-            atlas.caves.click(p,where,hero,pending,order,actions,secondary,atlas.home.bottle);return;
+            atlas.caves.click(p,where,hero,pending,order,actions,secondary,atlas.home.bottle,
+                              where==Location::Cliff?&atlas.onFoot(hero,where):nullptr);
+            if(where==Location::Cliff){
+                if(pending&&pending!=745&&order==Verb::Look)atlas.cancelEntry(hero);
+                else waitForArrival();
+            }
+            return;
         }
         if(FeatherPuzzle::here(where)){
-            atlas.cargo.click({p.x+camera,p.y},where,secondary,hero,actions,pending,order,selectedItem);
+            atlas.cargo.click({p.x+camera,p.y},where,secondary,actions,pending,order,selectedItem,walkChosen);
             if(secondary&&pending==784&&atlas.magnet.hatch)order=Verb::Close;
             return;
         }
         if(MagnetPuzzle::here(where)){
-            atlas.magnet.click(p,where,secondary,hero,actions,pending,order,selectedItem);return;
+            atlas.magnet.click(p,where,secondary,hero,actions,pending,order,selectedItem,walkChosen);
+            return;
         }
         if(where==Location::GhostDeck){
-            atlas.ghosts.click({p.x+camera,p.y},secondary,hero,actions,pending,order);
+            atlas.ghosts.click({p.x+camera,p.y},secondary,actions,pending,order,walkChosen);
             if(order!=Verb::Use||pending!=803)selectedItem=0;
             return;
         }
@@ -256,7 +299,9 @@ struct Landing {
             selectedItem=0;
             actions.selected=Verb::Walk;
             if(obj)pending=obj->id;
-            atlas.walkOnFoot(hero,where,obj?obj->approach:p,obj&&obj->id==149?obj->facing:-1);
+            bool local=where!=Location::Plaza;
+            atlas.walkOnFoot(hero,where,obj?obj->approach:p,obj&&(local||obj->id==149)?obj->facing:-1);
+            if(local)waitForArrival();
             return;
         }
         if(VillageVisit::here(where)){
@@ -269,7 +314,8 @@ struct Landing {
             if(!recipient&&!(obj&&order==Verb::Use&&selectedItem==88))selectedItem=0;
             actions.selected=Verb::Walk;
             if(obj)pending=obj->id;
-            atlas.walkOnFoot(hero,where,obj?obj->approach:p);
+            atlas.walkOnFoot(hero,where,obj?obj->approach:p,obj?obj->facing:-1);
+            waitForArrival();
             return;
         }
         if(where!=Location::Beach){
@@ -294,14 +340,15 @@ struct Landing {
                     else order=islandVerb(obj->id,order);
                 }
                 if(obj->interactAtDistance){
-                    pending=obj->id;hero.path.clear();
+                    pending=obj->id;hero.path.clear();atlas.cancelEntry(hero);
                     remoteTicks=isla::ScriptClock::cycles(1); // SC 2, 02BB.
                     return;
                 }
                 if(order==Verb::Use&&selectedItem==88)pending=obj->id;
                 if(order==Verb::Walk||(order==Verb::Use&&(selectedItem==843||Atlas::staircase(obj->id)))||obj->id==291||obj->id==248||obj->id==249||obj->id==123||obj->id==127||obj->id==582||obj->id==584||obj->id==163||obj->id==295||obj->id==842||obj->id==843||obj->id==844||obj->id==846||obj->id==848||obj->id==191||obj->id==192||obj->id==583||obj->id==194||obj->id==572||obj->id==18||obj->id==293||obj->id==296||obj->id==297)pending=obj->id;
             }
-            atlas.walk(hero,where,obj?obj->approach:p);
+            atlas.walkOnFoot(hero,where,obj?obj->approach:p,obj?obj->facing:-1);
+            waitForArrival();
             return;
         }
         auto obj=hit(p,camera);
@@ -313,7 +360,8 @@ struct Landing {
         }
         Point goal{p.x+camera,p.y};
         if(obj&&pending!=269)goal=obj->approach;
-        hero.walk(beach::scene.map,goal);
+        atlas.walkOnFoot(hero,where,goal,obj&&pending!=269?obj->facing:-1);
+        waitForArrival();
     }
     // OC 88 delega el verbo en el destino. SC 2 recoge los objetos
     // de clase 7 antes de repetir la orden y corta reenvíos recíprocos.
@@ -350,6 +398,14 @@ struct Landing {
     }
     void finish(Actor& hero,Location& where,bool mode4=false){
         int id=pending;pending=0;
+        if(id==7&&order==Verb::Give&&remoteBeach(where)){
+            auto& guest=atlas.visitor;
+            auto dx=std::abs(guest.pos.x-hero.pos.x),dy=std::abs(guest.pos.y-hero.pos.y);
+            if(selectedItem&&guest.phase==HermanVisit::Remain&&std::max(dx,dy)<=40)
+                beginHermanGift(hero,where);
+            else selectedItem=0;
+            return;
+        }
         if(order==Verb::Use&&(selectedItem==88||gateItem==88)&&
            (where==Location::Beach||Atlas::handles(where)||PlazaGate::here(where)||VillageVisit::here(where))){
             selectedItem=gateItem=0;
@@ -478,6 +534,7 @@ struct Landing {
         }else if(id==2){
             where=Location::Grove;visit.enter(hero,atlas.caves.pick(2)!=0);
         }else if(id==279||id==280){
+            if(order!=Verb::Walk){refusal(text,order);return;}
             where=Location::Jungle;visit.leave(hero);
         }else if(id==26||id==27){
             visit.exitMap();
@@ -586,7 +643,24 @@ struct Landing {
             }
             return;
         }
+        if(keyTicks){
+            ++hero.tick;
+            if(!--keyTicks){
+                hero.pose=hero.tick=0;
+                atlas.tribe.key=true;
+                auto& visitor=atlas.visitor;
+                visitor.phase=HermanVisit::Conversation;
+                visitor.talk.active=false;visitor.talk.key=visitor.talk.immediateExit=true;
+                for(int i=3;i<5;++i)VillageVisit::say(text,"villageExchange",0,i);
+            }
+            return;
+        }
         ++tick;text.step();
+        if(waitingForKey&&text.empty()){
+            waitingForKey=false;
+            hero.pose=10;hero.tick=0;keyTicks=isla::ScriptClock::cycles(2);
+            return;
+        }
         if(atlas.fortHint&&!--atlas.fortHint)CrackPuzzle::say(text,"fortPath");
         if(stage==Flight){
             if(tick%SeaFlight::cycle==0&&!flight.advance(tick/SeaFlight::cycle))enter(Title);
@@ -714,9 +788,15 @@ struct Landing {
                 else if(where==Location::Maze){
                     atlas.caves.stepMaze(hero,pending);
                     if(atlas.caves.walking(hero)||atlas.caves.crossing(pending))break;
-                }else if((where==Location::Plaza||where==Location::Village)&&atlas.entryWalk){
+                }else if(remoteBeach(where)&&pending==7&&atlas.entryWalk){
                     auto& motion=*atlas.entryWalk;
-                    motion.step(hero,where==Location::Village?village::scene:plaza::scene,atlas.terrain(where));
+                    motion.step(hero,*findRoom(int(where)),atlas.terrain(where));
+                    if(motion.moving(hero))break;
+                    atlas.cancelEntry(hero);
+                }else if(atlas.entryWalk){
+                    auto& motion=*atlas.entryWalk;
+                    motion.step(hero,*findRoom(int(where)),atlas.terrain(where));
+                    if(motion.approach.turnTicks)break;
                     if(!motion.moving(hero))atlas.cancelEntry(hero);
                 }else if(where==Location::CaptainRoom){
                     atlas.magnet.cabinWalk.step(hero,captainRoom::scene);
@@ -779,7 +859,8 @@ struct Landing {
             atlas.draw(s,hero,where,actions,gap,visit,text,tick);return;
         }
         auto& room=stage==Title?partThree::scene:where==Location::Crack?crack::scene:where==Location::Grove?grove::scene:where==Location::Jungle?jungle::scene:beach::scene;
-        s.camera=&room==&beach::scene?std::clamp(hero.pos.x-160,0,320):0;
+        if(&room!=&beach::scene)s.camera=0;
+        else if(stage!=Free)s.camera=std::clamp(hero.pos.x-160,0,320);
         s.palette=room.colors;s.mask=room.mask;
         if(stage!=Title&&where==Location::Crack){gap.draw(s,hero,actions,text);return;}
         s.background(room.background,0);

@@ -58,12 +58,20 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1800)
     # La v23 guarda el orden de adquisición después de los campos de cocina.
     bag=save(41).split()
-    assert bag[199:202]==['1','1','0'] and bag[211:]==['@MELEEORDER','2','331','333'],bag[199:]
+    def kitchen_order(fields):
+        # La cocina conserva el retardo de la próxima burbuja, que
+        # sigue avanzando entre las dos visitas al inventario.
+        at=211
+        if fields[at]=='@BUBBLE':
+            assert 1<=int(fields[at+1])<=15,fields[at:]
+            at+=2
+        return fields[at:]
+    assert bag[199:202]==['1','1','0'] and kitchen_order(bag)==['@MELEEORDER','2','331','333'],bag[199:]
     click(161,164)
     click(169,94)
     page.wait_for_timeout(1900)
     stew=save(41).split()
-    assert stew[199:202]==['2','1','0'] and stew[211:]==bag[211:],stew[199:]
+    assert stew[199:202]==['2','1','0'] and kitchen_order(stew)==kitchen_order(bag),stew[199:]
     page.keyboard.press('o')
     click(211,90)
     page.wait_for_timeout(2600)

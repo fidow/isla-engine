@@ -25,6 +25,45 @@ def tendero(g):
         g.click(60, 174).click(289, 107, after=865)
 
 
+def repetir_menta(g):
+    """Tras la primera dádiva, probar OC 409 y volver a ofrecer una menta."""
+    inicial = g.owned()
+    require(inicial[-5:] == [892, 890, 891, 889, 409] and g.inventory[-1] == 409,
+            ("orden al salir de la conversación", inicial))
+    tienda = json.loads((root / "game/dialogues/tienda.json").read_bytes())
+    cárcel = json.loads((root / "game/dialogues/carcel.json").read_bytes())
+    g.snapshot("temas_primera_menta")
+    for tecla, clave in [("u", "refreshing"), ("l", "mintLabel"), (None, "mintLabel")]:
+        g.restore("temas_primera_menta")
+        if tecla:
+            g.key(tecla, after=22)
+        g.click(191, 196, tecla is None, after=67)
+        require(g.speech.replace("\x0f", "™") == tienda[clave][0] and g.owned() == inicial,
+                (tecla, g.status()))
+        g.dump("temas_menta_" + (tecla or "derecho"))
+    g.restore("temas_primera_menta").click(60, 182)
+    objeto(g, 409)
+    g.click(54, 91, after=365)
+    require(g.speech.split("\xa0\x03") == cárcel["fresh"] and inicial == g.owned(),
+            ("segunda menta", g.status()))
+    g.dump("temas_segunda_menta")
+    g.step(1440).key("2", after=1268)
+    require(g.var(32) == 4 and inicial == g.owned(), ("cierre", g.status()))
+    g.click(60, 182)
+    objeto(g, 889)
+    g.click(54, 91, after=2192)
+    pastel = [n for n in inicial if n != 889] + [893]
+    require(g.owned() == pastel, ("pastel", g.owned(), pastel))
+    g.key("o", after=21)
+    objeto(g, 893)
+    g.step(620)
+    require(g.owned() == pastel and g.inventory == pastel[-6:], ("lima", g.status()))
+    g.dump("temas_lima")
+    g.restore("temas_primera_menta")
+    print("Paquete de Otis", inicial, pastel)
+    return dict(primera=inicial, segunda=inicial, pastel=pastel)
+
+
 def temas(g):
     menús, páginas, marcas = {}, [], {}
 
@@ -88,6 +127,7 @@ def temas(g):
     objeto(g, 409)
     g.click(54, 91, after=1628).click(66, 155, after=2320)
     require(g.bit(95) and not g.bit(85), ("Otis", g.status()))
+    marcas["bolsa"] = repetir_menta(g)
     g.click(265, 93, after=438)
     tendero(g)
     panel("ayuda", [2, 5, 6, 7])

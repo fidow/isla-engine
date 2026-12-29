@@ -13,14 +13,31 @@ namespace lookout::duel {
 inline void writeRoad(std::ostream& out,const Encounter& road,bool onMap){
     if(!road.visits)return;
     out<<"/R:"<<road.visits<<':'<<road.meetings<<':'<<road.opponent<<':'<<int(road.askedSpeech);
+    if(onMap)out<<':'<<road.count;
+    // La orientación anterior se conserva al volver a asignar traje a 8–10.
+    if(!road.count){
+        int memory=0;
+        for(int i=0;i<3;++i)memory|=int(road.walkers[i].actor.facing)<<(i*2);
+        if(memory!=0x15)out<<"/F:"<<memory; // Los tres miran a la derecha al inicio.
+    }
     if(!onMap)return;
-    out<<':'<<road.count;
     for(int i=0;i<road.count;++i){
         const auto& t=road.walkers.at(i);
         const auto& a=t.actor;
         out<<':'<<t.wait<<':'<<t.name<<':'<<t.color<<':'<<a.pos.x<<':'<<a.pos.y
-           <<':'<<int(a.facing)<<':'<<a.tick<<':'<<a.path.size();
-        for(auto p:a.path)out<<':'<<p.x<<':'<<p.y;
+           <<':'<<int(a.facing)<<':'<<a.tick<<':'<<(t.target<0?a.path.size():0);
+        if(t.target<0)for(auto p:a.path)out<<':'<<p.x<<':'<<p.y;
+    }
+    // /W añade solo los datos iniciales de la trayectoria y el número de ciclos.
+    // Al cargar se reproducen sin tocar el generador ni los demás viajeros.
+    int mask=0;
+    for(int i=0;i<road.count;++i)if(road.walkers[i].target>=0)mask|=1<<i;
+    if(mask){
+        out<<"/W:"<<mask;
+        for(int i=0;i<road.count;++i)if(mask&(1<<i)){
+            const auto& t=road.walkers[i];
+            out<<':'<<t.origin.x<<':'<<t.origin.y<<':'<<int(t.initial)<<':'<<t.target<<':'<<t.elapsed;
+        }
     }
     if(road.nameTicks)out<<"/N:"<<road.nameTicks;
     if(road.mapTicks!=Encounter::titleStart)out<<"/C:"<<road.mapTicks;
@@ -55,18 +72,21 @@ inline bool readRoad(std::istream& in,Encounter& road,bool onMap,bool trained){
     };
     struct Saved {
         int wait,name,color,facing,tick;
-        Point pos;
+        Point pos,origin;
+        int initial=0,target=-1,elapsed=0;
         std::deque<Point> path;
     };
     std::array<Saved,3> saved;
     for(int i=0;i<count;++i){
         auto& t=saved[i];
         int size;
-        if(!number(t.wait,0,Encounter::travellerWait(4))||!number(t.name,0,3)||!number(t.color,3,14)
+        if(!number(t.wait,-Encounter::cycle,Encounter::travellerWait(4))||!number(t.name,0,3)||!number(t.color,3,14)
            ||(t.color!=3&&t.color!=9&&t.color!=12&&t.color!=14)
            ||!point(t.pos)||!number(t.facing,0,3)
            ||!number(t.tick,0,isla::ScriptClock::cycles(maxPoints*std::max(map.width,map.height)))
            ||!number(size,0,maxPoints)||(t.wait&&size))return false;
+        if(t.wait<0&&std::none_of(Encounter::stops.begin(),Encounter::stops.end(),
+            [&](Point p){return Encounter::spawn(p,false)==t.pos;}))return false;
         Point previous=t.pos;
         for(int j=0;j<size;++j){
             Point p;
@@ -74,6 +94,28 @@ inline bool readRoad(std::istream& in,Encounter& road,bool onMap,bool trained){
             t.path.push_back(p);
             previous=p;
         }
+    }
+    if(!count&&!in.eof()&&in.peek()=='/'){
+        in.get();
+        if(in.peek()=='F'){
+            in.get();
+            int memory;
+            if(!number(memory,0,63))return false;
+            for(int i=0;i<3;++i)road.walkers[i].actor.facing=Direction((memory>>(i*2))&3);
+        }else in.unget();
+    }
+    if(count&&!in.eof()&&in.peek()=='/'){
+        in.get();
+        if(in.peek()=='W'){
+            in.get();
+            int mask;
+            if(!number(mask,1,(1<<count)-1))return false;
+            for(int i=0;i<count;++i)if(mask&(1<<i)){
+                auto& s=saved[i];
+                if(s.wait||!s.path.empty()||!point(s.origin)||!number(s.initial,0,3)
+                   ||!number(s.target,0,3)||!number(s.elapsed,1,maxPoints*std::max(map.width,map.height)))return false;
+            }
+        }else in.unget();
     }
     // Antes de /C el reloj se reanuda en el comienzo de un ciclo, sin
     // consumir sorteos ni repetir el retardo inicial del nombre.
@@ -102,8 +144,18 @@ inline bool readRoad(std::istream& in,Encounter& road,bool onMap,bool trained){
         auto& t=road.walkers[i];
         auto& source=saved[i];
         t.wait=source.wait;t.name=source.name;t.color=source.color;
-        t.actor.pos=source.pos;t.actor.facing=Direction(source.facing);
-        t.actor.tick=source.tick;t.actor.pose=0;t.actor.path=std::move(source.path);
+        if(source.target>=0){
+            t.start(source.origin,Direction(source.initial),source.target);
+            for(int j=0;j<source.elapsed;++j){
+                if(j&&!t.moving())return false;
+                t.cycle();
+            }
+            if(t.actor.pos!=source.pos||t.actor.facing!=source.facing||t.actor.tick!=source.tick)return false;
+        }else{
+            t.target=-1;
+            t.actor.pos=source.pos;t.actor.facing=Direction(source.facing);
+            t.actor.tick=source.tick;t.actor.pose=0;t.actor.path=std::move(source.path);
+        }
     }
     return true;
 }

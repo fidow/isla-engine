@@ -137,9 +137,9 @@ struct GroveVisit {
         walk.step(companion,room,map);
         clock=(clock+1)%isla::ScriptClock::cycles(2);
     }
-    enum Offer { None, Fruit, Other };
+    enum Offer { None, Fruit, Other, Scenery };
     Offer offer=None;
-    int offeredRow=-1;
+    int offeredRow=-1,offeredDoor=0;
     // LF 21 LS 202 y 203. El objeto elegido sale del inventario al llegar al mono.
     static constexpr int bananas[]={273,274,275,298,299};
     unsigned delivered=0,offeredFruit=0;
@@ -302,13 +302,31 @@ struct GroveVisit {
     static void say(Dialogue& text,const char* key){
         for(auto& page:lines.at(key))text.say(Voice::Player,page);
     }
-    void click(Point p,bool secondary,Actor& hero,Actions& actions,Dialogue& text,int& pending){
+    void click(Point p,bool secondary,Actor& hero,Actions& actions,Dialogue& text,int& pending,Verb& order){
         if(locked())return;
         if(int button=Actions::hit(p);button>=0){offer=None;actions.selected=verbs[button].verb;return;}
         if(p.y>=144)return;
         auto verb=actions.selected;
+        bool target=hit(p);
+        // SC 23 deja la orden Dar en espera si el mono se ha apartado antes
+        // del clic. La salida tampoco es un destinatario de la entrega.
+        if(offer!=None&&!target)return;
+        if(!target||offer==Scenery){
+            if(verb==Verb::Talk)return;
+            for(auto& obj:grove::scene.objects)if((obj.id==279||obj.id==280)&&
+                    (offer==Scenery?obj.id==offeredDoor:obj.contains(p))){
+                if(verb==Verb::Give&&offer==None){
+                    offeredDoor=obj.id;offeredRow=-1;offer=Scenery;return;
+                }
+                // Para dar algo del escenario, SC 2 intenta recogerlo primero.
+                order=offer==Scenery?Verb::Take:verb;
+                offer=None;actions.selected=Verb::Walk;
+                pending=obj.id;walkHero(hero,obj.approach,obj.facing);return;
+            }
+            if(verb!=Verb::Walk)return;
+        }
         actions.selected=Verb::Walk;
-        if(hit(p)&&(verb==Verb::Look||secondary||offer!=None)){
+        if(target&&(verb==Verb::Look||secondary||offer!=None)){
             heroWalk.reset(hero,grove::scene);
             if(offer==None||motion==Climb)hero.facing=hero.pos.x<ape.pos.x?Right:Left;
             if(offer==None){
@@ -321,9 +339,6 @@ struct GroveVisit {
             return;
         }
         offer=None;
-        for(auto& obj:grove::scene.objects)if((obj.id==279||obj.id==280)&&obj.contains(p)){
-            pending=obj.id;walkHero(hero,obj.approach,obj.facing);return;
-        }
         walkHero(hero,p);
     }
     int turnAfterRefusal=0;

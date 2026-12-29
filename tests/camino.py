@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         canvas.screenshot(path=root/'build'/f'{name}.png')
     def frame():
         return Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)
-    def check_greeting(image):
+    def has_greeting(image):
         # SC 111 y SC 110 solicitan 123. putActor proyecta a 121 en la
         # sala 49, de modo que el saludo del viajero se dibuja en (184,41).
         phrases=json.loads((root/'game/dialogues/esgrima.json').read_bytes())
@@ -68,8 +68,8 @@ with sync_playwright() as pw:
         for name in ('gutter','risk','leaveRoad','important'):
             points=speech_pixels(phrases[name][0],184,41)
             pixels={image.getpixel(p) for p in points}
-            if len(pixels)==1 and pixels<=colors:return
-        raise AssertionError(('saludo de la sala 49',errors))
+            if len(pixels)==1 and pixels<=colors:return True
+        return False
     def check_name(visible):
         # El cursor no apunta al protagonista ni a un destino. Solo puede aparecer
         # el rótulo automático de la sala 85 en la posición anterior al encuentro.
@@ -142,7 +142,12 @@ with sync_playwright() as pw:
         image=frame()
         if image.crop((4,148,308,186)).getbbox() is None:break
     else:raise AssertionError(('sin encuentro',errors))
-    check_greeting(image)
+    # LS 200 cede un ciclo entre cargar el fondo y pronunciar el saludo.
+    for _ in range(10):
+        if has_greeting(image):break
+        page.wait_for_timeout(45)
+        image=frame()
+    else:raise AssertionError(('saludo de la sala 49',errors))
     snap('road-hello')
     press('Escape')
     snap('road-talk')

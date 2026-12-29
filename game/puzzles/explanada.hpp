@@ -231,7 +231,7 @@ struct PlazaGate {
     void draw(Screen& s,L l,const Actor& hero,const Actions& actions,const Dialogue& text,
               const VillageVisit& tribe,bool follows,const CaveLighting& lights,bool holding,bool visitorBusy=false,Actor::OverlayTime guideTime=0)const{
         auto& room=*findRoom(int(l));
-        s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);
+        if(l!=L::Sanctuary)s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);
         s.palette=room.colors;
         CaveLighting::Frame colorFrame(s,lights,l==L::HellHall);
         s.mask=room.mask;s.background(room.background,0);

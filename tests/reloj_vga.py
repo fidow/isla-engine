@@ -34,3 +34,18 @@ def instalar_reloj(page):
             await frame();
         };
     """)
+
+
+def comprobar_recarga(page, estado):
+    """Comprobar hasta la fase de SC 156, antes del primer paso tras cargar."""
+    page.reload()
+    page.wait_for_function("!document.querySelector('#load').disabled")
+    page.evaluate("holdClock()")
+    page.click("#load")
+    page.evaluate("gameCycles(0)")
+    # Obligar al guardado a escribir el estado que acaba de restaurar.
+    page.evaluate("localStorage.removeItem('isla.coast.save')")
+    page.click("#save")
+    valor = page.evaluate("localStorage.getItem('isla.coast.save')")
+    page.evaluate("releaseClock()")
+    assert valor and valor.split() == estado, (valor, estado)

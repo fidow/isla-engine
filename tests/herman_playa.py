@@ -106,10 +106,15 @@ with sync_playwright() as pw:
     wait('Respuesta de Guybrush',lambda frame:match(frame,reply,palette[15]))
     page.keyboard.press('Escape')
     opening=letters('Abrir',2,153)
-    wait('Herman se marcha',lambda frame:position(frame) is None and match(frame,opening,palette[2]))
+    wait('Vuelve el panel durante la retirada',
+         lambda frame:position(frame) is not None and match(frame,opening,palette[2]))
     page.keyboard.press('l')
+    # El verbo conserva su tinta normal. La orden elegida se ve en la línea superior.
     look=letters('Mirar',100,162)
-    wait('Control recuperado',lambda frame:match(frame,look,palette[11]))
+    order=letters('Mirar',(320-sum(glyphs[c]['w'] for c in 'Mirar'))//2,144)
+    wait('Control recuperado',
+         lambda frame:match(frame,look,palette[2]) and match(frame,order,palette[3]))
+    wait('Herman se marcha',lambda frame:position(frame) is None and match(frame,opening,palette[2]))
     # F8 usa la ranura temporal. La visita no debe repetirse al cargar.
     page.click('#save')
     page.keyboard.press('r')

@@ -114,7 +114,7 @@ def align(path, events):
     crew = start["order"]
     seq = out["postcirco"]["seq"]
 
-    def mark(name, room, action=None, *, mask=None):
+    def mark(name, room, action=None, *, mask=None, world=False, verb=None):
         nonlocal seq
         for e in events[seq + 1 :]:
             before = e["before"]
@@ -122,7 +122,9 @@ def align(path, events):
                 continue
             if mask is not None and before["crew"] != mask:
                 continue
-            actual = e.get("key") if e["type"] == "key" else (e["x"], e["y"])
+            if verb is not None and before["verb"] != verb:
+                continue
+            actual = e.get("key") if e["type"] == "key" else (e["world_x" if world else "x"], e["y"])
             if action is None or actual == action:
                 seq = e["seq"]
                 ensure(name not in out, name)
@@ -145,9 +147,7 @@ def align(path, events):
     mark("despacho", 53, "p")
     mark("otis_primera_visita", 31)
     mark("despacho_lima", 53)
-    # Si Otis es el primero, Isla va desde el muelle directo a la taberna.
-    if not crew.startswith("O"):
-        mark("fin_inmersion", 85, mask=0)
+    mark("fin_inmersion", 85, mask=0)
     mask = 0
     for initial in crew:
         who, flag = next((k, b) for k, (_, b, c) in PEOPLE.items() if c == initial)
@@ -166,7 +166,8 @@ def align(path, events):
     mark("camarote", 7, "o")
     mark("cubierta", 19)
     mark("mastil", 17, "w")
-    mark("bodega", 8, "o")
+    # La marca original sigue a la recogida de vino, cuerda y pólvora.
+    mark("bodega", 8, "w")
     mark("antes_sopa", 14, (85, 193))
     mark("llegada_isla", 20, (160, 100))
     mark("isla_playa", 20, (116, 50))
@@ -201,19 +202,19 @@ def align(path, events):
     mark("collar", 70, (211, 77))
     mark("cubierta_fantasma", 77)
     mark("literas", 73)
-    mark("pluma", 75, (35, 77))
+    mark("pluma", 75, (67, 77), world=True)
     mark("cosquillas_1", 73, "u")
     mark("cosquillas_2", 73, "p")
     mark("jarra", 73, (39, 70))
     mark("camarote_fantasma", 72, "u")
     mark("iman", 72, (280, 80))
-    mark("escotilla", 75, (159, 99))
+    mark("escotilla", 75, (226, 99), world=True, verb=10)
     mark("rata", 74, "p")
     mark("manteca", 74, (53, 78))
     mark("engrasada", 77, "o")
     mark("herramientas", 71, (230, 81))
     mark("caja", 75, "l")
-    mark("raiz", 75, (67, 77))
+    mark("raiz", 75, (67, 77), world=True)
     mark("con_raiz", 77, (110, 78))
     mark("desembarco", 70, (8, 90))
     mark("entrega", 25, "1")

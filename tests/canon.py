@@ -127,8 +127,9 @@ with sync_playwright() as pw:
     key('F8');wait(300);click(100,32);wait(200);key('6');wait(600)
     # La cámara comienza en 192 y sigue al personaje hacia el centro.
     walk(12,120);walk(12,120);walk(158,71);walk(235,78)
-    for _ in range(3):click(85,193)
-    key('u');click(165,174);click(192,116);wait(4800)
+    # La pluma admite complemento. Usar el papel 91 abre la receta.
+    click(85,193)
+    key('u');click(165,156);click(192,116);wait(4800)
     canvas.screenshot(path=root/'build/canon-fuego.png')
     walk(25,92);wait(2700);walk(205,124)
     key('p');click(216,129);wait(2800)

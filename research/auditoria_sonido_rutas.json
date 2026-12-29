@@ -8039,15 +8039,15 @@
         "first_sample": 5037,
         "end_sample": 4042261,
         "period_samples": 0,
-        "peak_db": -7.714,
+        "peak_db": -7.687,
         "rms_db": -20.532
       },
       "108": {
-        "first_sample": 7179,
+        "first_sample": 7178,
         "end_sample": 1021025,
         "period_samples": 1013849,
-        "peak_db": -8.908,
-        "rms_db": -23.743
+        "peak_db": -8.938,
+        "rms_db": -23.741
       },
       "104": {
         "first_sample": 6620,
@@ -8078,11 +8078,11 @@
         "rms_db": -13.063
       },
       "117": {
-        "first_sample": 6904,
+        "first_sample": 6908,
         "end_sample": 2481095,
         "period_samples": 0,
-        "peak_db": -7.562,
-        "rms_db": -19.862
+        "peak_db": -7.428,
+        "rms_db": -17.39
       },
       "118": {
         "first_sample": 6899,
@@ -8099,18 +8099,18 @@
         "rms_db": -21.2
       },
       "115": {
-        "first_sample": 6804,
+        "first_sample": 6805,
         "end_sample": 1282384,
         "period_samples": 1275674,
-        "peak_db": -8.674,
-        "rms_db": -22.497
+        "peak_db": -8.664,
+        "rms_db": -22.498
       },
       "112": {
         "first_sample": 4754,
         "end_sample": 1338849,
         "period_samples": 1334189,
-        "peak_db": -8.399,
-        "rms_db": -23.379
+        "peak_db": -8.033,
+        "rms_db": -23.258
       }
     },
     "sdl_stereo": {
@@ -8146,8 +8146,8 @@
         "recover": {
           "values": 53248,
           "paused": false,
-          "peak": 0.35603943,
-          "rms": 0.094839279,
+          "peak": 0.35522395,
+          "rms": 0.094313881,
           "max_error": 4.4703484e-08
         },
         "stop": {
@@ -8162,8 +8162,8 @@
         "start": {
           "values": 53248,
           "paused": false,
-          "peak": 0.17732301,
-          "rms": 0.050049165,
+          "peak": 0.33455747,
+          "rms": 0.18694704,
           "max_error": 0.0
         },
         "pause": {
@@ -8176,8 +8176,8 @@
         "continue": {
           "values": 53248,
           "paused": false,
-          "peak": 0.20012023,
-          "rms": 0.053777361,
+          "peak": 0.36221978,
+          "rms": 0.18961972,
           "max_error": 0.0
         },
         "mute": {
@@ -8188,10 +8188,10 @@
           "max_error": 0.0
         },
         "recover": {
-          "values": 53248,
+          "values": 51200,
           "paused": false,
           "peak": 0.34775528,
-          "rms": 0.10888931,
+          "rms": 0.10856782,
           "max_error": 8.9377863e-08
         },
         "stop": {
@@ -8205,14 +8205,14 @@
           "values": 53248,
           "paused": false,
           "peak": 0.34775528,
-          "rms": 0.10841695,
+          "rms": 0.10888931,
           "max_error": 0.0
         },
         "after_load": {
-          "values": 55296,
+          "values": 53248,
           "paused": false,
-          "peak": 0.17732301,
-          "rms": 0.050102955,
+          "peak": 0.33455747,
+          "rms": 0.18694704,
           "max_error": 0.0
         }
       },
@@ -8232,10 +8232,10 @@
           "max_error": 0.0
         },
         "continue": {
-          "values": 53248,
+          "values": 51200,
           "paused": false,
           "peak": 0.35642037,
-          "rms": 0.076254958,
+          "rms": 0.077100201,
           "max_error": 0.0
         },
         "mute": {
@@ -8246,10 +8246,10 @@
           "max_error": 0.0
         },
         "recover": {
-          "values": 51200,
+          "values": 53248,
           "paused": false,
           "peak": 0.36790138,
-          "rms": 0.12146597,
+          "rms": 0.12125886,
           "max_error": 9.6857548e-08
         },
         "stop": {
@@ -8260,17 +8260,17 @@
           "max_error": 0.0
         },
         "before_load": {
-          "values": 51200,
+          "values": 53248,
           "paused": false,
           "peak": 0.36790138,
-          "rms": 0.12076558,
+          "rms": 0.12125886,
           "max_error": 0.0
         },
         "after_load": {
-          "values": 51200,
+          "values": 53248,
           "paused": false,
-          "peak": 0.16641074,
-          "rms": 0.044304333,
+          "peak": 0.20930733,
+          "rms": 0.052242213,
           "max_error": 0.0
         }
       },
@@ -8283,10 +8283,10 @@
           "max_error": 0.0
         },
         "after_load": {
-          "values": 51200,
+          "values": 53248,
           "paused": false,
           "peak": 0.22445898,
-          "rms": 0.093726076,
+          "rms": 0.093726671,
           "max_error": 0.0
         }
       },
@@ -8302,7 +8302,7 @@
           "values": 53248,
           "paused": false,
           "peak": 0.36697558,
-          "rms": 0.0958873,
+          "rms": 0.097995178,
           "max_error": 0.0
         }
       }

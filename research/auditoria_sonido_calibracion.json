@@ -1,0 +1,118 @@
+{
+  "operator": [
+    {
+      "dr": 7,
+      "block": 3,
+      "measured": 20.936,
+      "predicted": 21.033
+    },
+    {
+      "dr": 7,
+      "block": 4,
+      "measured": 25.2482,
+      "predicted": 25.2396
+    },
+    {
+      "dr": 8,
+      "block": 3,
+      "measured": 42.0086,
+      "predicted": 42.066
+    },
+    {
+      "dr": 8,
+      "block": 4,
+      "measured": 50.5102,
+      "predicted": 50.4793
+    },
+    {
+      "dr": 9,
+      "block": 3,
+      "measured": 83.5436,
+      "predicted": 84.1321
+    },
+    {
+      "dr": 9,
+      "block": 4,
+      "measured": 100.809,
+      "predicted": 100.9585
+    },
+    {
+      "dr": 10,
+      "block": 3,
+      "measured": 166.6369,
+      "predicted": 168.2642
+    },
+    {
+      "dr": 10,
+      "block": 4,
+      "measured": 201.3275,
+      "predicted": 201.917
+    },
+    {
+      "dr": 11,
+      "block": 3,
+      "measured": 335.3674,
+      "predicted": 336.5284
+    },
+    {
+      "dr": 11,
+      "block": 4,
+      "measured": 402.6473,
+      "predicted": 403.834
+    }
+  ],
+  "ida": {
+    "ad": 10,
+    "original": {
+      "peak_db": -14.018,
+      "rms_db": -20.28
+    },
+    "engine": {
+      "peak_db": -14.436,
+      "rms_db": -20.458
+    },
+    "onset": 1259,
+    "delay_samples": 192,
+    "delay_ms": 4.0,
+    "derivative_similarity": 0.991014,
+    "period_samples": 339
+  },
+  "vuelta": {
+    "ad": 10,
+    "original": {
+      "peak_db": -14.184,
+      "rms_db": -20.323
+    },
+    "engine": {
+      "peak_db": -14.436,
+      "rms_db": -20.458
+    },
+    "onset": 1976,
+    "delay_samples": 192,
+    "delay_ms": 4.0,
+    "derivative_similarity": 0.991014,
+    "period_samples": 339
+  },
+  "vacío": {
+    "ad": 30,
+    "original": {
+      "peak_db": -29.502,
+      "rms_db": -30.528
+    },
+    "engine": {
+      "peak_db": -29.855,
+      "rms_db": -30.609
+    }
+  },
+  "ocupado": {
+    "ad": 30,
+    "original": {
+      "peak_db": -29.559,
+      "rms_db": -30.624
+    },
+    "engine": {
+      "peak_db": -29.855,
+      "rms_db": -30.609
+    }
+  }
+}

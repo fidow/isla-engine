@@ -209,10 +209,20 @@ struct Atlas {
         motion.go(hero,terrain(room),to);
     }
     // Una nueva orden conserva la zona y el paso fraccionario de la entrada.
+    isla::RoomWalk& onFoot(Actor& hero,L room){
+        if(!entryWalk){
+            auto& motion=entryWalk.emplace();
+            motion.reset(hero,*findRoom(int(room)));
+            motion.trail.current=motion.trail.destination=nearest(terrain(room),hero.pos).area;
+        }
+        return *entryWalk;
+    }
     void walkOnFoot(Actor& hero,L room,Point destination,int facing=-1){
-        if(room!=L::Village&&room!=L::Plaza){walk(hero,room,destination);return;}
-        if(!entryWalk)entryWalk.emplace().reset(hero,room==L::Village?village::scene:plaza::scene);
-        entryWalk->go(hero,terrain(room),destination,facing);
+        const auto& map=terrain(room);
+        // CAE2 ajusta primero el acceso del objeto. La orden de marcha
+        // vuelve a proyectar el punto, incluso en los bordes oblicuos.
+        if(facing>=0)destination=scriptFloor(map,destination).point;
+        onFoot(hero,room).go(hero,map,destination,facing);
     }
     void cancelEntry(Actor& hero){
         if(!entryWalk)return;
@@ -473,7 +483,7 @@ struct Atlas {
             collect(l,text);
         }
         else if(id==61||id==69)enter(hero,l,L::Pond,Foot,pond::approach575,visit);
-        else if(id==575)enter(hero,l,L::Center,Foot,{227,162},visit);
+        else if(id==575)enter(hero,l,L::Center,Foot,scriptFloor(mask(L::Center,Foot),{227,162}).point,visit);
         else if(id==843)inspectOptic(order,text);
         else if(id==844||id==845||id==846||id==848)fortAction(hero,id,order,text);
         else if(id==842){
@@ -553,7 +563,8 @@ struct Atlas {
     void draw(Screen& s,const Actor& hero,L l,const Actions& actions,const CrackPuzzle& gap,const GroveVisit& visit,const Dialogue& text,int tick)const{
         if(water.wideShot()){water.drawFlood(s,hero);return;}
         auto& room=*findRoom(int(l));
-        s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
+        if(l!=L::Summit&&l!=L::River)s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);
+        s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
         water.draw(s,l,tick,gap.acquired()&1,notes&16);
         if(mapRegion(l)){
             drawRegion(s,l,hero,actions.cursor,gap,visit);

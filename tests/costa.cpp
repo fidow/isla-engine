@@ -64,6 +64,53 @@ void lookoutTurn(){
     CHECK(!game->lookoutMoving()&&game->hero.facing==Left);
     CHECK(game->talk.pages.empty()&&!saveGame(*game).empty());
 }
+// LS 202, sala 38. Las opciones 1, 3 y 3 llevan al giro a ambos lados.
+void lookoutDialogueClock(){
+    using enum Topic;
+    Conversation talk;
+    isla::ScriptRandom draw;
+    auto cycles=[&](int count){
+        for(int i=0;i<isla::ScriptClock::cycles(count);++i)talk.step(draw);
+    };
+    auto choose=[&](Topic topic){
+        const auto options=talk.options();
+        auto it=std::find(options.begin(),options.end(),topic);
+        CHECK(it!=options.end());
+        talk.select(it-options.begin(),draw);
+    };
+    auto menu=[&]{
+        for(int i=0;i<260&&talk.options().empty();++i)cycles(1);
+        CHECK(!talk.options().empty());
+    };
+    talk.begin();
+    CHECK(talk.facing()==Left&&talk.options().size()==4);
+    choose(party);
+    cycles(32);
+    CHECK(talk.facing()==Left&&talk.paused()&&talk.options().empty());
+    cycles(2);CHECK(talk.facing()==Left&&talk.paused());
+    cycles(1);
+    CHECK(!talk.paused()&&talk.facing()==Front&&talk.faceAge()==0);
+    CHECK(talk.pages.current().text==phrases.at(help).front());
+    cycles(15);CHECK(talk.paused());
+    cycles(1);CHECK(!talk.paused()&&talk.pages.current().text==phrases.at(frightened).front());
+    cycles(22);CHECK(!talk.paused()&&talk.pages.current().text==phrases.at(frightened).back());
+    menu();choose(here);
+    cycles(18);CHECK(talk.facing()==Front);
+    cycles(1);CHECK(talk.facing()==Right);
+    menu();choose(profession);
+    cycles(45);CHECK(talk.facing()==Front);
+    cycles(1);CHECK(talk.facing()==Left&&talk.faceAge()==0);
+    cycles(57);CHECK(talk.facing()==Front);
+    cycles(1);CHECK(talk.facing()==Right&&talk.faceAge()==0);
+    menu();choose(blind);
+    CHECK(talk.pages.current().characters()==76);
+    cycles(47);CHECK(!talk.paused());
+    cycles(1);CHECK(talk.paused());
+    menu();choose(farewell);
+    cycles(45);CHECK(talk.facing()==Right&&talk.paused());
+    cycles(1);CHECK(talk.facing()==Front&&talk.paused());
+    cycles(1);CHECK(!talk.active());
+}
 void lookoutAfterTrials(){
     auto scene=debug::create(debug::destinations[debug::LookoutStart]);
     CHECK(scene);
@@ -750,6 +797,7 @@ int main(int argc,char** argv){
         CHECK(purse.balance==0&&purse.name().empty());
     }
     lookoutTurn();
+    lookoutDialogueClock();
     lookoutAfterTrials();
     dockPoster();
     streetPirates();
@@ -890,6 +938,8 @@ int main(int argc,char** argv){
     waitLastTick(help);
     // SC 141 se sortea al aparecer la respuesta, tanto por clic como por tiempo.
     auto clicked=t;
+    runWithClock(game,3,expectedRandom);
+    CHECK(t.paused()&&t.pages.empty()&&t.options().empty()&&random==expectedRandom);
     auto clickedRandom=random;
     if(game.scriptPhase<=0)clickedRandom(233);
     clicked.advance(clickedRandom);
@@ -939,7 +989,7 @@ int main(int argc,char** argv){
         if(reply)draw(2);
         auto expectedDraw=draw;
         CHECK(bool(expectedDraw(2))==reply);
-        branch.step(draw);
+        for(int i=0;i<4;++i)branch.step(draw);
         if(reply){
             CHECK(draw==expectedDraw&&!branch.pages.empty()&&branch.pages.current().text==phrases.at(saidThat).front());
             branch.pages.advance();branch.step(draw);
@@ -947,7 +997,7 @@ int main(int argc,char** argv){
         expectedDraw(2);
         CHECK(draw==expectedDraw&&branch.pages.empty()&&!branch.options().empty());
     }
-    runWithClock(game,1,expectedRandom);
+    runWithClock(game,4,expectedRandom);
     if(expectedRandom(2)){
         CHECK(random==expectedRandom&&!t.pages.empty()&&t.pages.current().text==phrases.at(saidThat).front());
         finishReply(game);

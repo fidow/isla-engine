@@ -8,6 +8,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 from lienzo_320 import preserve_canvas, snapshot
 from tipografia import speech_pattern
+from reloj_vga import instalar_reloj
 
 assets=Path(__file__).resolve().parents[1]/'assets'
 palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0014.json').read_bytes())]
@@ -32,6 +33,7 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     preserve_canvas(page)
+    instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -76,14 +78,28 @@ with sync_playwright() as pw:
     # La caja está en la quinta fila. Su premio ocupa la sexta y deja la
     # cacerola justo debajo de la ventana, sin cambiar las cinco primeras.
     key('o')
-    # OC 182 ejecutado con el estado inicial del generador en voz_barco.py.
-    # OC 183 apunta a (98,129), proyectado al suelo en (98,130).
-    page.keyboard.press('5')
-    for dx,dy in ((-7,-44),(9,-60),(1,-47),(9,-40),(10,-50),
-                  (-7,-42),(4,-48),(-5,-40),(-9,-52),(4,-53)):
-        text=speech_pattern('Crunch',98+dx,130+dy)
-        expect(('Crujido',dx,dy),
-               lambda p:all(p[pt]==palette[15 if c==1 else 0] for pt,c in text.items()),scene=True)
+    # SC 156 comparte el generador con OC 182. El tiempo empleado en llegar
+    # a esta pantalla cambia los desplazamientos. Cada texto debe salir dentro
+    # de la zona sorteada y conservarse dos ciclos con su contorno completo.
+    base=speech_pattern('Crunch',98,130)
+    page.evaluate('holdClock()')
+    try:
+        page.keyboard.press('5')
+        muestras=[]
+        for ciclo in range(24):
+            page.evaluate('gameCycles(1)')
+            im=snapshot(canvas)
+            pixels=im.load()
+            posiciones=[(dx,dy) for dx in range(-10,11) for dy in range(-60,-39)
+                        if all(pixels[x+dx,y+dy]==palette[15 if c==1 else 0]
+                               for (x,y),c in base.items())]
+            assert len(posiciones)<=1,(ciclo,posiciones)
+            if posiciones:muestras.append((ciclo,posiciones[0]))
+        assert len(muestras)==20,muestras
+        assert all(muestras[i][0]==muestras[0][0]+i for i in range(20)),muestras
+        assert all(muestras[i][1]==muestras[i+1][1] for i in range(0,20,2)),muestras
+    finally:
+        page.evaluate('releaseClock()')
     opened=expect('Premio sin desplazamiento',lambda r:r==before[:5]+[prize])
     key('Escape')
     key('a')

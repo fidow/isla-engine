@@ -3,6 +3,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 from time import monotonic
+from tipografia import speech_pattern
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -135,9 +136,10 @@ with sync_playwright() as pw:
     key('q')
     expect('Primer folleto',lambda im:rows(im)==front)
     click(184,155,'right')
-    message=letters(leaflet)
-    x=160-sum(glyphs[ch]['w'] for ch in leaflet)//2
-    expect(leaflet,lambda im:all(im.getpixel((x+i,41+j))==(255,255,255) for i,j in message))
+    # SC 7 sitúa la voz a 80 píxeles de los pies y parte el título en dos líneas.
+    message=speech_pattern(leaflet,160,105-80)
+    expect(leaflet,lambda im:all(im.getpixel(xy)==((255,255,255) if tinta==1 else (0,0,0))
+                                 for xy,tinta in message.items()))
     click(26,35)
     expect('Lista tras leer',lambda im:rows(im)==front)
     assert not errors,errors

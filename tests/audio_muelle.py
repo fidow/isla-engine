@@ -112,8 +112,32 @@ with sync_playwright() as pw:
     press('Escape')
     click(5,120)
     dock=room(33)
-    assert 'PIER' in dock and int(dock[dock.index('PIER')+1])>0,dock
+    def cue(state):
+        index=state.index('PIER')
+        assert state[index+2]=='@CUE',state
+        song,tick=int(state[index+1]),int(state[index+3])
+        assert song==(117 if tick<1689 else 118),state
+        return song,tick
+    _,first=cue(dock)
     audio('Muelle',True)
+    page.click('#music')
+    page.wait_for_function("document.querySelector('#audio').textContent==='Audio silenciado'")
+    page.wait_for_timeout(500)
+    muted=cue(save())[1]
+    page.wait_for_timeout(600)
+    advancing=cue(save())[1]
+    assert first<muted<advancing,(first,muted,advancing)
+    page.click('#music')
+    audio('Muelle tras M',True)
+    song,before=cue(save())
+    assert advancing<before
+    page.click('#load')
+    page.wait_for_timeout(200)
+    restored,after=cue(save())
+    base=0 if song==117 else 1689
+    assert song==restored and base<=after<min(base+60,before),(song,before,restored,after)
+    print('Muelle, reloj antes, durante M, después y tras cargar',first,muted,advancing,before,after,flush=True)
+    audio('Muelle tras cargar',True)
     click(15,75)
     lookout=room(38)
     assert 'PIER' not in lookout

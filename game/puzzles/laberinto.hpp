@@ -772,15 +772,19 @@ struct Catacombs {
         }
         return nullptr;
     }
-    void click(Point p,L l,Actor& hero,int& pending,Verb& order,Actions& actions,bool secondary=false,bool gone=false){
+    void click(Point p,L l,Actor& hero,int& pending,Verb& order,Actions& actions,bool secondary=false,
+               bool gone=false,isla::RoomWalk* cliffWalk=nullptr){
         if(pan)return;
         if(l==L::Maze)p.x+=side*320;
         auto o=hit(l,p,gone);
         order=actions.selected;actions.selected=Verb::Walk;pending=0;
         if(l==L::Cliff){
             if(o&&o->id==923&&secondary)order=Verb::Talk;
-            if(!o||o->id==745||order!=Verb::Look)hero.walk(cliff::scene.map,o?o->approach:p);
-            else hero.path.clear();
+            if(o&&o->id!=745&&order==Verb::Look)hero.path.clear();
+            else if(cliffWalk){
+                auto& map=cliff::scene.map;
+                cliffWalk->go(hero,map,o?scriptFloor(map,o->approach).point:p,o?o->facing:-1);
+            }else hero.walk(cliff::scene.map,o?o->approach:p);
             if(o)pending=o->id;
             return;
         }

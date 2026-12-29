@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/dialogue/dialogue.hpp"
+#include "engine/animation/actor.hpp"
 #include "recursos.hpp"
 #include "game/dialogues/apellido.hpp"
 #include "game/dialogues/espera.hpp"
@@ -14,6 +15,30 @@ class Conversation {
     enum class Menu { Closed, Greeting, Identity, Duty, Goodbye };
     Menu menu=Menu::Closed;
     bool pointedOut=false, allowComplaint=false, allowCorrection=false;
+    // LS 202 conserva el rumbo hasta iniciar la réplica. Una línea que
+    // continúa el mismo mensaje no vuelve a ejecutar waitForMessage.
+    std::vector<Topic> topics;
+    int pause=0;
+    bool chosen=false;
+    Direction direction=Left;
+    size_t index()const{return topics.size()-pages.remainingPages();}
+    bool halfTurn()const{
+        if(!pointedOut||pause||pages.empty())return false;
+        const auto i=index();
+        const auto part=topics.at(i);
+        return (part==Topic::duties||part==Topic::visitors)&&(!i||topics.at(i-1)!=part);
+    }
+    void startVoice(){
+        if(pages.empty())return;
+        using enum Topic;
+        switch(topics.at(index())){
+        case help:direction=Front;break;
+        case hereReply:case hereReplyAgain:direction=Right;break;
+        case duties:direction=Left;break;
+        case visitors:direction=pointedOut?Right:Front;break;
+        default:break;
+        }
+    }
     // LS 202, 06A6 y 0C76. La primera lista de saludos no usa este bucle.
     ReplyWait wait;
     enum class Pending { None, Familiar, Correction };
@@ -32,11 +57,18 @@ class Conversation {
         }
     }
     void say(Topic key,Voice voice=Voice::Other,std::u32string_view surname={}){
+        if(pages.empty())topics.clear();
         for(auto text:phrases.at(key)){
+            topics.push_back(key);
             if(!surname.empty())insertSurname(text,U"{apellido}",surname);
             // LS 202 empieza cuando Guybrush ya ha alcanzado el objeto 498.
             int center=voice==Voice::Player?154:107;
-            pages.sayWrapped(voice,std::move(text),prologue::smallFont,Screen::fixedSpeechWidth(center));
+            if(key==Topic::blind){
+                // FF 08 y cuatro @ en el búfer de impresión. 76 unidades
+                // de texto en el reloj aunque la pregunta muestre solo 72.
+                const int count=int(text.size())+4;
+                pages.say(voice,std::move(text),0,0,0,1,count);
+            }else pages.sayWrapped(voice,std::move(text),prologue::smallFont,Screen::fixedSpeechWidth(center));
         }
     }
     void goodbye(){
@@ -47,11 +79,19 @@ class Conversation {
 public:
     WatchmanMemory memory;
     Dialogue pages;
-    bool facePlayer=false;
+    bool paused()const{return pause>0;}
+    int age()const{return pages.empty()?0:pages.current().initial-pages.current().duration;}
+    int faceAge()const{
+        return halfTurn()&&age()>=ScriptClock::cycles(1)?age()-ScriptClock::cycles(1):age();
+    }
+    Direction facing()const{
+        return halfTurn()&&age()<ScriptClock::cycles(1)?Front:direction;
+    }
     bool active()const{return menu!=Menu::Closed;}
     void begin(bool afterKidnapping=false){
-        pointedOut=allowCorrection=allowComplaint=facePlayer=false;
-        pages.clear();
+        pointedOut=allowCorrection=allowComplaint=chosen=false;
+        direction=afterKidnapping?Front:Left;
+        pause=0;pages.clear();
         wait={};pending=Pending::None;
         menu=Menu::Greeting;
         if(afterKidnapping){
@@ -67,16 +107,39 @@ public:
         }
     }
     void step(isla::ScriptRandom& draw){
+        if(pause){
+            if(--pause)return;
+            if(pages.empty()&&menu==Menu::Goodbye&&direction==Right){
+                direction=Front;
+                pause=ScriptClock::cycles(1);
+            }else if(pages.empty())finishPage(draw);
+            else startVoice();
+            return;
+        }
+        const int before=pages.remainingPages();
         pages.step();
+        if(active()&&before!=pages.remainingPages()){
+            if(pages.empty())pause=ScriptClock::cycles(1);
+            else {
+                const auto next=index();
+                if(topics.at(next)!=topics.at(next-1))
+                    pause=ScriptClock::cycles(next==1&&chosen?3:1);
+                if(!pause)startVoice();
+            }
+            if(pause)return;
+        }
         finishPage(draw);
     }
     void advance(isla::ScriptRandom& draw){
         if(pages.empty())return;
-        pages.advance();
+        if(!pause)pages.advance();
+        pause=0;
         finishPage(draw);
+        if(active())startVoice();
     }
     void cancel(){
         pending=Pending::None;
+        pause=0;
         pages.clear();
         if(menu==Menu::Greeting){menu=Menu::Closed;return;}
         if(active()&&menu!=Menu::Goodbye)goodbye();
@@ -84,7 +147,7 @@ public:
     std::vector<Topic> options()const{
         using enum Topic;
         std::vector<Topic> items;
-        if(!pages.empty()||pending!=Pending::None)return items;
+        if(pause||!pages.empty()||pending!=Pending::None)return items;
         if(menu==Menu::Greeting){
             items={party,nightlife,riddle,novel};
             if(memory.occupation)items.push_back(joke);
@@ -113,6 +176,7 @@ public:
         if(waiting()&&!wait.remaining)wait.open(draw);
         wait={};
         auto key=available[i];
+        chosen=true;
         say(key,Voice::Player);
         if(menu==Menu::Greeting){
             say(help);
@@ -144,7 +208,7 @@ public:
             else say(agreeAlias);
             break;
         case here:case hereAgain:
-            pointedOut=facePlayer=true;
+            pointedOut=true;
             say(key==here?hereReply:hereReplyAgain);
             break;
         case profession:

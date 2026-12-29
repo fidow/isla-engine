@@ -109,11 +109,13 @@ def ayuda(g, marca):
         g.click(60, 174)
         g.click(289, 107, after=865)
     g.wait(lambda: g.actor(11)['room'] == 30 and g.control[1] and g.bit(388), 3200, 5)
-    g.click(72, 156, after=2565)
-    if 409 not in g.inventory:
+    # En la ruta sin compras, la menta es la primera fila del menú.
+    fila = 8*g.bit(386)
+    g.click(72, 148 + fila, after=2565)
+    if 409 not in g.owned():
         raise AssertionError(('Comprar las mentas', g.status()))
     marca('menta')
-    g.click(32, 164, after=715)
+    g.click(32, 156 + fila, after=715)
     g.click(69, 102, after=584)
     if g.room == 30:
         if not (g.b(0x456A + 401) >> 4):
@@ -135,7 +137,7 @@ def ayuda(g, marca):
     g.click(265, 93, after=470)
 
 
-def jugar(g, marca):
+def dos_robos(g, marca):
     pueblo(g)
     calle(g)
     alta(g)
@@ -146,7 +148,7 @@ def jugar(g, marca):
     objeto(g, 331)
     g.step(135)
     g.click(60, 182)
-    g.click(182, 156)
+    g.click(182, 156 + 8*g.inventory.index(331))
     g.click(90, 125, after=1038)
     marca('aviso')
     g.key('o', after=21)
@@ -181,6 +183,10 @@ def jugar(g, marca):
         if g.control == (1, 1) and not g.speech:
             break
     marca('segundo_robo')
+
+
+def jugar(g, marca):
+    dos_robos(g, marca)
     g.step(45)
     g.click(74, 148, after=7126)
     sala(g, 23)

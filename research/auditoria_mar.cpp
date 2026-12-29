@@ -320,22 +320,23 @@ static void ink(){
 // La selección del destino y la marcha se hacen mediante órdenes de juego.
 static void sceneryInk(){
     using enum Location;
-    struct Sample {int start,object;Location room;Point feet,target;int camera;};
+    struct Sample {int start,object;Location room;Point feet,target;int camera;isla::Direction facing;};
     for(auto sample:std::array<Sample,8>{{
-        {debug::BeachStart,272,Beach,{344,105},{224,12},184},
-        {debug::BowlStart,300,Village,{120,141},{40,70},0},
-        {debug::GuideStart,310,Village,{437,136},{350,104},240},
-        {debug::PondStart,572,Pond,{150,142},{200,20},0},
-        {debug::PondStart,584,Pond,{150,142},{160,124},0},
-        {debug::KeyBeach,18,WestBeach,{96,109},{125,113},0},
-        {debug::KeyBeach,18,EastBeach,{145,76},{125,113},0},
-        {debug::KeyBeach,18,NorthBeach,{140,81},{125,113},0}}}){
+        {debug::BeachStart,272,Beach,{344,105},{224,12},184,isla::Front},
+        {debug::BowlStart,300,Village,{120,141},{40,70},0,isla::Left},
+        {debug::GuideStart,310,Village,{437,136},{350,104},240,isla::Left},
+        {debug::PondStart,572,Pond,{150,142},{200,20},0,isla::Back},
+        {debug::PondStart,584,Pond,{150,142},{160,124},0,isla::Back},
+        {debug::KeyBeach,18,WestBeach,{96,109},{125,113},0,isla::Left},
+        {debug::KeyBeach,18,EastBeach,{145,76},{125,113},0,isla::Left},
+        {debug::KeyBeach,18,NorthBeach,{140,81},{125,113},0,isla::Right}}}){
         auto session=debug::create(debug::destinations[sample.start]);
         VERIFY(session);
         auto& game=*session;
         auto& land=game.landing;
         game.location=sample.room;
         game.hero.pos=sample.feet;
+        game.hero.facing=sample.facing;
         game.screen.camera=sample.camera;
         if(sample.object==18)land.atlas.dock=sample.room;
         if(sample.object==572)land.atlas.water.flowing=false;

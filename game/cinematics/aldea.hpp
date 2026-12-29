@@ -701,7 +701,7 @@ struct VillageVisit {
             if(!text.empty())s.fixedSpeech(text.current().text,160,8,12);
             return;
         }
-        s.camera=cameraFor(l,hero.pos.x);
+        if(l!=L::Village||busy())s.camera=cameraFor(l,hero.pos.x);
         s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
         auto tile=[&](int id){
             auto& [pic,origin]=(l==L::Village?village::layers:hut::layers).at(id);

@@ -116,6 +116,11 @@ with sync_playwright() as pw:
     page.wait_for_timeout(350)
     state=save(41).split()
     assert state[95:97]==['0','2'] and 0<int(state[100])<150
+    # Al trasladar las jarras a la cárcel no se traslada la olla.
+    if '@BUBBLE' in state:
+        at=state.index('@BUBBLE')
+        assert 1<=int(state[at+1])<=15
+        del state[at:at+2]
     before=state.copy()
     # La cerradura vecina utiliza la misma jarra, pero libera a la rata.
     state[100]='150'

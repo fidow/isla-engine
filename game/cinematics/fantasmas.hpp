@@ -110,17 +110,18 @@ struct GhostVisit {
             if((o.id==801||o.id==803||o.id==804||o.id==805||o.id==806||o.id==818||o.id==995)&&o.contains(p))return &o;
         return nullptr;
     }
-    void click(Point p,bool secondary,Actor& h,Actions& actions,int& pending,Verb& order){
+    void click(Point p,bool secondary,Actions& actions,int& pending,Verb& order,auto&& walk){
         auto o=hit(p);
         order=actions.selected;actions.selected=Verb::Walk;
         if(o&&secondary)order=o->id==803?(rightOpen?Verb::Close:Verb::Open):o->id==801?(open?Verb::Close:Verb::Open):(o->id==818||o->id==804)?Verb::Walk:Verb::Look;
         if(o)pending=o->id;
-        h.walk(ghostDeck::scene.map,o?o->approach:p);
+        walk(o?o->approach:p,o?o->facing:-1);
     }
     void finish(Actor& h,L& room,int id,Verb order,Dialogue& d){
         if(id==995){
             for(const auto& sign:ghostDeck::scene.objects)if(sign.id==id){
-                auto arrival=nearest(ghostDeck::scene.map,sign.approach);
+                auto& map=ghostDeck::scene.map;
+                auto arrival=walkTarget(map,scriptFloor(map,sign.approach).point);
                 if(arrival.area<0||h.pos!=arrival.point)return;
                 h.facing=Direction(sign.facing);
                 if(order==Verb::Look)VillageVisit::say(d,"ghostSign");
@@ -194,7 +195,6 @@ struct GhostVisit {
     }
     void draw(Screen& s,const Actor& h,const Actions& actions,const Dialogue& d,int tick)const{
         auto& r=ghostDeck::scene;
-        s.camera=std::clamp(h.pos.x-160,0,160);
         s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
         auto layer=[&](int id){auto& [pic,origin]=ghostDeck::layers.at(id);s.tile(pic,origin,0);};
         if(open)layer(801);

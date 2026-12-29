@@ -60,7 +60,7 @@ with sync_playwright() as pw:
             press('g')
             click(167,165)
         click(240,67)
-        page.wait_for_timeout(650)
+        page.wait_for_timeout(3500)
         if not direct:
             press('Escape')
             snap('crew-options')
@@ -68,8 +68,12 @@ with sync_playwright() as pw:
             press('Enter')
             press('Enter')
         snap('crew-note' if direct else 'crew-story')
+        # La primera omisión salta la noticia. SC 136 concede el reclutamiento
+        # al terminar de cruzar la puerta.
+        press('Escape')
         press('Escape')
         page.wait_for_timeout(1900)
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
         result=save(61).split()
         assert result[-106:-103]==['1','0','1'],result
     page.reload()

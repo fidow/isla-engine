@@ -93,6 +93,115 @@ static void checkIslandGifts(){
         CHECK(atlas.notes==1&&game->purse.balance==5&&land.gap.oars&&atlas.optic==optic);
     }
     {
+        // Playa norte. La prueba se repite por ambos lados mientras SC 95 espera.
+        for(int from:{213,278,296}){
+            auto game=create(destinations[FortStart]);
+            auto& land=game->landing;
+            auto& visitor=land.atlas.visitor;
+            game->location=Location::NorthBeach;
+            game->screen.camera=0;
+            game->hero.pos={from,from==278?115:from==213?117:123};
+            land.atlas.dock=Location::NorthBeach;
+            land.atlas.tribe.picker=true;
+            visitor.phase=HermanVisit::Remain;visitor.delay=420;visitor.pos={248,115};
+            game->islandList=false;
+            item(*game,Verb::Give,3,1);
+            game->click({248,100});
+            CHECK(land.pending==7&&!land.giftTicks);
+            std::vector<Point> steps;
+            auto start=game->hero.pos;
+            for(int i=0;i<120&&!land.giftTicks;++i){
+                game->step();
+                if(game->hero.pos!=(steps.empty()?start:steps.back()))steps.push_back(game->hero.pos);
+            }
+            if(from==296)CHECK((steps==std::vector<Point>{{293,121},{290,119},{287,117},{284,115}}));
+            else CHECK(steps.size()==1);
+            CHECK((game->hero.pos==Point{from<248?212:284,115}));
+            CHECK(land.giftTicks==12&&land.atlas.tribe.picker);
+            for(int i=0;i<12;++i)game->step();
+            CHECK(!land.atlas.tribe.picker&&!land.atlas.tribe.key&&land.waitingForKey);
+            for(int i=0;i<3;++i){
+                CHECK(!land.text.empty()&&land.text.current().text==lines.at("villageExchange")[i]);
+                land.text.advance();
+            }
+            game->step();
+            for(int i=0;i<6;++i){
+                CHECK(game->hero.pose==10&&!land.atlas.tribe.key);
+                game->step();
+            }
+            CHECK(land.atlas.tribe.key&&!land.atlas.tribe.picker);
+            CHECK(land.text.remainingPages()==2&&land.text.current().text==lines.at("villageExchange")[3]);
+            land.text.clear();game->step();
+            CHECK(visitor.phase==HermanVisit::Leaving);
+        }
+    }
+    {
+        // OC 312 toma la orden antes de SC 93. SC 93 sí consume el paquete
+        // de mentas, a diferencia de LS 203 cuando se ofrece una a Otis.
+        for(int id:{312,409,497,846}){
+            auto game=create(destinations[FortStart]);
+            auto& land=game->landing;
+            auto& visitor=land.atlas.visitor;
+            game->location=Location::NorthBeach;
+            game->screen.camera=0;
+            game->hero.pos={278,115};
+            land.atlas.dock=Location::NorthBeach;
+            land.atlas.tribe.guide=true;land.atlas.cannonball=true;
+            game->shop.mintBought=true;game->purse.balance=172;
+            visitor.phase=HermanVisit::Remain;visitor.delay=420;visitor.pos={248,115};
+            game->islandList=false;
+            if(id==312)item(*game,Verb::Give,4,0);
+            if(id==409)item(*game,Verb::Give,8,1);
+            if(id==497)item(*game,Verb::Give,1,4);
+            if(id==846)item(*game,Verb::Give,6,2);
+            game->click({248,100});
+            CHECK(land.pending==7);
+            bool gesture=false;
+            for(int i=0;i<120&&land.text.empty();++i){
+                game->step();
+                gesture|=land.giftTicks>0;
+            }
+            CHECK(gesture==(id!=312)&&land.mintsGiven==(id==409));
+            CHECK((game->hero.pos==Point{284,115})&&game->purse.balance==172);
+            phrase(land.text,id==312?"neck017A":id==409?"hermanMints":id==497?"hermanGiftMoney":"hermanGiftOther",id==312?0:7);
+        }
+    }
+    {
+        // Playa oeste, SC 94. Un clic sobre Herman cuando ya se marcha
+        // conserva Dar y el objeto, incluso al terminar el recorrido.
+        auto game=create(destinations[FortStart]);
+        auto& land=game->landing;
+        auto& visitor=land.atlas.visitor;
+        game->location=Location::WestBeach;
+        game->hero.pos={273,120};game->screen.camera=0;
+        land.atlas.dock=Location::WestBeach;
+        land.banana=true;land.visit.extra=2;
+        visitor.pos={243,120};visitor.beachSeen=true;
+        visitor.depart(game->location,&Atlas::mask(game->location,Atlas::Foot));
+        for(int i=0;i<3;++i)game->step();
+        game->islandList=true;
+        auto select=[&](int id){
+            for(int n=0;n<40;++n){
+                auto slots=game->inventorySlots();
+                for(int i=0;i<int(slots.size());++i)if(slots[i].id==id){
+                    game->key('g');game->key(char('1'+i));
+                    CHECK(game->actions.selected==Verb::Give&&land.selectedItem==id);
+                    return;
+                }
+                game->key('a');
+            }
+            CHECK(false);
+        };
+        select(273);
+        game->click({243,99});
+        for(int i=0;i<143;++i)game->step();
+        CHECK(visitor.phase==HermanVisit::Waiting&&land.selectedItem==273);
+        CHECK((game->hero.pos==Point{273,120})&&land.heldFruit()==7&&!land.giftTicks);
+        game->key('w');select(274);
+        game->click({195,120});
+        CHECK(game->actions.selected==Verb::Give&&land.selectedItem==274&&!land.pending);
+    }
+    {
         auto game=create(destinations[FortStart]);
         auto& visitor=game->landing.atlas.visitor;
         visitor.phase=HermanVisit::Remain;visitor.delay=99;visitor.pos={179,129};

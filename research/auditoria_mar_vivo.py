@@ -146,6 +146,46 @@ def tripulacion(g):
     return resultados
 
 
+def bodega(g):
+    """Entradas ordinarias en LF 8. Muestreo continuo del bit 321 y de la voz."""
+    filas = []
+    for nombre in ("cubierta", "bodega", "premio", "antes_sopa", "antes_canela", "despertar",
+                   "avistamiento", "canon_cargado"):
+        g.restore(nombre)
+        fase = [g.var(258), g.var(259), g.bit(399)]
+        visita = []
+        inicio = g.frame
+
+        def observar(g):
+            if g.room == 8:
+                visita.append((g.frame - inicio, g.bit(321), g.speech.strip()))
+
+        g.observers.append(observar)
+        try:
+            if g.room == 19:
+                for _ in range(3):
+                    if g.camera <= 158:
+                        break
+                    _escena(g, "w", g.camera + 12, 120)
+                _escena(g, "w", 158, 71, 9)
+            elif g.room == 14:
+                _escena(g, "w", 25, 92, 9)
+            elif g.room == 8:
+                _escena(g, "w", 201, 56, 9)
+                visita.clear()
+            _comprobar(g, g.room == 9, (nombre, "pasillo"))
+            _escena(g, "w", 205, 124, 8)
+            g.step(180)
+        finally:
+            g.observers.remove(observar)
+        textos = sorted(set(v for _, _, v in visita if v))
+        activos = sum(bool(v) for _, v, _ in visita)
+        _comprobar(g, len(visita) >= 180 and not activos and not textos and g.hero == (202, 106),
+                   (nombre, "entrada en bodega", activos, textos, g.hero))
+        filas.append([nombre, fase, len(visita), activos, textos, list(g.hero)])
+    return filas
+
+
 def camarote(g):
     """F5 real, control negativo al cerrar el baúl y volver a cubierta."""
     import hashlib
@@ -679,7 +719,7 @@ def tierra(g, exe):
 
 
 def main():
-    grupos = (fuego, opcionales, finales, tripulacion, camarote, canon, postes,
+    grupos = (fuego, opcionales, finales, tripulacion, camarote, bodega, canon, postes,
               ordenes_poste, tinta, tierra, petalo, collar, abordaje, vapor)
     por_nombre = {fn.__name__: fn for fn in grupos}
     parser = argparse.ArgumentParser(description=__doc__)

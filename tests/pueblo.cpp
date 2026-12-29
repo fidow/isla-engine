@@ -1190,6 +1190,12 @@ static void checkHighTraffic(const Coast& highStreetGame){
         for(int turn=0;turn<80;++turn){
             int wait=traffic.delay;
             CHECK(wait>=183&&wait<=273&&wait%30==3);
+            // Punto de control de calle_alta.py. El registro del navegador
+            // se toma con los doce últimos pasos de esta espera pendientes.
+            if(!avoidAlley&&turn==19){
+                CHECK(wait==183&&traffic.next==4);
+                CHECK((traffic.rolls==isla::ScriptRandom{2646784881u,3797711706u}));
+            }
             auto& walker=traffic.walkers[turn%5];
             for(int tick=0;tick<wait;++tick){
                 CHECK(!walker.active());
@@ -1205,6 +1211,7 @@ static void checkHighTraffic(const Coast& highStreetGame){
             CHECK(walker.active());
             int from=walker.source,to=walker.target;
             CHECK(from>=0&&from<6&&to>=0&&to<6&&from!=to);
+            if(!avoidAlley&&turn==19)CHECK(from==5&&to==4);
             CHECK(!avoidAlley||(from!=1&&to!=1));
             sources[from]=targets[to]=true;
             if(from>=4)CHECK(traffic.door(from==4?447:446));
@@ -4906,7 +4913,13 @@ int main(int argc,char** argv){
         bout.draw(game.screen,{},history);
         bout.skip(history);
         CHECK(!bout.active()&&history.defeats==1);
-        bout.begin(10,history);bout.pages.clear();bout.phase=duel::Encounter::Phase::Exchange;
+        bout.begin(10,history);
+        // SC 111 y LS 200 dejan pasar SC 156 antes de pronunciar el saludo.
+        CHECK(!bout.ready()&&bout.pages.empty());
+        history.scriptRandom(233);
+        for(int i=0;i<3;++i)bout.step(history,audioFx);
+        CHECK(!bout.pages.empty());
+        bout.pages.clear();bout.phase=duel::Encounter::Phase::Exchange;
         bout.advance(history);
         int attack=bout.fight.pending;
         CHECK(attack>=0);
@@ -5634,6 +5647,32 @@ int main(int argc,char** argv){
     CHECK(game.prison.asked&&!game.prison.active());
     save();
     {
+        // LS 203. Dar a Otis una segunda menta vuelve a abrir el diálogo.
+        // OC 409. Mirar o usar el paquete no cambia su posición en la bolsa.
+        auto visit=loadGame(saveGame(game));
+        CHECK(visit);
+        visit->townList=true;
+        for(int i=0;i<30;++i)visit->key('a');
+        auto before=visit->inventorySlots();
+        CHECK(before.size()==6&&before[4].id==889&&before[5].id==409);
+        for(char key:{'u','l'}){
+            visit->key(key);visit->key('6');
+            auto line=store::lines.at(key=='u'?store::Cue::refreshing:store::Cue::mintLabel).front();
+            CHECK(!visit->talk.pages.empty()&&visit->talk.pages.current().text==line);
+            CHECK(visit->actions.selected==Verb::Walk&&visit->food.selected==-1);
+            visit->skip();
+        }
+        visit->key('g');visit->key('6');
+        CHECK(visit->food.selected==409);
+        visit->click({53,92});
+        for(int i=0;i<150&&!visit->prison.active();++i)visit->step();
+        CHECK(visit->prison.conversation&&!visit->prison.pages.empty());
+        CHECK(visit->prison.pages.current().text==jail::lines.at("fresh").front());
+        auto after=visit->inventorySlots();
+        CHECK(after.size()==before.size());
+        for(int i=0;i<6;++i)CHECK(before[i].id==after[i].id);
+    }
+    {
         // LS 211. Tras preguntar a Otis por la lima y antes del intercambio.
         using enum store::Cue;
         auto original=saveGame(game);
@@ -5690,6 +5729,14 @@ int main(int argc,char** argv){
     game.prepareShopTopics();
     CHECK(!game.shop.needsRepellent&&!game.shop.hasRepellent);
     save();
+    {
+        auto visit=loadGame(saveGame(game));
+        CHECK(visit);
+        visit->townList=true;
+        for(int i=0;i<30;++i)visit->key('a');
+        auto after=visit->inventorySlots();
+        CHECK(after.size()==6&&after[4].id==409&&after[5].id==893);
+    }
     game.key('o');game.click({170,184});
     CHECK(game.prison.file);
     game.skip();

@@ -475,6 +475,141 @@ static void checkIslandOrder(){
     CHECK(rows.size()==6&&rows[5].id==846);
     for(auto& row:rows)CHECK(row.id!=845);
 }
+static void traceTravellers(){
+    int count,n,x,y,hx,hy,f0,f1,f2,prior;
+    unsigned first,second;
+    while(std::cin>>first>>second>>count>>x>>y>>hx>>hy>>f0>>f1>>f2>>prior>>n){
+        CHECK((count==1||count==3)&&n>=1&&n<=2000);
+        duel::Record record;
+        record.scriptRandom={first,second};
+        duel::Encounter road;
+        road.visits=3;road.opponent=prior;
+        const int dirs[]={f0,f1,f2};
+        for(int i=0;i<3;++i)road.walkers[i].actor.facing=Direction(dirs[i]);
+        Actor hero{guybrush,{hx,hy},Front,{}};
+        road.enter(walkTarget(island::walkmap,{x,y}).point,count==3,record);
+        record.scriptRandom(233);
+        for(int cycle=1;cycle<=n;++cycle){
+            std::cout<<cycle<<' '<<record.scriptRandom.first<<' '<<record.scriptRandom.second<<' '
+                     <<road.count<<' '<<road.opponent;
+            for(int i=0;i<road.count;++i){
+                auto& w=road.walkers[i];
+                auto& a=w.actor;
+                std::cout<<' '<<a.pos.x<<' '<<a.pos.y<<' '<<int(a.facing)<<' '<<w.wait<<' '
+                         <<w.target<<' '<<w.movement.trail.current<<' '<<w.color<<' '<<w.name;
+            }
+            if(road.active()){
+                CHECK(road.greetingTicks==3&&!road.ready());
+                audio::Effects effects;
+                record.scriptRandom(233);
+                for(int j=0;j<3;++j)road.step(record,effects);
+                CHECK(!road.pages.empty());
+                auto text=road.pages.current().text;
+                std::replace(text.begin(),text.end(),U'\n',U' ');
+                const char* names[]={"gutter","risk","leaveRoad","important"};
+                int answer=-1;
+                for(int i=0;i<4;++i)if(text==duel::road::lines.at(names[i]).front())answer=i;
+                CHECK(answer>=0);
+                std::cout<<' '<<record.scriptRandom.first<<' '<<record.scriptRandom.second<<' '<<answer<<'\n';
+                break;
+            }
+            std::cout<<'\n';
+            record.scriptRandom(233);
+            for(int j=0;j<3&&!road.active();++j){
+                road.stepCaption(record);
+                road.travel(hero,400,record,false,false);
+            }
+        }
+    }
+}
+static void checkTravelSave(){
+    using E=duel::Encounter;
+    auto write=[](const E& road){
+        std::ostringstream stream;
+        duel::writeRoad(stream,road,true);
+        return stream.str();
+    };
+    auto read=[](const std::string& data,E& road,bool trained){
+        std::istringstream input(data);
+        return duel::readRoad(input,road,true,trained);
+    };
+    // Una partida previa a /W conserva el primer tramo tal como se guardó.
+    E legacy;
+    std::string old="/R:4:0:-1:0:1:0:0:3:49:86:1:0:1:72:86";
+    CHECK(read(old,legacy,false)&&write(legacy)==old);
+    CHECK(legacy.walkers[0].target==-1&&!legacy.walkers[0].actor.path.empty());
+    struct Entry { unsigned first,second; int actual; };
+    for(auto entry:{Entry{1186610613u,3135247511u,38},Entry{3329445566u,2515579123u,125},
+                    Entry{2015361383u,988393692u,98},Entry{2637021593u,4114741162u,35}}){
+        bool trained=entry.actual==38||entry.actual==125;
+        E road;
+        road.visits=3;
+        duel::Record record;
+        record.scriptRandom={entry.first,entry.second};
+        Actor hero{guybrush,{71,86},Front,{}};
+        road.enter({274,107},trained,record);
+        record.scriptRandom(233);
+        for(int t=1;t<entry.actual;++t){
+            CHECK(!road.active());
+            if(t==1){
+                auto data=write(road);
+                auto start=data.find("/W:");
+                CHECK(start!=std::string::npos);
+                auto end=data.find('/',start+1);
+                for(const char* bad:{"/W:0","/W:8","/W:1:400:100:0:3:1",
+                                      "/W:1:47:100:5:0:1","/W:1:47:100:0:4:1",
+                                      "/W:1:47:100:0:3:0","/W:1:47:100:0:3:9000"}){
+                    E rejected;
+                    CHECK(!read(data.substr(0,start)+bad+data.substr(end),rejected,trained));
+                }
+            }
+            if(t==1&&entry.actual==35)CHECK((road.walkers[0].actor.pos==Point{51,73}));
+            if(t==8&&entry.actual==38)CHECK((road.walkers[0].actor.pos==Point{48,92}));
+            if(t==101&&entry.actual==125){
+                auto& w=road.walkers[0];
+                CHECK((w.wait==-3&&w.actor.pos==Point{71,86}));
+            }
+            record.scriptRandom(233);
+            for(int j=0;j<3;++j){
+                auto data=write(road);
+                E copy;
+                CHECK(read(data,copy,trained)&&write(copy)==data);
+                auto restored=record;
+                for(int i=0;i<road.count;++i){
+                    auto& a=road.walkers[i].actor;
+                    auto& b=copy.walkers[i].actor;
+                    CHECK(a.pos==b.pos&&a.facing==b.facing&&a.path==b.path&&a.walkFrame==b.walkFrame);
+                }
+                road.stepCaption(record);copy.stepCaption(restored);
+                road.travel(hero,400,record,false,false);
+                copy.travel(hero,400,restored,false,false);
+                CHECK(record.scriptRandom==restored.scriptRandom&&write(road)==write(copy));
+            }
+        }
+        CHECK(road.active()&&road.meetings==1&&!road.count);
+        CHECK(road.greetingTicks==3&&road.pages.empty()&&!road.ready());
+        auto sample=record.scriptRandom;
+        sample(233);
+        int greeting=sample(4);
+        record.scriptRandom(233);
+        audio::Effects effects;
+        road.step(record,effects);road.step(record,effects);
+        CHECK(road.pages.empty()&&!road.ready());
+        road.step(record,effects);
+        CHECK(!road.pages.empty()&&record.scriptRandom==sample);
+        if(entry.actual==38||entry.actual==98)CHECK(greeting==3);
+        if(entry.actual==35)CHECK(greeting==1);
+        std::ostringstream hidden;
+        duel::writeRoad(hidden,road,false);
+        E away;
+        std::istringstream restore(hidden.str());
+        CHECK(duel::readRoad(restore,away,false,trained));
+        for(int i=0;i<3;++i)CHECK(away.walkers[i].actor.facing==road.walkers[i].actor.facing);
+        auto replay=record;
+        road.enter(hero.pos,trained,record);away.enter(hero.pos,trained,replay);
+        CHECK(write(road)==write(away)&&record.scriptRandom==replay.scriptRandom);
+    }
+}
 static void checkRoadPursuit(){
     auto scene=std::make_unique<Coast>();
     auto& game=*scene;
@@ -491,6 +626,8 @@ static void checkRoadPursuit(){
     CHECK(game.road.following==0&&!game.hero.path.empty());
     for(int tick=0;tick<800&&!game.road.active();++tick)game.step();
     CHECK(game.hero.pos==goal&&game.road.following==-1);
+    CHECK(game.road.greetingTicks==3&&!game.road.ready());
+    for(int t=0;t<3;++t)game.step();
     CHECK(game.road.phase==duel::Encounter::Phase::Talk&&!game.road.pages.empty());
 }
 static void checkRoadCoins(){
@@ -556,6 +693,8 @@ static void checkRoadCoins(){
         traveller.actor.pos=game.hero.pos;
         traveller.actor.path.clear();
         game.step();
+        CHECK(game.road.greetingTicks==3&&!game.road.ready());
+        for(int t=0;t<3;++t)game.step();
         CHECK(game.road.phase==duel::Encounter::Phase::Talk&&!game.road.pages.empty());
         CHECK(!game.road.count&&game.road.following==-1&&!game.road.nameTicks);
         CHECK(game.music()!=&islandMusic);
@@ -1715,13 +1854,15 @@ static void checkChurchExit(){
         CHECK(text.empty()&&w.options().empty()&&!w.guestExit.visible());
         w.step(hero,room,text);
     }
-    CHECK(w.phase==W::Ceremony&&!text.empty()&&hero.facing==Back);
+    CHECK(w.phase==W::ChurchEntry&&text.empty()&&hero.facing==Right&&hero.path.empty());
     CHECK((hero.pos==Point{145,142}));
+    for(int i=0;i<3;++i)w.step(hero,room,text);
+    CHECK(w.phase==W::Ceremony&&!text.empty()&&hero.facing==Back);
     w.step(hero,room,text);
     CHECK(!w.guestExit.visible());
     w.skip(hero,text);
     w.step(hero,room,text);
-    CHECK(w.guestExit.visible()&&w.guestExit.pos.x==325&&w.guestExit.cell()==30);
+    CHECK(!w.guestExit.visible()&&w.guestExit.pos.x==325&&w.guestExit.cell()==-1);
     CHECK(w.options().size()==4);
     w.choose(1,text);
     for(int i=1;i<=69;++i){
@@ -1729,8 +1870,8 @@ static void checkChurchExit(){
         w.step(hero,room,text);
         CHECK(!text.empty()&&w.phase==W::Objection);
         CHECK((i%3?prev==w.guestExit.pos:prev.x>w.guestExit.pos.x&&prev.x-w.guestExit.pos.x<=16));
-        CHECK(w.guestExit.pos.y==143&&w.guestExit.visible()==(i<69));
-        CHECK(w.guestExit.cell()==(i<69?30+(i/3)%4:-1));
+        CHECK(w.guestExit.pos.y==143&&w.guestExit.visible()==(i>=3&&i<69));
+        CHECK(w.guestExit.cell()==(i>=3&&i<69?30+(i/3-1)%4:-1));
     }
     CHECK(w.guestExit.pos==departure::church::approach819);
     w.start(W::Ceremony);
@@ -2129,6 +2270,51 @@ static void checkHandle(bool trace){
         for(int i=1;i<=6;++i)CHECK(h.step(hero,*screen,true)==(i==6));
     }
 }
+static void checkGroveTargets(){
+    using namespace departure;
+    for(int x:{25,300}){
+        for(auto& button:isla::verbs){
+            auto game=debug::create(debug::destinations[debug::GroveStart]);
+            auto& m=game->landing.visit;
+            const auto start=game->hero.pos;
+            game->key(button.key);
+            game->click({x,94});
+            if(button.verb==Verb::Talk){
+                CHECK(game->actions.selected==Verb::Talk&&game->hero.path.empty());
+                continue;
+            }
+            if(button.verb==Verb::Give){
+                CHECK(game->hero.pos==start&&game->hero.path.empty()&&m.offer==m.Scenery);
+                auto panel=game->islandActions();
+                CHECK(panel.firstItem==U"jungla"&&panel.sourceObject==(x==25?279:280));
+                game->click({m.ape.pos.x,m.ape.pos.y-9});
+                CHECK(m.offer==m.None);
+            }
+            auto& land=game->landing;
+            for(int i=0;i<240&&land.pending;++i)game->step();
+            CHECK(!land.pending);
+            if(button.verb==Verb::Walk){
+                CHECK(game->location==Location::Jungle);
+            }else{
+                CHECK(game->location==Location::Grove&&!land.text.empty());
+                Dialogue expected;
+                refusal(expected,button.verb==Verb::Give?Verb::Take:button.verb);
+                CHECK(land.text.current().text==expected.current().text&&land.text.current().interruptible);
+            }
+        }
+    }
+    auto game=debug::create(debug::destinations[debug::GroveStart]);
+    auto& m=game->landing.visit;
+    const auto start=game->hero.pos;
+    game->key('g');game->click({166,156});
+    for(bool secondary:{false,true})for(int x:{129,25,300,285}){
+        game->click({x,x==129?129:94},secondary);
+        CHECK(game->hero.pos==start&&game->hero.path.empty()&&!game->landing.pending);
+        CHECK(game->actions.selected==Verb::Give&&m.offer==m.Fruit&&m.fed==0);
+    }
+    game->click({m.ape.pos.x,m.ape.pos.y-9});
+    CHECK(m.motion==m.Waiting);
+}
 static void checkRefusalTurn(){
     for(Direction initial:{Left,Right}){
         auto game=debug::create(debug::destinations[debug::GroveStart]);
@@ -2156,6 +2342,7 @@ static void checkRefusalTurn(){
     }
 }
 static void monkeyFeeding(bool trace){
+    checkGroveTargets();
     checkRefusalTurn();
     auto game=debug::create(debug::destinations[debug::GroveStart]);
     debug::grant(*game,2);
@@ -2458,6 +2645,7 @@ static void cuartoActo(){
         w.step(hero,room,text);
         if(i%3==0){point(hero.pos);std::cout<<'\n';}
     }
+    for(int i=0;i<3;++i)w.step(hero,room,text);
     text.clear();
     for(int i=0;i<72;++i){
         w.step(hero,room,text);
@@ -2491,6 +2679,7 @@ static void cuartoActo(){
     for(int roomId:{59,43,32,83})std::cout<<Finale::venue(roomId).camera()<<'\n';
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--viajeros-melee"){traceTravellers();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--azar-melee"){traceAmbient();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--entradas-melee"){checkMapEntries(true);return 0;}
     checkMapEntries(false);
@@ -2532,6 +2721,7 @@ int main(int argc,char** argv){
     checkCaptainKey();
     checkBobIdle();
     checkReturnTitles();
+    checkTravelSave();
     checkRoadPursuit();
     checkRoadCoins();
     checkSpray();

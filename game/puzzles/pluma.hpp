@@ -80,7 +80,7 @@ struct FeatherPuzzle {
         }
         return nullptr;
     }
-    void click(Point p,L l,bool secondary,Actor& h,Actions& actions,int& pending,Verb& order,int& item){
+    void click(Point p,L l,bool secondary,Actions& actions,int& pending,Verb& order,int& item,auto&& walk){
         auto o=hit(l,p);
         order=actions.selected;actions.selected=Verb::Walk;
         if(!o||order!=Verb::Use)item=0;
@@ -90,10 +90,8 @@ struct FeatherPuzzle {
                 order=pending==760||pending==761||pending==782?Verb::Walk:pending==784?Verb::Open:Verb::Look;
                 item=0;
             }
-            // CAE2 ajusta la rampa del pasadizo 782 a (74,104).
-            p=scriptFloor(findRoom(int(l))->map,o->approach).point;
         }
-        h.walk(findRoom(int(l))->map,p);
+        walk(o?o->approach:p,o?o->facing:-1);
     }
     void finish(Actor& h,L& room,int id,Verb order,int used,Dialogue& d){
         auto say=[&](const char* key,int line=0){VillageVisit::say(d,key,0,line);};
@@ -164,7 +162,7 @@ struct FeatherPuzzle {
     }
     void draw(Screen& s,L l,const Actor& h,const Actions& actions,const Dialogue& d,int tick,bool hatch,const GhostShimmer& shimmer,const ShipSounds& ambient)const{
         auto& r=*findRoom(int(l));
-        s.camera=std::clamp(h.pos.x-160,0,r.background.width-320);
+        if(l!=L::Hull)s.camera=0;
         s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
         auto layer=[&](int id){
             auto& [pic,origin]=(l==L::Hull?hull::layers:bunks::layers).at(id);

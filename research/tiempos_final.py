@@ -261,9 +261,13 @@ def expected():
     # Las órdenes en la iglesia conservan la escala SA en cada zancada.
     for step in trace(78,-25,143,145,142,1,0):
         yield step[:2]
+    # La traza lee la capa preparada al final del ciclo. El cuadro VGA
+    # de ese ciclo muestra aún la anterior. Véase auditoria_final_boda.py.
+    shown = -1
     for x,y,_,_,moving,(_,layers) in trace(78,341,143,-25,143,2,0,False,(16,4)):
         for _ in range(3):
-            yield x,y,layers[0][1] if moving else -1
+            yield x,y,shown if moving else -1
+        shown = layers[0][1]
     turn=order(prepare(172,101,3,78,0,True),172,101,arrival=2)
     require(len(turn)==3 and [frame[2] for frame in turn]==[0,2,2],turn)
     for i,step in enumerate(trace(78,145,142,145,110,3,0)[:10]):

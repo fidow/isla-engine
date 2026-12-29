@@ -66,10 +66,15 @@ with sync_playwright() as pw:
     visible('chapter',(0,0,320,200),card,15)
     page.keyboard.press('Enter')
     for button in ('left','right'):
-        canvas.click(button=button)
+        for delay in (86,342):  # Seis y veinticuatro cuadros de la copia.
+            canvas.click(button=button,delay=delay)
     page.wait_for_timeout(200)
     visible('chapter-input',(0,0,320,200),card,2)
+    def audio(expected):
+        page.wait_for_function("s=>document.querySelector('#audio').textContent===s",arg=expected,timeout=5000)
+    audio('Música en curso')
     page.keyboard.press('Escape')
+    audio('Sin música en esta escena')
     # LS 202 cambia la velocidad en la bajada de 86 ciclos (258 pasos).
     # La franja del paisaje identifica la cámara 184. El control solo se
     # da por recuperado cuando Guardar produce un registro en (346,133).

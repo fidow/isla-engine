@@ -70,20 +70,20 @@ with sync_playwright() as pw:
         return snap('boda-'+label,debug=True)
     def prompt(label,ms=0):
         im=view(label,ms)
-        assert len(set(im.crop((0,173,300,200)).getdata()))>1,label
+        assert len(set(im.crop((0,145,300,169)).getdata()))>1,label
         return im
     dock=view('muelle')
     tap(4,92)
     redirect=view('izquierda',2250)
     spoken(redirect, 'left000D', 130, 50, (255,255,255))
     key('Escape')
-    page.wait_for_timeout(2250)
+    page.wait_for_timeout(4050)
     key('Escape')
     first=prompt('pirata')
     key('1')
     key('Escape')
     view('botella',1250)
-    page.wait_for_timeout(1900)
+    page.wait_for_timeout(6000)
     key('Escape')
     clear=view('libre')
     assert crop(clear,(208,120,256,136))!=crop(dock,(208,120,256,136))
@@ -96,9 +96,13 @@ with sync_playwright() as pw:
     # Desde la misma partida se puede usar directamente la botella o conversar.
     page.click('#save')
     key('u')
-    tap(170,166)
+    tap(190,164)
     bottle=view('seltz')
-    assert crop(street,(157,162,315,171))!=crop(bottle,(157,162,315,171))
+    # La elección aparece en la orden de encima de los verbos.
+    # La botella conserva su nombre y su color dentro de la bolsa.
+    assert crop(street,(176,160,296,168))==crop(bottle,(176,160,296,168))
+    assert crop(street,(0,144,320,152))!=crop(bottle,(0,144,320,152))
+    assert list(bottle.crop((0,144,320,152)).getdata()).count((0,170,170))>120
     tap(80,110)
     view('rociando',1620)
     page.wait_for_timeout(5700)

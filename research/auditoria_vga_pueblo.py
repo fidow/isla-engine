@@ -273,10 +273,39 @@ def sheriff(r):
         print(n, tramos(r.estados, 31, 209), bits, 'control en', primer_control[0])
 
 
+def paseo(r):
+    """Conseguir el ídolo sin recibir la explicación de los jefes."""
+    from ruta_vga_inicio import jugar as circo
+    from ruta_vga_otis import dos_robos
+
+    g = r.g
+    sala(g, 28)
+    comprobar(not g.var(199), 'Usar una entrada al bar anterior a las tres pruebas')
+    circo(g, r.marca, desde_bar_sin_charla=True)
+    for x, y, destino in ((70, 87, 218), (144, 40, 215)):
+        g.click(x, y)
+        g.wait(lambda: g.room in (destino, 49), 2100, 7).step(120)
+        if g.room == 49:
+            from ruta_vga_pueblo import _viajar
+            _viajar(g, x, y, destino)
+        g.wait(lambda: g.room == destino and g.control[1] and not g.actor(1)['moving'], 1000, 7).step(30)
+    g.key('p', after=25).click(272, 120, after=585)
+    comprobar(670 in g.inventory, ('pétalo', g.status()))
+    g.click(308, 72, after=438)
+    sala(g, 218)
+    g.click(308, 72, after=672)
+    sala(g, 85)
+    r.marca('flor')
+    dos_robos(g, r.marca)
+    comprobar(not g.var(199) and 884 in g.owned(), ('paseo', g.status()))
+    print('Segunda entrada al vestíbulo', g.frame, 'Var[199]', g.var(199))
+
+
 def elaine(r):
     """Cuatro elecciones por menú, sin cortar el diálogo ni los parpadeos."""
     g = r.g
-    for n in range(4):
+    conocida = bool(g.var(199))
+    for n in (range(4) if conocida else (3,)):
         g.restore(r.destino('inicio'))
         sala(g, 53)
         r.iniciar(fin_de_ciclo=True)
@@ -303,6 +332,9 @@ def elaine(r):
         inicio = next(i for i, v in enumerate(r.estados) if v[2] == 23)
         llegada = next(i for i, v in enumerate(r.estados) if estado(v) == 130)
         comprobar(any(v[5].startswith('¡Ja!') for v in r.estados[:llegada]), ('risa', n))
+        if n == 3:
+            texto = 'jefes piratas' if conocida else 'pasear'
+            comprobar(any(texto in v[5] for v in r.estados[:llegada]), ('defensa', texto))
         comprobar(all(estado(v) == 130 for v in r.estados[llegada:inicio]), ('llegada', n))
         comprobar(all(estado(v) == 2 for v in r.estados[inicio:]), ('retrato', n))
         print('Suspensión de SC 156', inicio-llegada, 'tres respuestas', frases)
@@ -594,7 +626,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('caso', choices=('recorrido', 'pacto', 'perros', 'sheriff', 'callejon',
                                          'esfera', 'primera', 'agua', 'escalera', 'iglesia', 'credito', 'elaine',
-                                         'retorno', 'jarra'))
+                                         'retorno', 'jarra', 'paseo'))
     parser.add_argument('inicio', type=Path)
     parser.add_argument('--salida', type=Path, default=ROOT/'build/vga-pueblo')
     parser.add_argument('--sonda', type=Path)
@@ -618,7 +650,7 @@ def main():
             pagare(g, r.marca)
         else:
             dict(pacto=pacto, perros=perros, sheriff=sheriff, escalera=escalera, elaine=elaine, callejon=callejon,
-                 retorno=retorno, jarra=jarra,
+                 retorno=retorno, jarra=jarra, paseo=paseo,
                  esfera=esfera)[args.caso](r)
 
 

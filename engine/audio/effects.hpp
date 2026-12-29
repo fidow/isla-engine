@@ -62,8 +62,8 @@ struct Channel {
     Envelope envelope[2];
     int values[7]{};
     Oscillator mod,carrier;
-    float amp=0,decay=1,sustain=0,last=0;
-    int age=0,attack=1;
+    float amp=0,decay=1,sustain=0,last=0,previous=0;
+    int age=0,attack=1,delay=0;
     bool pending=true,started=false;
     const Segment& patch()const{return line->segments[segment];}
     void tune(bool trigger){
@@ -80,9 +80,16 @@ struct Channel {
         adjust(mod,p.patch.modulator,4,5);
         if(trigger){
             auto& op=p.patch.carrier;
-            age=0;last=0;amp=1;
-            attack=int(sampleRate*(.001+.001*std::exp2((15-(op.attackDecay>>4))*.65)));
-            decay=float(std::exp(-std::exp2((op.attackDecay&15)*.64)/sampleRate));
+            age=0;previous=last=0;amp=1;
+            int ar=op.attackDecay>>4,dr=op.attackDecay&15;
+            attack=ar==15?0:int(sampleRate*(.001+.001*std::exp2((15-ar)*.65)));
+            // Caída media del operador. Cada 32 niveles se divide por dos
+            // la amplitud. El bloque y KSR ajustan la velocidad de caída.
+            int block=(p.high>>2)&7;
+            int ksr=(2*block+(fnum>>9))>>((op.characteristics&16)?0:2);
+            constexpr double unit=49716.*std::numbers::ln2/32/8192;
+            double slope=dr?std::ldexp(unit,std::min(15,dr+(ksr>>2)))*(1+.25*(ksr&3)):0.;
+            decay=float(std::exp(-slope/sampleRate));
             sustain=(op.characteristics&32)?float(std::exp2(-(op.sustainRelease>>4)/2.)):0;
         }
     }
@@ -135,11 +142,17 @@ struct Channel {
         tune(trigger);
     }
     float sample(){
+        if(delay){--delay;return 0;}
         float gain=age<attack?float(age)/attack:sustain+(1-sustain)*amp;
         if(age>=attack)amp*=decay;
         if(age<sampleRate*10)++age;
-        last=mod.next(last*values[1]*.45);
-        float s=(patch().patch.feedback&1)?.5f*(last+carrier.next()):carrier.next(last*4.5);
+        // 4.096 unidades de modulación sobre las 1.024 fases de un ciclo.
+        // La realimentación combina las dos muestras anteriores.
+        constexpr double phaseScale=4*tau;
+        float current=mod.next(values[1]?(last+previous)*std::ldexp(phaseScale,values[1]-9):0.);
+        previous=last;
+        last=current;
+        float s=(patch().patch.feedback&1)?.5f*(last+carrier.next()):carrier.next(last*phaseScale);
         // En las tres señales de la cocina el pico RMS quedaba entre 2,5
         // y 3 dB por encima de la salida de referencia. Reducir a la mitad
         // la potencia de los efectos sin cambiar la mezcla de la música.
@@ -154,7 +167,12 @@ struct Group {
         effect=&e;
         for(size_t i=0;i<3;++i){
             auto& c=channels[i];c={};
-            if(i<e.lines.size())c.line=&e.lines[i];
+            if(i<e.lines.size()){
+                c.line=&e.lines[i];
+                // AD 10 muestra dos ataques separados 192 muestras a 48 kHz
+                // en ambos sentidos del cable. La orden del grupo es única.
+                c.delay=int(i)*((sampleRate*4+500)/1000);
+            }
         }
     }
     void tick(unsigned& random){

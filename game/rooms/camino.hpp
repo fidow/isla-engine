@@ -10,6 +10,27 @@ struct Encounter {
     struct Traveller {
         Actor actor{island::traveller,{},Right,{}};
         int wait=0,name=0,color=3;
+        // LS 202 conserva el tramo y los restos de la marcha entre ciclos.
+        RoomWalk movement;
+        Point origin;
+        Direction initial=Right;
+        int target=-1,elapsed=0;
+        void start(Point p,Direction face,int destination){
+            constexpr int objects[]={868,866,867,865};
+            origin=p;initial=face;target=destination;elapsed=0;
+            actor.pos=p;actor.facing=face;actor.tick=actor.pose=0;
+            movement.speed={1,1};
+            movement.reset(actor,island::scene);
+            for(const auto& object:island::scene.objects)if(object.id==objects[target]){
+                movement.go(actor,island::scene,object.approach,object.facing);
+                return;
+            }
+        }
+        void cycle(){
+            for(int i=0;i<isla::ScriptClock::cycles(1);++i)movement.step(actor,island::scene);
+            ++elapsed;
+        }
+        bool moving()const{return movement.moving(actor);}
     };
     std::array<Traveller,3> walkers;
     unsigned seed=19687;
@@ -92,24 +113,34 @@ struct Encounter {
     bool playerPoint=false;
     bool active()const{return phase!=Phase::Map;}
     // LS 202. La primera posición se sortea antes del color y el nombre.
+    static constexpr std::array<Point,5> stops={island::approach868,island::approach866,
+        island::approach867,island::approach865,island::approach871};
+    static Point spawn(Point p,bool first){
+        auto pos=walkTarget(island::walkmap,p).point;
+        // putActorAtObject proyecta de nuevo. En la bifurcación queda (71,86).
+        return first?pos:walkTarget(island::walkmap,pos).point;
+    }
     void route(Traveller& t,Point hero,bool first,isla::ScriptRandom& draw){
         constexpr int inks[]={3,9,12,14};
-        const Point stops[]={island::approach868,island::approach866,island::approach867,
-                             island::approach865,island::approach871};
         auto& a=t.actor;
+        t.target=-1;
         int source=-1;
         for(int i=0;;++i){
             if(!first)source=draw(5);
             auto p=first?Point{draw(65),draw(201)}:stops[source];
-            a.pos=nearest(island::walkmap,p).point;
+            a.pos=spawn(p,first);
             if(std::max(std::abs(a.pos.x-hero.x),std::abs(a.pos.y-hero.y))>20)break;
             // Una sala editada puede dejar sin espacio todos los puntos de aparición.
-            if(!first||i==63){t.wait=3;return;}
+            // Al reaparecer demasiado cerca cede un ciclo en el propio mapa.
+            // La espera negativa distingue esa pausa visible de la sala 0.
+            if(!first||i==63){t.wait=first?cycle:-cycle;return;}
         }
         if(first){t.color=inks[draw(4)];t.name=draw(4);}
         int end;
         do end=draw(4);while(end==source);
-        a.walk(island::walkmap,stops[end]);
+        t.start(a.pos,a.facing,end);
+        // El primer avance ocurre al final del propio ciclo de entrada.
+        t.cycle();
     }
     void enter(Point hero,bool learned,Record& record,bool blocked=false){
         trained=learned;following=-1;nameTicks=captionDuration;mapTicks=0;
@@ -118,7 +149,7 @@ struct Encounter {
         count=blocked||visits<4?0:trained?3:1;
         for(int i=0;i<count;++i){
             auto& t=walkers[i];
-            t.wait=0;t.actor.path.clear();t.actor.facing=Right;t.actor.tick=0;
+            t.wait=0;t.actor.path.clear();t.actor.tick=0;
             route(t,hero,true,record.scriptRandom);
         }
     }
@@ -132,7 +163,7 @@ struct Encounter {
     void drawMap(Screen& screen)const{
         for(int i=0;i<count;++i){
             const auto& t=walkers[i];
-            if(t.wait)continue;
+            if(t.wait>0)continue;
             Costume clothes=island::traveller;
             std::array<Byte,16> colors;
             std::copy_n(clothes.atlas.colors,16,colors.begin());
@@ -159,6 +190,12 @@ struct Encounter {
         for(auto& text:road::lines.at(key))speak(voice,text);
     }
     bool needsMints=false,loan=false;
+    int greetingTicks=0;
+    void greet(Record& record){
+        greetingTicks=0;
+        constexpr const char* greetings[]={"gutter","risk","leaveRoad","important"};
+        say(greetings[record.scriptRandom(4)]);
+    }
     void begin(int balance,Record& record,bool unlocked=false,bool hasMints=false){
         int next=0;
         for(int i=0;i<20;++i){next=record.scriptRandom(6);if(next!=opponent)break;}
@@ -169,17 +206,25 @@ struct Encounter {
         offset=replyOffset=animation=shift=direction=drawing=passCount=menuTicks=0;
         selection=-1;
         fight=Contest{false};
-        constexpr const char* greetings[]={"gutter","risk","leaveRoad","important"};
-        say(greetings[record.scriptRandom(4)]);
+        // SC 111 escoge al rival. LS 200:0000 cede un ciclo antes de
+        // sortear el saludo, de modo que SC 156 vuelve a ejecutarse.
+        greetingTicks=cycle;
     }
     void travel(Actor& hero,int balance,Record& record,bool unlocked,bool hasMints){
+        const bool due=mapTicks%cycle==0;
         for(int i=0;i<count;++i){
             auto& t=walkers[i];
-            if(t.wait){if(!--t.wait)route(t,hero.pos,false,record.scriptRandom);continue;}
-            if(i!=following&&++t.actor.tick%isla::ScriptClock::cycles(1)==0)t.actor.advance(1,1);
-            if(hero.path.empty()){
-                // Entre dos tramos, el pirata puede quedar fuera de las zonas transitables.
-                // Al seguirlo, comprobar también el destino ajustado por RoomWalk.
+            if(t.wait){
+                t.wait+=t.wait<0?1:-1;
+                if(!t.wait)route(t,hero.pos,false,record.scriptRandom);
+                continue;
+            }
+            // Las partidas anteriores guardaban solo puntos sin vector subpíxel.
+            // Agotar ese recorrido y usar la marcha de sala en la próxima salida.
+            const bool legacy=t.target<0;
+            if(legacy&&i!=following&&++t.actor.tick%cycle==0)t.actor.advance(1,1);
+            if(hero.path.empty()&&(legacy||due||i==following||t.actor.path.empty())){
+                // Al seguir al viajero también cuenta su proyección sobre el camino.
                 bool reached=distance2(t.actor.pos,hero.pos)<4;
                 if(i==following){
                     reached=reached||hero.pos==walkTarget(island::walkmap,t.actor.pos,-1).point;
@@ -189,7 +234,12 @@ struct Encounter {
                     leaveMap();begin(balance,record,unlocked,hasMints);return;
                 }
             }
-            if(t.actor.path.empty()&&i!=following)t.wait=travellerWait(record.scriptRandom(5));
+            if(i==following||(!legacy&&!due))continue;
+            if(legacy?t.actor.path.empty():!t.moving()){
+                t.wait=travellerWait(record.scriptRandom(5));
+                t.target=-1;
+                t.actor.pos={};
+            }else if(!legacy)t.cycle();
         }
     }
     std::vector<std::string> topics()const{
@@ -212,7 +262,7 @@ struct Encounter {
         menuTicks=menuCycle;
     }
     void advance(Record& record){
-        if(!pages.empty()||animation||selection>=0)return;
+        if(greetingTicks||!pages.empty()||animation||selection>=0)return;
         if(phase==Phase::Leave){phase=Phase::Map;return;}
         if(phase==Phase::Talk&&!menuTicks)openMenu(record);
         if(phase!=Phase::Exchange)return;
@@ -229,7 +279,7 @@ struct Encounter {
             speak(Voice::Other,fight.attack(fight.pending+(fight.master?16:0)));
         }else if(!menuTicks)openMenu(record);
     }
-    bool ready()const{return pages.empty()&&!animation&&selection<0&&active();}
+    bool ready()const{return !greetingTicks&&pages.empty()&&!animation&&selection<0&&active();}
     int& scroll(){return fight.playerStarts?offset:replyOffset;}
     std::vector<std::u32string> labels(const Record& record){
         std::vector<std::u32string> rows;
@@ -329,6 +379,10 @@ struct Encounter {
         fence(record);
     }
     void step(Record& record,audio::Effects& effects){
+        if(greetingTicks){
+            if(!--greetingTicks)greet(record);
+            return;
+        }
         if(selection>=0){
             // SC 14, 00FE–0105. Esperar al mensaje y dos cesiones antes de
             // escribir la elección. La última consulta ya no consume sorteo.
@@ -353,6 +407,7 @@ struct Encounter {
         advance(record);
     }
     void skip(Record& record){
+        if(greetingTicks)greet(record);
         if(selection>=0)deliver(record);
         pages.clear();animation=drawing=0;advance(record);
     }

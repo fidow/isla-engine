@@ -130,10 +130,12 @@ int main(int argc,char** argv){
         // Forma 3 de AD 48 y 51. Los cuadrantes primero y tercero repiten
         // el mismo arco, incluso si la modulación cruza el origen.
         Oscillator wave({1,0,0,0,3},0);
+        Oscillator rectified({1,0,0,0,2},0);
         for(int i=-16;i<16;++i){
             double angle=(i+.5)*tau/16;
             float expected=((i+16)%8<4)?float(std::abs(std::sin(angle))):0.f;
             CHECK(std::abs(wave.next(angle)-expected)<1e-6f);
+            CHECK(std::abs(rectified.next(angle)-std::abs(std::sin(angle)))<1e-6);
         }
     }
     Effects fx;
@@ -141,28 +143,51 @@ int main(int argc,char** argv){
     {
         // Picos RMS de la copia en el muelle, la tienda, la cárcel y la cocina.
         // Las ventanas son de 1/300 s, véase research/auditoria_sonido_vga.py.
-        auto level=[](const Effect& sound,int start,int bins=15){
+        auto level=[](const Effect& sound,int start,int bins=15,bool rms=false){
             Effects track;
             track.play(sound);
-            double peak=0;
+            double peak=0,total=0;
             for(int bin=0;bin<start+bins;++bin){
                 double power=0;
                 for(int i=0;i<sampleRate/300;++i){
                     const double v=track.sample();
                     power+=v*v;
                 }
-                if(bin>=start)peak=std::max(peak,power/(sampleRate/300));
+                if(bin>=start){
+                    power/=sampleRate/300;
+                    peak=std::max(peak,power);
+                    total+=power;
+                }
             }
-            return 10*std::log10(peak);
+            return 10*std::log10(rms?total/bins:peak);
         };
         CHECK(std::abs(level(effect0002,0,300)+17.47)<1.5);
         CHECK(std::abs(level(effect0003,0,300)+17.04)<1.5);
         CHECK(std::abs(level(effect0007,0,45)+26.63)<1.5);
+        CHECK(std::abs(level(effect0010,0,300)+14.10)<1.);
+        CHECK(std::abs(level(effect0010,0,300,true)+20.30)<.5);
+        CHECK(std::abs(level(effect0030,0,300)+29.53)<1.);
+        CHECK(std::abs(level(effect0030,0,300,true)+30.58)<.5);
         CHECK(std::abs(level(effect0047,0,300)+20.81)<1.5);
         CHECK(std::abs(level(effect0048,0,300)+21.77)<2.);
         CHECK(std::abs(level(effect0067,3)+35.67)<1.);
         CHECK(std::abs(level(effect0069,3)+16.32)<1.);
         CHECK(std::abs(level(effect0070,60)+27.21)<1.);
+    }
+    {
+        // Los dos ataques de AD 10 se distinguen en la señal del cable.
+        // La primera voz aislada y la mezcla deben coincidir hasta la segunda.
+        auto first=effect0010;
+        first.lines=first.lines.first(1);
+        Effects single,both;
+        CHECK(single.play(first)&&both.play(effect0010));
+        int start=-1,next=-1;
+        for(int i=0;i<1000&&next<0;++i){
+            float a=single.sample(),b=both.sample();
+            if(start<0&&std::abs(a)>.0001f)start=i;
+            if(std::abs(b-a)>.0001f)next=i;
+        }
+        CHECK(start>=0&&next-start==176);
     }
     int audible=0;
     for(auto sound:bank){

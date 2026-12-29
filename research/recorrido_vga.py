@@ -69,6 +69,40 @@ def normalize_duels(visits):
     return visits, 0
 
 
+def early_chicken(archive, order):
+    """Traslada la visita a la tienda de vudú al final de la inmersión.
+
+    El archivo 1.3.3 con Meathook primero ya sigue ese itinerario. En las
+    demás rutas validamos el tramo antiguo exacto y generamos el esperado
+    completo. Los pasos de las visitas añadidas carecen de referencia.
+    """
+    if order.startswith('M'):
+        return archive
+    carla = [38, 85, 61, 272, 85]
+    otis = [28, 41, 28, 33, 35, 34, 31]
+    street = [35, 29, 35, 33, 38, 85]
+    if order.startswith('O'):
+        previous = otis + [272, 34, 35, 29, 35, 33, 38, 85]
+        added = street + [33]
+        omit = (len(otis) + 3, 2)
+    elif order == 'COM':
+        previous = carla + [33] + otis + [34, 35, 29, 35, 33, 38, 85]
+        added = street[:4]
+        omit = (len(carla) + len(otis) + 3, 2)
+    else:
+        ensure(order == 'CMO', ('orden de reclutamiento', order))
+        previous = carla + [33] + street
+        added = street[:4]
+        omit = (len(carla), 1 + len(street))
+    rooms = [r for t, r in archive]
+    pattern = [53, 33] + previous
+    starts = [i + 2 for i in range(len(rooms)) if rooms[i:i+len(pattern)] == pattern]
+    ensure(len(starts) == 1, (order, 'tramo de la tienda de vudú en el archivo'))
+    i = starts[0]
+    j, count = i + omit[0], omit[1]
+    return archive[:i] + [[None, room] for room in added] + archive[i:j] + archive[j+count:]
+
+
 def verify(path, *, measure=False):
     """Contrasta las dos rutas y los órdenes con las transiciones archivadas."""
     path = Path(path)
@@ -141,8 +175,11 @@ def verify(path, *, measure=False):
         archived, aligned = expected, transitions
     else:
         ensure(old_visits and visits, (path, 'falta el duelo con Carla'))
+    if measure:
+        archived = early_chicken(archived, order)
     ensure([r for t, r in archived] == [r for t, r in aligned], (path, 'salas distintas del archivo'))
-    changes = [[i, r, a, b] for i, ((a, r), (b, _)) in enumerate(zip(archived, aligned)) if a != b]
+    changes = [[i, r, a, b] for i, ((a, r), (b, _)) in enumerate(zip(archived, aligned))
+               if a is not None and a != b]
     if not measure:
         ensure(not changes, (path, 'diferencia de paso', changes[:3]))
     with path.open('rb') as raw:

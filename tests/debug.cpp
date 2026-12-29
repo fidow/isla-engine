@@ -857,9 +857,14 @@ static bool altarGobernadora(bool trace){
         auto& text=game->landing.text;
         auto& screen=game->screen;
         auto& hero=game->hero;
-        hero.path.clear();
-        wedding.pending=862;
-        wedding.step(hero,game->location,text);
+        game->draw();
+        game->click({3,92});
+        for(int i=1;i<=55;++i){
+            game->step();
+            if(i<55&&!text.empty())return false;
+            if(i==40&&hero.pos.x!=-25)return false;
+        }
+        if(hero.pos!=isla::Point{16,121}||hero.facing!=isla::Right)return false;
         if(wedding.pending!=863||text.empty()||text.current().duration!=69||
            text.current().text!=lines.at("left000D").front())return false;
         screen.palette=lookout::pier::scene.colors;
@@ -2599,7 +2604,8 @@ int main(int argc,char** argv){
         island->click({x,y},right);
         for(int t=0;t<limit;++t){
             island->step();
-            if(!island->landing.busy()&&island->hero.path.empty())break;
+            if(!island->landing.busy()&&island->hero.path.empty()&&
+               !(island->followsIsland()&&island->followCamera.moved))break;
         }
         island->draw();
         auto copy=lookout::loadGame(saveGame(*island));
@@ -3431,7 +3437,7 @@ int main(int argc,char** argv){
     auto restoredGift=lookout::loadGame(saveGame(*island));
     if(!restoredGift||!restoredGift->landing.atlas.tribe.accepted)return 150;
     island->click({1,135});run(150);
-    if(!travel(181,110,27))return 151;
+    if(!travel(181-island->screen.camera,110,27))return 151;
     island->key('p');
     if(!travel(130,105,27)||!island->landing.atlas.tribe.picker||!travel(230,110,25)||!island->landing.atlas.tribe.picker)return 152;
     auto outside=lookout::loadGame(saveGame(*island));
@@ -3503,7 +3509,7 @@ int main(int argc,char** argv){
     island->click({445-island->screen.camera,116});run(1800);
     if(!island->landing.atlas.tribe.accepted||island->landing.atlas.tribe.idol)return 170;
     island->click({1,135});run(150);
-    if(!travel(181,110,27))return 171;
+    if(!travel(181-island->screen.camera,110,27))return 171;
     island->key('p');
     if(!travel(130,105,27)||!travel(230,110,25))return 172;
     island->draw();island->click({307,136});run(90);
@@ -4292,7 +4298,7 @@ int main(int argc,char** argv){
     }
     for(char excuse:std::string("1234")){
         island=create(destinations[CliffStart]);island->draw();
-        island->click({211,77});run(360);
+        island->click({211,77});run(720);
         auto& deck=island->landing.atlas.ghosts;
         if(deck.phase!=lookout::departure::GhostVisit::Excuse||!saveGame(*island).empty())return 206;
         island->key(excuse);run(360);
@@ -4495,6 +4501,29 @@ int main(int argc,char** argv){
         }
         if(!cargo.step(text)||cargo.busy())return 458;
     }
+    // LF 20. Dentro de la ventana no hay barrido. Al salir por la
+    // derecha la cámara sigue avanzando tras llegar a (469,112).
+    {
+        auto beach=create(destinations[BeachStart]);
+        if(!beach||beach->screen.camera!=184)return 930;
+        beach->click({470-184,113});
+        for(int i=1;i<=48;++i){
+            beach->step();
+            if(i<3&&beach->hero.pos!=isla::Point{344,105})return 931;
+            if(i==3&&beach->hero.pos!=isla::Point{351,105})return 932;
+            if(i==33&&beach->screen.camera!=184)return 933;
+            if(i==36&&beach->screen.camera!=192)return 934;
+        }
+        if(beach->hero.pos!=isla::Point{469,112}||beach->screen.camera!=224||!beach->followCamera.moved)return 935;
+        auto loaded=lookout::loadGame(saveGame(*beach));
+        if(!loaded||loaded->screen.camera!=224||!loaded->followCamera.moved)return 936;
+        for(int i=1;i<=33;++i){
+            loaded->step();
+            beach->step();
+            if(loaded->screen.camera!=beach->screen.camera||loaded->followCamera.moved!=beach->followCamera.moved)return 937;
+        }
+        if(loaded->screen.camera!=304||loaded->followCamera.moved)return 938;
+    }
     // OC 995 de la cubierta. El cartel queda fuera del encuadre inicial.
     for(bool secondary:{true,false}){
         island=create(destinations[GhostStart]);
@@ -4527,7 +4556,8 @@ int main(int argc,char** argv){
             auto& text=island->landing.text;
             for(int t=0;t<400&&text.empty();++t){
                 island->step();
-                if(!island->landing.busy()&&island->hero.path.empty())break;
+                if(!island->landing.busy()&&island->hero.path.empty()&&
+               !(island->followsIsland()&&island->followCamera.moved))break;
             }
             if(int(island->location)!=room||!island->hero.path.empty())return false;
             if(room==73||x==67){
@@ -4861,7 +4891,7 @@ int main(int argc,char** argv){
         auto arrival=saveGame(*island);
         if(arrival.empty()||lookout::loadGame(arrival.substr(0,arrival.find(" ROOT "))))return 205;
     }
-    island=create(destinations[RootCliff]);island->draw();island->click({8,90});run(40);
+    island=create(destinations[RootCliff]);island->draw();island->click({8,90});run(140);
     island->skip();island->skip();
     if(!island->landing.atlas.home.bottle||!lookout::loadGame(saveGame(*island)))return 251;
     using W=lookout::departure::Wedding;
@@ -4872,10 +4902,25 @@ int main(int argc,char** argv){
         island->draw();
         auto& wedding=island->landing.atlas.wedding;
         auto& text=island->landing.text;
-        island->click({170,166},true);
+        island->purse.balance=172;
+        auto slots=island->inventorySlots();
+        if(slots.size()!=2||slots[0].id!=497||slots[0].end!=243||
+           slots[1].id!=783||slots[1].end!=296)return 261;
+        island->click({181,163},true);
+        if(!text.empty()||island->landing.selectedItem)return 261;
+        island->key('l');island->key('2');
         if(text.empty()||text.current().text!=lookout::departure::lines.at("brig783")[1])return 261;
         island->skip();
-        island->key('u');island->click({170,166});
+        for(char first:{'1','2'}){
+            island->key('u');island->key(first);island->key(first=='1'?'2':'1');
+            if(text.empty()||text.current().text!=lookout::departure::lines.at("brig783")[3])return 261;
+            island->skip();
+        }
+        island->key('g');island->click({242,152});
+        if(island->landing.selectedItem!=497)return 262;
+        island->key('u');island->click({175,166});island->click({296,166});
+        if(island->landing.selectedItem||!text.empty())return 262;
+        island->click({295,167});
         if(island->landing.selectedItem!=783)return 262;
         island->click({80,110});
         if(wedding.pending!=116||island->hero.path.empty())return 263;

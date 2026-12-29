@@ -259,23 +259,30 @@ struct Finale {
         else if(beer)add(907,U"cerveza de raíz");
         return result;
     }
-    void inspect(int id,Dialogue& d,const Purse& purse){
-        if(!selected&&(id==497||id==907)&&(verb==Verb::Use||verb==Verb::Give)){
-            selected=id;return;
+    void inspect(int id,Dialogue& d,const Purse& purse,Verb& action,int& item)const{
+        if(!item&&(id==497||id==783||id==907)&&(action==Verb::Use||action==Verb::Give)){
+            item=id;return;
         }
         auto reply=[&](const char* key){d.say(Voice::Player,replies::lines.at(key).front());};
-        if(selected){
-            if(selected!=id)reply("other");
-        }else if(verb==Verb::Look){
+        if(item){
+            if(item!=id){
+                if(action==Verb::Use&&(item==783||id==783))d.say(Voice::Player,lines.at("brig783")[3]);
+                else reply("other");
+            }
+        }else if(action==Verb::Look){
             if(id==497)d.say(Voice::Player,purse.look());
+            else if(id==783)d.say(Voice::Player,lines.at("brig783")[1]);
             else if(id==907)say(d,"beer003C",0);
             else reply("look");
-        }else if(verb==Verb::Take){
+        }else if(action==Verb::Take){
             if(id!=907)reply("take");
-        }else if(verb==Verb::Push||verb==Verb::Pull)reply("move");
-        else if(verb==Verb::Open)reply("open");
-        else if(verb!=Verb::Walk)reply("other");
-        verb=Verb::Walk;selected=0;
+        }else if(action==Verb::Push||action==Verb::Pull)reply("move");
+        else if(action==Verb::Open)reply("open");
+        else if(action!=Verb::Walk)reply("other");
+        action=Verb::Walk;item=0;
+    }
+    void inspect(int id,Dialogue& d,const Purse& purse){
+        inspect(id,d,purse,verb,selected);
     }
     void key(char code,Dialogue& d,const Screen& screen,const Purse& purse){
         if(prompt()&&code>='1'&&code<='6')choose(code-'1',d);

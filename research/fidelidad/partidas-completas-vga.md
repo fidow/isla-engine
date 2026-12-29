@@ -66,4 +66,64 @@ Al pasar varias carpetas de referencia se genera un resumen conjunto, un JSON de
 
 ## Cola de las luciérnagas
 
-La partida de [pueblo](../../tests/pueblo.cpp) alcanzó la sala 212 con el personaje en (154,84) y ambas luces apagadas, sin espera y con el arranque terminado. [El lector](../../game/rooms/luciernagas.hpp) rechazó ese guardado. En la fase apagada, al igual que en la brillante, la rutina de proximidad espera sin encender si el personaje se mantiene a 40 píxeles o menos. La [regresión de carga](../../tests/isla.cpp) usa los dos recorridos observados y exige conservar los campos al restaurar, permanecer apagadas junto al personaje y reanudar la secuencia a 41 píxeles. Es una corrección interna. Aún se contrasta el estado con la referencia.
+La partida de [pueblo](../../tests/pueblo.cpp) alcanzó la sala 212 con el personaje en (154,84) y ambas luces apagadas, sin espera y con el arranque terminado. [El lector](../../game/rooms/luciernagas.hpp) rechazó ese guardado. En la fase apagada, al igual que en la brillante, la rutina de proximidad espera sin encender si el personaje se mantiene a 40 píxeles o menos. La [regresión de carga](../../tests/isla.cpp) usa los dos recorridos observados y exige conservar los campos al restaurar, permanecer apagadas junto al personaje y reanudar la secuencia a 41 píxeles. El [contraste de luces en partida](ampliacion-duelos.md) confirma el contador cero y la marcha posterior.
+
+## Matriz completa de 1.3.12
+
+El [resumen de partidas](parejas-1.3.12.csv) conserva las 24 combinaciones de dos finales, seis órdenes y dos formas de jugar. [El resumen de imágenes](imagenes-1.3.12.csv) separa 44 ubicaciones lógicas. Se utilizaron los discos locales sin cambiar su contenido. Cada partida original se jugó desde el arranque hasta los créditos usando el teclado y el ratón. En las doce partidas con recargas se grabó mediante F5 en el mapa tras el último recluta, en la aldea y en el acantilado. Las demás no restauran estados durante el recorrido. Los puntos internos de comprobación de Isla recrean una segunda instancia sin cambiar la partida en curso.
+
+| Medida | Original | Motor |
+|---|---:|---:|
+| Partidas completas | 24 | 24 |
+| Órdenes registradas | 36.200 | 59.032 |
+| Visitas registradas por cada piloto | 7.908 | 6.108 |
+| Restauraciones aplicadas a la ruta | 36 | 36 |
+| Intervalo en minutos desde el muelle a los créditos | 152,52 a 163,51 | 148,57 a 162,92 |
+
+Se verificaron las huellas RGB de 6.360 capturas originales. La reproducción de las entradas de cada partida del motor dio exactamente la misma traza, incluidos los cambios de sala y las recargas. Entre los 3.124 puntos emparejados se obtuvieron las siguientes medidas.
+
+| Coincidencia | Puntos |
+|---|---:|
+| Sala o vista equivalente | 3.124 |
+| Reclutas y saldo de doblones | 3.124 |
+| Inventario completo ordenado | 2.784 |
+| Pie, orientación, sala y cámara juntos | 1.924 |
+| Los dos registros globales de azar | 0 |
+| Los 64.000 píxeles VGA, incluido el puntero | 48 |
+
+Los puntos miden la situación antes de la orden siguiente, o inmediatamente después de la carga. La vista equivalente tiene en cuenta primeros planos y salas físicas reutilizadas. El azar incluye todos los consumidores desde el arranque y el tiempo empleado en elegir opciones. Las entradas de los pilotos y las velocidades de avance de los diálogos difieren. La diferencia acumulada de reloj entre motor y copia va de −612,08 a +453,21 s. No permite estimar un factor de velocidad común. Se usan también pruebas con semilla y fase iguales para estudiar los sorteos.
+
+La imagen se compara en la [herramienta de partidas](../imagenes_parejas_vga.py) tras la reproducción independiente de las órdenes, sin fijar manualmente las posiciones. Se cuentan los cambios RGB y los cambios de los seis bits de cada canal. La mediana es de 320 píxeles de escena y 1.223 en el panel. Si se restringe a las 1.924 vistas con posición, orientación y cámara iguales, las medianas quedan en 100 y 492. En 602 vistas con la cámara igual, los cambios del escenario se limitan a un cuadrado de 19 por 19 píxeles alrededor del ratón, incluidos los casos sin cambios. No se descuentan esos píxeles de los resultados. Es una señal para localizar diferencias, sin atribuirles automáticamente una causa.
+
+El recuadro de 320 × 144 se compara además por coordenadas de mundo, sin completar las partes que no se solapan. Las filas restantes se comparan como panel. Cuando hay un primer plano o una escena a pantalla completa, la división sigue siendo geométrica. Un solo cuadro igual tampoco verifica la trayectoria. El [registro](../../FIDELITY.md) mantiene cada fila abierta hasta completar sus controles específicos.
+
+### Repetición
+
+Los datos 1.3.12 corresponden al motor y a la selección de marcas de `15186af`. Para reproducir esa serie usar los pilotos de dicha revisión con [el generador de informe](../imagenes_parejas_vga.py) en la misma carpeta `research`. En las actualizaciones que siguen, la ruta de reclutamiento y varias marcas cambian. Generar primero las 24 trazas y originales siguiendo las instrucciones anteriores. Usar una única carpeta por partida completada, sin mezclar intentos. El siguiente ejemplo usa nombres cortos para el directorio de cada juego.
+
+```powershell
+$partidas = Get-ChildItem build/partidas -Directory | Where-Object {
+    $informe = Join-Path $_.FullName 'original.json'
+    $_.Name -match '^[HT]-[CMO]{3}-(continua|recargas)(-[a-z])?$' -and
+    (Test-Path -LiteralPath $informe) -and
+    (Get-Content -LiteralPath $informe -Raw -Encoding utf8 | ConvertFrom-Json).completa
+} | Select-Object -ExpandProperty FullName
+python -B -X utf8 research/parejas_vga.py build/trazas build/pares @partidas --reproducir build/registro/traza.exe --matriz --exigir sala equipo doblones
+python -B -X utf8 research/imagenes_parejas_vga.py build/registro/traza.exe build/trazas build/imagenes @partidas
+```
+
+El informe HTML abre doce comparaciones cada vez. Se filtra por ruta, sala, nombre de la marca y coincidencia de posición. Las capturas, estados y registros completos permanecen en la carpeta local. El CSV de cada partida incluye las huellas SHA-256 de ambas imágenes, números de paso y cuadro, zonas y rectángulo de cambios. La opción `--solo-csv` evita generar las láminas y el HTML.
+
+## Cruce de 1.3.13
+
+La [segunda matriz completa](parejas-1.3.13.csv) reutiliza las mismas 6.360 capturas originales. Las 24 trazas del motor, con 57.144 entradas y 36 cargas aplicadas, se reprodujeron byte a byte. Se conservan las comprobaciones del original por separado de esa prueba de repetibilidad.
+
+- El original mantiene el paquete de mentas 409 tras ofrecerlo a Otis. En la primera serie desaparecía de la mochila del motor. El [control de posesión](../../game/rooms/carcel.hpp) y la [prueba de segunda entrega](../../tests/pueblo.cpp) cubren ahora la etiqueta, el uso, la entrega y la posición respecto al pastel.
+- El piloto de Isla [recoge el pollo después de la inmersión](../../tests/recorrido.cpp) en los seis órdenes. Los ocho perfiles con Otis primero pasan por la misma marca que la copia antes de entrar al bar. Esto añade ocho puntos de medida. La [fuga de Otis](../../tests/ruta_otis.hpp) hace dos trasvases. La variante de tres sigue cubierta por separado.
+- La [marca de la bodega](../parejas_vga.py) sigue a la recogida de cuerda, pólvora y vino. En el barco fantasma la comparación usa coordenadas de mundo, ya que las correcciones de cámara cambian la posición de pantalla. Se identifica el segundo clic sobre la escotilla al volver a Ir a tras usar la llave.
+- En los **3.132 puntos** coinciden la vista correspondiente, los doblones, los reclutas, la cantidad y el orden de los objetos. También coinciden el pie, la orientación y la cámara en 2.292. Hay 612 diferencias de X, 542 de Y, 373 de orientación y 281 de cámara. Pueden coincidir en la misma marca.
+- Persisten diferencias de los dos registros de azar en todos los puntos. El desfase final entre recorridos va de −590,88 a +513,72 s. Estos datos incluyen los tiempos de elección de los pilotos. Los [ocho encuentros](../recorrido_vga_viajeros.py) y los [35 accesos del bosque](../recorrido_vga_azar.py) se comparan también con la misma semilla de entrada y por ciclo. Reproducen 604 y 6.329 ciclos, respectivamente.
+
+Para esta serie, añadir `inventario` a la lista de `--exigir` del comando anterior. Las trazas 1.3.12 y 1.3.13 tienen distinto itinerario. El verificador de cada revisión compara la secuencia completa de salas de su piloto.
+
+El [detalle por sala de esta revisión](imagenes-1.3.13.csv) registra 45 imágenes de pantalla completa idénticas, 116 escenas y 828 paneles iguales en seis bits. En 660 tomas con la cámara igual, los cambios de escena se limitan al entorno del ratón, incluidos los cuadros sin diferencias. La mediana es de 285 píxeles de escena y 968 de panel. El subconjunto con pie, orientación, sala y cámara coincidentes tiene medianas de 108 y 619. En el muelle y la carpa la comparación conjunta delata la disposición de la mochila incluso con un estado de pertenencia idéntico. Se mantiene la comprobación específica de los controles y las filas.

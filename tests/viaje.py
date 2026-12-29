@@ -1,4 +1,5 @@
 from color_vga import vga_image
+from reloj_vga import instalar_reloj
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -8,6 +9,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':670,'height':590})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
@@ -148,6 +150,18 @@ with sync_playwright() as pw:
                 return record.split()
         snap('barco-fallo')
         raise AssertionError((room,record))
+    def restore_exact(room,expected):
+        # SC 156 y LS 205 pueden avanzar mientras se pulsa Guardar. Recargar
+        # y volver a guardar en el mismo ciclo conserva ambos relojes y semillas.
+        page.evaluate('holdClock()')
+        try:
+            page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(expected)+'\n')
+            page.click('#load')
+            page.evaluate('gameCycles(0)')
+            actual=checkpoint(room)
+            assert actual==expected,[(i,a,b) for i,(a,b) in enumerate(zip(expected,actual)) if a!=b]
+        finally:
+            page.evaluate('releaseClock()')
     def move(x,y,room,verb='w'):
         press(verb,80)
         click(x,y)
@@ -256,10 +270,8 @@ with sync_playwright() as pw:
     mix(4,3,1027)
     mix(4,1,1031)
     half=mix(3,0,1039)
-    page.click('#load')
-    page.wait_for_timeout(450)
+    restore_exact(14,half)
     inventory=0
-    assert checkpoint(14)==half
     mix(4,2,1055)
     mix(3,4,1087)
     mix(2,0,1151)
@@ -278,14 +290,9 @@ with sync_playwright() as pw:
     assert int(sight[38])==1791 and int(sight[3])>=320
     page.wait_for_timeout(2600)
     snap('sopa-isla')
-    page.click('#load')
-    page.wait_for_timeout(500)
-    assert checkpoint(19)==sight
+    restore_exact(19,sight)
     # Segundo recorrido desde el guardado real de la cocina. Se abre la caja en el estante.
-    page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(pantry))
-    page.click('#load')
-    page.wait_for_timeout(450)
-    assert checkpoint(14)==pantry
+    restore_exact(14,pantry)
     assert move(77,74,14,'o')[39][:4]=='1110'
     assert move(165,156,14,'o')[39][:4]=='1110'
     assert not errors,errors

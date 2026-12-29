@@ -1,12 +1,14 @@
 from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright
+from reloj_vga import comprobar_recarga, instalar_reloj
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':670,'height':590})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
@@ -67,13 +69,9 @@ with sync_playwright() as pw:
     press('Escape')
     state=save(31).split()
     assert state[116:119]==['1','1','0'],state
-    page.reload()
-    page.wait_for_function("!document.querySelector('#load').disabled")
-    page.click('#load')
-    page.wait_for_timeout(600)
-    # La luz de las antorchas continúa tras la carga. Su estado solo pertenece a sala 31.
-    reloaded=save(31).split()
-    assert reloaded[:211]==state[:211] and '@TORCHES' in reloaded
+    assert '@TORCHES' in state
+    comprobar_recarga(page,state)
+    # Para saltar a otra sala basta el bloque fijo.
     state=state[:211]
     load(53,318,135)
     click(130,65)
@@ -100,11 +98,7 @@ with sync_playwright() as pw:
     press('Escape')
     after=save(53).split()
     assert after[108]=='2' and after[116:119]==['1','0','1'] and after[122]=='0',after
-    page.reload()
-    page.wait_for_function("!document.querySelector('#load').disabled")
-    page.click('#load')
-    page.wait_for_timeout(600)
-    assert save(53).split()==after
+    comprobar_recarga(page,after)
     click(87,192)
     page.wait_for_timeout(450)
     snap('idol-inventory')

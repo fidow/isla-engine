@@ -1,5 +1,6 @@
 """Comprueba la entrega del folleto, el cruce entre mitades y el acantilado."""
 from pathlib import Path
+from time import monotonic
 from PIL import Image
 import json
 from playwright.sync_api import sync_playwright
@@ -29,6 +30,12 @@ with sync_playwright() as pw:
             assert (frame.getpixel((4,42))==(8,16,32))==menu, name
             assert any(frame.getpixel((271,y))==(16,24,48) for y in (3,192))==debug, name
             return frame
+    def wait_scene(name, ready):
+        deadline=monotonic()+35
+        while monotonic()<deadline:
+            image=snap(name,debug=True)
+            if ready(image):return image
+        raise AssertionError(name)
     def jump(n):
         key('F8')
         tap(291,32)
@@ -179,8 +186,10 @@ with sync_playwright() as pw:
     after=snap('collar-puesto',debug=True)
     assert crop(before,(157,153,305,162))!=crop(after,(157,153,305,162))
     tap(211,77)
-    page.wait_for_timeout(7100)
-    deck=snap('fantasma-cubierta',debug=True)
+    # La pasarela, el abordaje y SC 138 terminan antes de devolver los verbos.
+    deck=wait_scene('fantasma-cubierta',lambda im:
+        (0,170,0) in im.crop((0,181,125,198)).getdata() and
+        crop(cliff,(5,26,85,65))!=crop(im,(5,26,85,65)))
     assert crop(deck,(5,26,118,90))!=crop(cliff,(5,26,118,90))
     page.click('#save')
     key('r')
@@ -188,20 +197,21 @@ with sync_playwright() as pw:
     loaded=snap('fantasma-carga',debug=True)
     assert crop(deck,(5,26,118,65))==crop(loaded,(5,26,118,65))
     tap(160,63)
-    page.wait_for_timeout(600)
+    wait_scene('fantasma-desembarco',lambda im:crop(cliff,(5,26,85,65))==crop(im,(5,26,85,65)))
     tap(8,92)
-    page.wait_for_timeout(1500)
-    hall=snap('lava-regreso',debug=True)
+    hall=wait_scene('lava-regreso',lambda im:crop(cliff,(5,26,85,65))!=crop(im,(5,26,85,65)))
     assert crop(cliff,(0,0,320,140))!=crop(hall,(0,0,320,140))
     jump(6)
     tap(211,77)
-    page.wait_for_timeout(5900)
-    excuses=snap('fantasma-excusas',debug=True)
+    # El fondo ya está visible durante «Uhh...». Solo el menú de excusas
+    # tiene las cuatro filas de texto y ningún verbo en la zona inferior.
+    excuses=wait_scene('fantasma-excusas',lambda im:
+        all((0,170,0) in im.crop((0,y,220,y+8)).getdata() for y in range(145,177,8))
+        and im.crop((0,181,125,198)).getbbox() is None)
     assert crop(excuses,(0,152,320,200))!=crop(deck,(0,152,320,200))
     key('3')
     key('Escape')
-    page.wait_for_timeout(1100)
-    escaped=snap('fantasma-huida',debug=True)
+    escaped=wait_scene('fantasma-huida',lambda im:crop(cliff,(5,26,85,65))==crop(im,(5,26,85,65)))
     assert crop(cliff,(5,26,85,65))==crop(escaped,(5,26,85,65))
     assert not errors,errors
     browser.close()

@@ -81,6 +81,67 @@ class Auditoria:
         self.shot("uso_bala")
         return {"secundario": observed, "usar_bala": g.speech}
 
+    def barcas(self):
+        g, i = self.g, self.i
+        observed = []
+        for room, sector in ((130,3),(131,5),(132,6)):
+            if room == 130:
+                g.restore("isla_tres_platanos")
+                i.paso(145,116,2,tecla="u",mundo=True)
+                i.paso(3,83,3)
+                i.paso(106,174,130)
+            elif room == 131:
+                g.restore("isla_este")
+                i.paso(128,117,131)
+            else:
+                g.restore("isla_fuga")
+                i.paso(266,157,132)
+            g.move(100,111).step(28)
+            check((g.var(180),g.var(181)) == (18,0), g.status())
+            g.click(100,111,True,after=1)
+            g.wait(lambda: g.room != room or bool(g.var(3)),2400)
+            check(g.room == sector and g.var(107) == 10, room, g.status())
+            observed.append((room,g.room,g.hero))
+        return observed
+
+    def salidas_claro(self):
+        """LS 204, orden sin destinatario y verbos sobre ambas salidas."""
+        g, i = self.g, self.i
+        g.restore("isla_claro")
+        i.objeto(273,"g")
+        start = g.hero
+        for x,y in ((129,129),(25,94),(300,94),(285,109)):
+            g.click(x,y,after=80)
+            check(g.room == 21 and g.hero == start and [g.var(n) for n in (107,108,144)] == [3,273,0],
+                  x, y, g.status())
+        self.shot("oferta_pendiente")
+        replies = {"o":"No parece", "c":"Eso no parece", "s":"No lo puedo", "y":"No lo puedo",
+                   "p":"No puedo coger", "u":"Eso no parece", "l":"No veo que",
+                   "n":"Eso no parece", "f":"Eso no parece"}
+        observed = []
+        for x, door in ((25,279),(300,280)):
+            for key in "ocsywptgulnf":
+                g.restore("isla_claro")
+                g.key(key,after=28).click(x,94,after=60)
+                if key == "w":
+                    g.wait(lambda:g.room == 2,1000)
+                elif key == "t":
+                    check(g.hero == start and g.var(107) == 13, g.status())
+                else:
+                    if key == "g":
+                        check(g.hero == start and g.var(108) == door and g.var(110) == 132, g.status())
+                        g.wait(lambda:g.actor(2)["suit"] == 6 and not g.actor(2)["moving"],1000)
+                        for _ in range(20):
+                            a = g.actor(2)
+                            g.move(a["x"],a["y"]-9).step(10)
+                            if g.var(109) == 2:
+                                g.click(a["x"],a["y"]-9,after=18)
+                                break
+                    g.wait(lambda: bool(g.speech),1000)
+                    check(g.room == 21 and g.speech.startswith(replies.get(key,"No puedo coger")), door,key,g.status())
+                observed.append((door,key,g.room,g.hero,g.speech[:15]))
+        return observed
+
     def ofrenda(self):
         g = self.g
         g.restore("isla_ofrenda")
@@ -202,7 +263,7 @@ class Auditoria:
                 faces.append(facing[0])
             if 207 in slots(g) and born is None:
                 born = g.frame
-            if g.actor(8)["room"] == 25:
+            if g.actor(8)["room"] == 25 and g.actor(8)["y"]:
                 x, y, face, pose = xyz(g, 8)
                 if not guest or [x, y] != guest[-1]:
                     guest.append([x, y])
@@ -231,7 +292,7 @@ class Auditoria:
             if not g.actor(8)["room"]:
                 break
             x, y, _, _ = xyz(g, 8)
-            if x > 540 and (not back or back[-1] != [x, y]):
+            if y and x > 540 and (not back or back[-1] != [x, y]):
                 back.append([x, y])
             g.step()
         check(back == [[547,142],[555,141],[563,141],[571,140],[579,140],[587,139],[595,138],
@@ -337,6 +398,48 @@ class Auditoria:
         check(g.hero == (405,140) and owner(g,312) == 1 and owner(g,277) != 1, g.status())
         data["inicio"], data["llegada"] = initial, final
         return data
+
+    def cumbre(self):
+        """Reproduce la sacudida tras el primer acierto en el platanero."""
+        from PIL import Image
+
+        g, i = self.g, self.i
+        g.restore("isla_terraza")
+        for _ in range(2):
+            i.paso(232,94,16,tecla="s",mundo=True)
+        i.paso(269,45,11,mundo=True)
+        g.snapshot("cumbre_previa")
+        results, captured = [], set()
+        for pause in range(0,56,7):
+            g.restore("cumbre_previa").step(pause)
+            g.key("s",after=21).world(210,98,after=0)
+            background = g.a.rgb().resize((320,200), Image.Resampling.NEAREST)
+            refs = [background.crop((0,d,158,42+d)).tobytes() for d in range(4)]
+            check(len(set(refs)) == 4, "zona de medida")
+            g.wait(lambda: any(g.read(0x4F3C,8)),1700)
+            start, phase = g.frame, g.w(0x1574)
+            shifts = []
+            done = None
+            for _ in range(70):
+                image = g.a.rgb().resize((320,200), Image.Resampling.NEAREST)
+                d = refs.index(image.crop((0,0,158,42)).tobytes())
+                shifts.append(d)
+                if d:
+                    check(not any(image.crop((0,200-d,320,200)).tobytes()), pause, g.frame, d)
+                    if d not in captured:
+                        self.shot(f"sacudida_{d}")
+                        captured.add(d)
+                if done is None and not any(g.read(0x4F3C,8)):
+                    done = g.frame-start
+                    elapsed = (g.w(0x1574)-phase) & 0xFFFF
+                if done is not None and g.frame-start > done+3:
+                    break
+                g.step()
+            check(done is not None and not shifts[-1] and any(shifts), g.status(), shifts)
+            results.append({"espera":pause, "fase":phase&7, "contador":elapsed,
+                            "duracion":done, "filas":shifts})
+        check(captured == {1,2,3}, captured)
+        return results
 
     def memos(self):
         g, i = self.g, self.i
@@ -475,4 +578,4 @@ if __name__ == "__main__":
         if args.oeste:
             Auditoria(g).run(("oeste",))
         else:
-            Auditoria(g).run(("acciones","ofrenda","salida","rechazo","truco","choza","fuga","favor","oreja","memos"))
+            Auditoria(g).run(("acciones","ofrenda","salida","rechazo","truco","choza","fuga","favor","oreja","memos","cumbre","barcas","salidas_claro"))

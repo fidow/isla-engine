@@ -2,6 +2,8 @@
 
 Esta revisión amplía [el inventario anterior de la travesía](fidelidad/cierre-mar.md). Sus R remiten a ROADMAP en `3fa9686`. La base de trabajo fue `34b2abd`. Las cifras usan pasos del motor a 30 Hz. Un ciclo normal del guion abarca tres pasos.
 
+Hay tres clases de evidencia. Las sondas por bloques ejecutan las rutinas originales con estados preparados. Las [pruebas de partida íntegra](auditoria_mar_vivo.py) restauran instantes de una [partida jugada con entradas normales](partida_completa_vga.py) y actúan con el ratón o el teclado, sin modificar la memoria. Solo las operaciones de F5 comprueban las funciones internas de guardar y cargar. Los recorridos nativos y web prueban Isla. Cuando hay contraste se identifican ambos lados y la magnitud cotejada.
+
 ## R200 · Tripulación en cubierta
 
 **Corregido.** [La sonda de cubierta](auditoria_mar.py) ejecuta las ramas de LS 204, OC 267, SC 14, SC 17 y SC 32 en la copia VGA. [El programa de contraste](auditoria_mar.cpp) entra desde el estado de la receta, en cubierta y con los pies en (114,125). Usa clic secundario, teclas y clics sobre rótulos o sobre la escena. [El motor](../game/puzzles/tripulacion.hpp) ya mantiene oculta la botonera hasta terminar la respuesta, hace las pausas, distingue el papel disponible del recogido y conserva los gestos de los actores 8, 4 y 5.
@@ -17,7 +19,7 @@ Esta revisión amplía [el inventario anterior de la travesía](fidelidad/cierre
 | Mirar, empujar o tirar | La última frase permite cambiar de verbo desde 120 o 210, aun visible. El actor 4 conserva el gesto 11. |
 | Usar a solas, con tinta, cuerda o vino | Hay tres respuestas distintas. Las cuatro aceptan otro verbo sin esperar al final del texto. |
 
-Coinciden 24 rutas, 1.875 muestras de estados y capas, 66 menús con 104.559 píxeles de tinta y 69 páginas con 88.892 píxeles de texto y contorno. Los menús empiezan en (0,145), sin números impresos, con filas de ocho píxeles. La acusación ocupa dos líneas y la definición, tres. Se comparan la máscara de texto, las celdas y las posiciones del guion por separado. La sonda fija la semilla al salir del primer sondeo del menú. Supone que SC 14 entrega el resultado antes de que LS 204 lo lea en el mismo ciclo. Si la ranura de entrada va después, aún puede haber una cesión más. Falta medir esas ranuras a lo largo de una partida natural.
+Coinciden 24 rutas, 1.875 muestras de estados y capas, 66 menús con 104.559 píxeles de tinta y 69 páginas con 88.892 píxeles de texto y contorno. Los menús empiezan en (0,145), sin números impresos, con filas de ocho píxeles. La acusación ocupa dos líneas y la definición, tres. Se comparan la máscara de texto, las celdas y las posiciones del guion por separado. La sonda fija la semilla al salir del primer sondeo del menú. Supone que SC 14 entrega el resultado antes de que LS 204 lo lea en el mismo ciclo. Si la ranura de entrada va después, aún puede haber una cesión más. En la partida íntegra, el grupo `tripulacion` encadena siete conversaciones desde `cubierta_receta`. En las cinco con pregunta, SC 14 fue la ranura 1 y LS 204 la 5. La entrega de la selección tras el texto tardó 14 o 15 fotogramas del núcleo a 70,086 Hz, dos ciclos de guion. Las marcas 328, 329, 330, 331, 333 y 502 empaquetadas en ese orden dieron 1, 9, 11, 27, 31, 63 y 63. Queda sin observar una disposición inversa durante una partida jugada.
 
 **Corregido.** LS 205 escoge un tripulante cada 93 pasos. En 373 muestras de reposo se obtuvieron 12 sorteos, en el orden 8, 5, 5, 8, 4, 4, 5, 5, 5, 4, 8, 5. Se aisló este guion del resto de consumidores del generador. [El guardado](../game/partida.hpp) conserva reloj, actor y postura en un sufijo opcional. Se comprueban 24 restauraciones y la carga sin sufijo en el motor.
 
@@ -25,7 +27,9 @@ Coinciden 24 rutas, 1.875 muestras de estados y capas, 66 menús con 104.559 pí
 
 **Coincide.** En la misma [sonda de cubierta](auditoria_mar.py), las órdenes de OC 260 y 264 reservan LS 251 con marca F. EN 19 reserva LS 205 sin ella. En las ocho combinaciones de esas dos órdenes y los cuatro modos de SC 18, los estados de las ranuras pasan a 1 y 129. La mecha sigue avanzando. Su demora final de 120 deja la ranura lista al ciclo 21. El contador de reposo conserva las 180 unidades hasta SC 19 y después necesita 31 ciclos. [La prueba nativa](../tests/sopa.cpp) abre el menú con la mecha encendida y comprueba el disparo en vacío y la pausa de LS 205. [El avistamiento](../game/puzzles/sopa.hpp) deja la tripulación en reposo durante la escena de modo 1.
 
-**Pendiente.** Se han comprobado las ranuras de cada modo, sin reproducir en partida todos los anidamientos de 0 y 3. La sonda omite la limpieza de la orden y el movimiento de cámara. La orden del efecto 29 no mide el retraso hasta el altavoz.
+**Coincide en las cuatro rutas ensayadas.** Desde `canon_cargado`, el grupo `canon` prende 951 sobre 260. Disparar en vacío y hablar con la tripulación extinguen LS 251 a los 328 fotogramas del núcleo con humo 82 y bit 399 a cero. Durante la conversación LS 204 sigue activo y LS 205 permanece detenido. Salir por la escotilla retira LS 251 a los 172 fotogramas y deja el cañón cargado. Al volver siguen el actor 6 en pose 6 y la variable 356 a 1. Entrar en la boca retira LS 251 a los 356 fotogramas con SC 104 activo y sin el disparo vacío. Al recuperar el control en la playa se obtiene el mismo inventario que por el atajo de la cacerola. Las cifras de vídeo incluyen la orden y las esperas de la prueba.
+
+**Limitación.** En partida se observaron los modos 1 y 2, sin un itinerario que encadene todos los modos 0 y 3 preparados por separado. [Cañón web](../tests/canon.py) prueba la cancelación, el disparo en vacío y el atajo. El tiempo entre chispa y humo en la ejecución web fue de 4,50 s.
 
 ## R45 y R83 · Efecto 28 y transición de la sopa
 
@@ -37,7 +41,21 @@ Coinciden 24 rutas, 1.875 muestras de estados y capas, 66 menús con 104.559 pí
 | 150 | 93 | 111 | 174 | 237 |
 | Motor | 93 | 111 | 174 | 237 |
 
-El indicador baja entre las interrupciones 1.429 y 1.432. En la fase 4, un desfase de 8 permite verlo en el ciclo 30 y uno de 9 lo traslada al 31. Los recuentos describen entradas de prueba. Se desconoce la frecuencia real de cada fase. Se mantiene la variante del ciclo 31, que a 30 Hz supera las 133.429 muestras de control. Quedan sin medir la fase de arranque en una partida completa y la combinación del cierre de imagen, el cursor y la salida de audio en una única captura.
+El indicador baja entre las interrupciones 1.429 y 1.432. En la fase 4, un desfase de 8 permite verlo en el ciclo 30 y uno de 9 lo traslada al 31. Los recuentos describen entradas de prueba. Se desconoce la frecuencia real de cada fase. Se mantiene la variante del ciclo 31, que a 30 Hz supera las 133.429 muestras de control. El número de pulsos de CPU por actualización cambia durante la carga.
+
+**D063 · Medición directa con reserva de temporización.** El grupo `vapor` parte de `antes_canela` y cambia el instante en que se añade el último ingrediente. Con el perfil de 2.750 ciclos, en 55 órdenes hubo 40 lecturas libres a los 29 ciclos y 15 a los 30, entre 187 y 193 unidades de VAR[11]. Desde la lectura libre siempre transcurrieron seis ciclos hasta pedir 115 y 27 hasta el mareo.
+
+[Perfiles de la espera](auditoria_mar_perfiles.py) usa una partida F5 de 25.097 bytes y la recarga en procesos independientes. En la tanda de 50 ensayos se observaron las siguientes esperas.
+
+| Escala | 29 ciclos | 30 ciclos | 31 ciclos |
+| --- | ---: | ---: | ---: |
+| 1,0 | 4 | 0 | 0 |
+| 1,2 | 0 | 4 | 0 |
+| 1,3 | 0 | 3 | 19 |
+| 1,4 | 0 | 0 | 14 |
+| 1,5 | 0 | 0 | 6 |
+
+En 1,3, esperando tres fotogramas antes del clic en (196,94), la consulta quedó libre con 31 avances de seis unidades. Con nueve fotogramas de espera los primeros incrementos fueron 6, 7, 7, 7 y 6. Se liberó a los 30 con 183 unidades acumuladas. Con reloj regular sí se obtuvieron 111 y 174 en los 19 ensayos estables de 1,3, como en el motor. La distribución cambia con la carga del equipo. No se asignó una probabilidad a los resultados ni se alteró el reloj normal del motor. El cierre de imagen y el cursor no se han alineado simultáneamente con cada muestra de audio.
 
 ## R65 y R69 · Inventario y cacerola
 
@@ -47,29 +65,115 @@ Se contrastaron 44 casos, 19 con reenvío del objeto de inventario, 31 con texto
 
 OC 176 en 0442 retira libro 80, pluma 81, papel 91, marcapáginas 92, llave 175 y carta 940. Se verificaron los seis con la cacerola primero y los reenvíos de 80, 81 y 175. Ninguno suma un ingrediente. El papel perdido elimina el tema del mapa sin borrar el bit de conocimiento de la receta. [Las pruebas de sopa](../tests/sopa.cpp) descartan los seis mediante clics, guardan y recargan tras cada uno, añaden tinta después y comprueban que libro y carta no reaparezcan en la isla. El registro de [la sopa](../game/puzzles/sopa.hpp) conserva el formato anterior si no hay descartes nuevos.
 
-**Pendiente.** Se contrasta el estado con 91 perdido y la rama de OC 179 con 91 como argumento. Esto no demuestra una orden física de quemar el papel en la interfaz original. Tampoco se ha observado una selección física que haga llegar el pétalo al fuego en 00D9. La sonda empieza en los eventos de panel y de escena.
+**Corregido en la interfaz.** En el grupo `fuego`, Usar el papel 91 entra en LF 84 con guion de verbos 63. El marcapáginas 92 responde «Eso no parece funcionar.». Libro 80 y pluma 81 sí abren la segunda selección y el fuego en (192,116) consume cualquiera de los dos para dar 951. [La ruta del barco](../tests/ruta_barco.hpp), [el equipaje](../tests/equipaje.py) y [el cañón](../tests/canon.py) emplean la pluma. El grupo `opcionales` echa los seis objetos en la olla sin añadir ingredientes. El grupo `finales` utiliza cada uno de los ocho ingredientes como último. En los ocho itinerarios se vuelve a (197,136) con los bits 427–434 activos y la variable 258 a 1.
 
-## Otros límites del inventario anterior
+**R69 · Coincide para las cuatro órdenes físicas.** El grupo `petalo` vuelve al bosque después de comprar el barco, recoge el pétalo y llega con él a la cocina. Empezar por 670 y señalar el fuego 179 o la olla 176 da una negativa y conserva el pétalo. Empezar por el fuego muestra «¡Ayy! Está caliente.» inmediatamente. Empezar por la olla y añadir el pétalo lo descarta en silencio. Ninguna orden da 951 ni cuenta un ingrediente. El salto 00D9 del fuego con argumento 670 solo se obtuvo inyectando el argumento en la prueba anterior.
 
-| Grupo | Qué falta |
-| --- | --- |
-| [R63](fidelidad/cierre-mar.md#r63) | Frecuencia del orden inverso entre LS 200 y SC 49 en la casa de Meathook. El caso del papel se contrasta arriba. |
-| [R65](fidelidad/cierre-mar.md#r65) | Marcha completa en tierra y variantes previas de catalejo, collar y navegante. |
-| [R125](fidelidad/cierre-mar.md#r125) | Se conserva el contraste previo de vuelo. Esta pasada añade la prueba nativa de libro y carta descartados. |
-| [R149](fidelidad/cierre-mar.md#r149) y [R167](fidelidad/cierre-mar.md#r167) | Latencia acústica de los postes y ejecución original de la orden completa tras el descenso. |
-| [R169](fidelidad/cierre-mar.md#r169) | Activador jugable del bit 321 y recarga original con directorio, texto y cursor simultáneos. |
-| [R200](fidelidad/cierre-mar.md#r200) | Dos partidas completas con el mismo historial de entrada y semilla, incluidos los consumidores globales del generador. |
+## R65 y R173 · Tinta, catalejo y collar
+
+**Coincide en las órdenes ensayadas.** En el grupo `tinta` se seleccionan ambos objetos de la lista. [El contraste nativo](auditoria_mar.cpp) comprueba las respuestas y la activación del guion, antes y después de terminar la interacción. Los 28 estados de 24 órdenes incluyen las variantes de catalejo 843 y lente en LF 80, 15, 16 y 11, además de la cabeza 311 y el collar 312 en LF 25, 39, 70 y 77. Solo el catalejo completo en 16 y 11 inicia SC 154. Con el collar puesto, 311 hace que SC 107 lo retire antes de orientar la cabeza. No se pierde tinta en estos ensayos.
+
+**D070 · Corregido.** El grupo `collar` usa 312 desde cinco puntos de LF 70. Se midió el giro en ciclos y el tiempo del actor 12 con traje 51 y pose 6, un píxel por debajo de los pies. Se comprobaron los nombres «collar en Guybrush» y «collar en navegante», el bit 357, el cambio de verbo con «Qué raro me queda.» aún visible y la retirada sin otro SC 138.
+
+| Punto | Orientación inicial | Giro | Efecto |
+| --- | --- | ---: | ---: |
+| 110,96 | derecha | 2 | 20 |
+| 65,106 | izquierda | 0 | 20 |
+| 83,125 | frente | 2 | 20 |
+| 110,84 | fondo | 2 | 0 |
+| 110,85 | fondo | 2 | 20 |
+
+La posición 110,84 separa las zonas de ambos actores. Falta comprobar si una misma coordenada compartida por dos zonas da respuestas distintas según la procedencia. En `abordaje`, SC 75 pasa por (271,103) con poses 3, 7, 6, 8 y 5. Con permiso y sin collar se abre la lista de excusas. Con el collar se repite SC 138 y SC 69 cede un ciclo antes de devolver los verbos. [La secuencia del barco](../game/cinematics/fantasmas.hpp), [los estados de isla](../tests/entregas_isla.hpp), [el modo de prueba](../tests/debug.cpp) y [el recorrido web](../tests/laberinto.py) cubren la corrección.
+
+## R65 · Marcha, cámara y llegada a los objetos
+
+**Corregido.** [El registro de marcha](auditoria_mar_pasos.py) compara el último estado de cada VAR[11] con [la traza del motor](auditoria_mar_pasos.cpp). El núcleo a veces se detiene entre las escrituras de X e Y de un mismo paso. Se conservan las muestras crudas en `mar_pasos_fuente.json`. En `mar_pasos.json` se informa de la demora inicial del botón y se alinea el primer desplazamiento al ciclo 1. Se compara cada cambio con el instante, X, Y, orientación y cámara juntos. La llegada se comprueba aparte, al asentarse la sala nueva.
+
+En 48 órdenes coincidieron los 859 cambios y los 48 destinos. Se midieron 15 respuestas o cambios de sala. En 14 coincidió también el ciclo. Al interrumpir el capitán la marcha en LF 72, el texto se observa en el núcleo al inicio del ciclo 13, antes del siguiente desplazamiento. Isla lo inserta al terminar el 12. Ambos están en (200,120). La sonda registra expresamente el margen de un ciclo para esa sala. Faltaría muestreo dentro del ciclo para equiparar la presentación del texto.
+
+Los ocho casos de `tierra` contrastan también la frase o la sala tras Usar tinta. El contador indica los ciclos hasta el primer texto o el cambio de sala.
+
+| Sala y objeto | Pies al responder o al llegar | Ciclos | Resultado |
+| --- | --- | ---: | --- |
+| 20 y 272 | 230,91 | 18 | «No llego desde aquí.» |
+| 25 y 300 | 121,139 | 5 | Rechazo seguido de «Podría ser una trampa.» |
+| 25 y 310 | 437,136 | 2 | «Creo que están teniendo una grave discusión.» |
+| 40 y 572 | 198,121 | 12 | «No llego desde aquí.» |
+| 40 y 584 | 199,142 | 11 | «Baaj.» |
+| 130 y 18 | 136,191 | 7 | LF 3 |
+| 131 y 18 | 137,137 | 25 | LF 5 |
+| 132 y 18 | 291,141 | 20 | LF 6 |
+
+[Las órdenes de la isla](../game/cinematics/playa.hpp) usaban una zancada por paso en varias salas. Ahora [el recorrido a pie](../game/rooms/archipielago.hpp) respeta los tres pasos por avance, la proyección del acceso al objeto y el giro final. Al leer el cartel 995 se llega a (436,124). Al salir por 575 con la presa intacta se llega a (225,165), tras la proyección del destino (227,162). La pasarela de 747 añade la espera de OC 746 antes de la cubierta.
+
+[La cámara](../game/rooms/costa.hpp) mantiene la zona central y recorre franjas de ocho píxeles. En LF 20, caminando desde (344,105) hacia (284,122) permanece en 184, mientras que hacia (470,113) está en 224 al detenerse el personaje y termina en 304. [La prueba de restauración](../tests/debug.cpp) guarda y recupera durante ese barrido. En LF 25, LS 209 lleva el borde a cero cuando el actor cruza al oeste de 260. Desde (329,137) el primer avance de la cámara es en el ciclo 11, tras pasar por X 257. Se contrastaron además las cámaras de LF 11, 15, 69, 75 y 77. Los estados de partida se fijan en los puntos registrados. No se midieron todos los posibles redireccionamientos de una orden ya en marcha.
+
+## R63 · Ranuras del primer plano
+
+**Coincide en las seis órdenes ensayadas.** [La sonda de la tripulación](auditoria_tripulacion.py) comienza tras la inmersión y recluta a los tres compañeros en los órdenes OCM, OMC, COM, CMO, MOC y MCO. En los seis, el campo `plano` mostró a LS 200 en la ranura 3 antes de SC 49 en la 7, con 373 o 374 fotogramas de vídeo en común. [La prueba de Meathook](../tests/meathook.py) completa la visita en web.
+
+**Limitación.** En la [matriz preparada](fidelidad/cierre-mar.md#r63), 60 de 240 distribuciones de ranuras permitían el orden inverso. En estas seis partidas no se alcanzó ninguna. Los fotogramas de coexistencia de dos guiones no equivalen a los 141 pasos de la animación.
+
+## R71 y R149 · Mecha, disparo y cable
+
+**Medición directa.** [La sonda de efectos](auditoria_mar_efectos.py) inicia cuatro procesos independientes. En la copia en ejecución registra cambios de actividad y PCM a 48 kHz. En Isla mide cada efecto aislado con la [sonda de sonido](auditoria_sonido.cpp). Los niveles de la tabla son los de Isla menos los del núcleo, en dB. Con varias activaciones se usa la mediana de la copia.
+
+| Efecto y trayecto | Marcas | Diferencia de pico | Diferencia RMS |
+| --- | ---: | ---: | ---: |
+| 9 al subir | 6 | −1,139 | −0,404 |
+| 10 de ida | 1 | −0,418 | −0,178 |
+| 10 de vuelta | 1 | −0,252 | −0,135 |
+| 12 de ida | 1 | −0,574 | −0,528 |
+| 30 en vacío | 1 | −0,353 | −0,081 |
+| 30 al viajar | 1 | −0,296 | +0,015 |
+| 29 en vacío | 1 | −0,757 | −0,077 |
+| 29 al viajar | 1 | −1,473 | −0,762 |
+
+**Corregido en parte.** Antes del ajuste del sintetizador, en vacío el pico de 30 quedaba 7,203 dB por debajo. El de 10 en la ida quedaba 2,210 dB por encima. El cambio en la forma de onda y la separación de 192 muestras entre voces de 10 redujeron esas diferencias. La activación de 12 se observó solo en la ida. En 29 aún entra señal del efecto anterior. Estos intervalos no aíslan el timbre de cada operador ni miden la latencia física de salida.
+
+Para 28, [la mezcla en partida](auditoria_sonido.md#mezcla-en-partida) y [los datos de la ruta](auditoria_sonido_partida.json) registran señal sobre el umbral RMS 0,0003 de +120 a +3.153,3 ms y, en Isla aislado, de +6,7 a +3.026,7 ms respecto a la activación. La diferencia de anchura es 13,3 ms. La marca de 115 llega 699,1 ms después del fin de la de 28. SC 105 consulta la actividad del controlador, independientemente de ese umbral.
+
+## R125 y R200 · Continuidad del viaje
+
+**Coincide en los resultados comprobados.** [El tramo jugable del barco](ruta_vga_mar.py) selecciona la cuarta respuesta para Otis y Carla, obtiene el diario, el premio y la receta, añade 88, 105, 251, 182, 108, 409, 391 y 904 en ese orden, prende la pluma, recoge pólvora de nuevo, instala la cuerda, carga el cañón y usa la cacerola. El grupo `canon` ensaya también el embarque a mano. Tras el paso por el mar y el encuentro con Herman, el control vuelve en LF 20 en (344,105), con cámara 184, traje 1 y guion de verbos 4. En la partida de referencia llegaron los objetos 497, 721, 729, 892, 409, 940, 683, 800, 683, 859, 860, 861, 80 y 88, incluidas las dos tarjetas de Stan.
+
+[El recorrido de Isla](../tests/ruta_barco.hpp) cubre los dos enlaces y [el recorrido íntegro](../tests/recorrido.cpp) continúa hasta ambos finales. En web se probaron [la lista](../tests/lista_barco.py), [el orden](../tests/orden_barco.py), [el premio](../tests/premio_barco.py), [la tripulación](../tests/tripulacion.py) y [la restauración del viaje](../tests/viaje.py). El premio se comprueba por los diez textos y por el intervalo permitido de sus posiciones, dado que SC 156 comparte el generador. Para comparar guardados se detiene el reloj durante la operación. Estas pruebas por sí solas no equiparan la semilla global, la fase del cursor o la mezcla durante una partida completa.
+
+## R167 · Descenso y órdenes en los postes
+
+**D052, D053 y D054 corregidos.** Los grupos `postes` y `ordenes_poste` comprueban 20 situaciones en LF 48 y 22 selecciones junto al umbral de descenso. [El control de los postes](../game/rooms/isla.hpp), [la interpretación de la orden](../game/rooms/costa.hpp) y [el guardado](../game/partida.hpp) preservan el acceso especial del poste 598 al volver a cruzar. Se probaron [los casos nativos](../tests/pueblo.cpp), [las dos orillas en web](../tests/postes.py) y [la visita a la casa](../tests/meathook.py).
+
+- Al subir por 599 se llega a (248,73) mirando a la izquierda. Mirarlo gira al actor a la derecha. Un clic a Y 109 lo deja arriba. A 110 baja a (264,129). La orden de ir a (196,135) se completa tras bajar.
+- El cable lleva a (153,51), de frente en la zona 9. El 598 carece de clase 8 y responde «No puedo llegar.» mirando a la derecha con las teclas W, L, U, O y S. Repetir el cruce sin bajar conserva la negativa. El botón secundario sobre la casa abre la puerta 596 en (240,52).
+- A Y 55 sigue arriba. A 56 baja a (154,67). Al subir desde ese pie se activa la clase 8. Mirar da «Es igual al del otro lado.» hacia la izquierda. La respuesta se conserva tras dos cruces y se ve de frente. Bajar por el propio poste quita la clase.
+- Se probaron W, L, O, S, U, T, G y el pollo en ambos lados del umbral, además de W, L y el pollo con el botón secundario. Las variables 107 a 110 conservan la selección, por ejemplo 8, 391, 0, 131. Esta prueba sigue la orden tras la detección para estos casos. [El barrido anterior](fidelidad/cierre-mar.md#r167) cubre los 92.160 puntos solo hasta la decisión.
+
+## R169 · Recarga del camarote y entrada en bodega
+
+**Coincide el estado guardado y recuperado en la copia.** En `camarote`, con el baúl abierto y vacío, [F5](guardado_vga.py) graba 27.212 bytes. Cerrar el baúl invierte los estados 15 y 31 de los objetos 83 y 84. Salir a cubierta cambia el directorio. Tras cargar se recuperan los 15 identificadores del camarote, los 27 objetos de la bolsa, el bit de receta, los estados 15, 31, 31, 31, 16, 17 y 17 de 83 a 87, 91 y 904, y el actor en (156,123), orientación 2 y pose 5. [La prueba nativa de la misma escena](../tests/sopa.cpp) comprueba la persistencia en Isla.
+
+Al volver a mirar el baúl se comparan dos ventanas de 90 fotogramas a 320 × 200. En esta toma hubo 21 imágenes distintas antes y 17 después, con 13 idénticas incluyendo texto, actor y cursor. La esquina de 8 × 8 en (8,8) conservó los 64 píxeles RGB (16,4,0). El número de imágenes distintas depende de la fase del cursor. Es una comparación de la copia consigo misma tras F5. [El contraste con el motor por capas](fidelidad/cierre-mar.md#r169) es independiente.
+
+**Limitación.** El grupo `bodega` vuelve a LF 8 al llegar a cubierta, después de recoger las provisiones, con el premio, antes de la sopa, antes de la canela, al despertar, tras el avistamiento y con el cañón cargado. En 2.477 fotogramas de esas ocho visitas, el bit 321 permaneció a cero y no apareció la frase del olor. Se llegó siempre a (202,106). [La búsqueda de escrituras indirectas](contraste_mar_bodega.py) tampoco identificó una orden jugable que lo activase. La rama positiva sigue comprobada solo con estado preparado.
 
 ## Reproducción
 
-Los tres contrastes requieren la copia local en `MONKEY`, las dependencias de las sondas Python y los encabezados generados de la edición VGA. En Windows, desde una consola de desarrollo x64, ajustar la ruta de compilación a la carpeta que contiene los encabezados generados. Los binarios y las trazas se guardan en `build`.
+Las sondas requieren la copia local en `MONKEY`, las dependencias de las sondas Python y los encabezados generados de la edición VGA. Para ejecutar la copia completa hacen falta el núcleo de prueba indicado en [el controlador](partida_vga.py) y el ejecutable de [la sonda de sonido](auditoria_sonido.md#reproducción). En Windows, desde una consola de desarrollo x64, ajustar la ruta de compilación a la carpeta que contiene los encabezados generados. Los binarios y las trazas se guardan en `build`.
 
 ```powershell
 $generados = "build/isla-windows-x64"
 cl.exe /nologo /std:c++20 /utf-8 /bigobj /EHsc /permissive- /MD /DNDEBUG /Od /I. /I"$generados" research/auditoria_mar.cpp /Fo:build/auditoria_mar.obj /Fe:build/auditoria_mar.exe /link /STACK:33554432
+cl.exe /nologo /std:c++20 /utf-8 /bigobj /EHsc /permissive- /MD /DNDEBUG /Od /I. /I"$generados" research/auditoria_mar_pasos.cpp /Fo:build/auditoria_mar_pasos.obj /Fe:build/auditoria_mar_pasos.exe /link /STACK:33554432
 python -B -X utf8 research/auditoria_mar.py build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_olla.py build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_vapor.py build/auditoria_mar.exe
+python -B -X utf8 research/partida_completa_vga.py --ruta tripulacion --orden OCM --estados --salida build/partidas --hasta desembarco
+python -B -X utf8 research/auditoria_mar_vivo.py --salida build/partidas --exe build/auditoria_mar.exe
+python -B -X utf8 research/auditoria_mar_pasos.py --salida build/partidas --exe build/auditoria_mar_pasos.exe
+python -B -X utf8 research/auditoria_mar_perfiles.py build/partidas --exe build/auditoria_mar.exe
+python -B -X utf8 research/auditoria_mar_efectos.py build/partidas build/sonido.exe
 ```
+
+La ejecución íntegra produce las marcas jugables. La siguiente guarda los resultados de cada grupo en `mar_<grupo>.json`. Con `--grupos` se pueden seleccionar casos. El grupo `tierra` es requisito para los trayectos y el grupo `postes` para el audio. Las capturas, volcados y partidas se mantienen en el directorio privado de prueba.
 
 Ejecutar también `prueba_sopa` y `prueba_pueblo`. [Gestos](gestos_barco.py) y [voces](voz_barco.py) admiten la ruta de `prueba_sopa` como argumento para repetir el contraste anterior.

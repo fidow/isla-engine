@@ -86,6 +86,7 @@ class Coast : public Mirador {
         usingSpade=spadeSelected=false;
     }
     void arrive(Location dest,Point start,Point end,int entry=0){
+        const auto beforeEntry=hero.pos;
         screen.resetLights();
         // SC 7 conserva la sala lógica, incluso si comparte fondo con el destino.
         previousRoom=location;
@@ -218,7 +219,9 @@ class Coast : public Mirador {
         }
         if(dest==Location::Foyer&&prison.idol&&meeting.excuse<0){hero.path.clear();encounter.met=true;meeting.start(barTalk.memory);}
         if(dest==Location::Shipyard)shipyardDiscovered=true;
-        if(dest==Location::Island)enterRoad();
+        // EN 85 inicia LS 202 antes de situar a Guybrush en el objeto de
+        // entrada. Al salir del bosque su punto temporal es (274,107).
+        if(dest==Location::Island)enterRoad(walkTarget(island::walkmap,beforeEntry).point);
     }
     void toMap(Point point){arrive(Location::Island,point,point);}
     void toMap(island::Landmark entry){arrive(Location::Island,{},{},entry);}
@@ -747,7 +750,6 @@ class Coast : public Mirador {
     std::array<std::u32string,5> islandBag(int page)const{
         if(weddingRoom(location)){
             const auto& finale=landing.atlas.wedding.finale;
-            if(!finale.active())return {purse.balance?purse.name():U"",U"botella mágica de seltz",U"",U"",U""};
             std::array<std::u32string,5> labels{};
             int i=0;
             for(auto& slot:finale.inventory(screen,purse))labels[i++]=std::move(slot.name);
@@ -788,14 +790,14 @@ class Coast : public Mirador {
                                         {317,321,738,277,311},{312,780,762,759,775},{749,783},{843,845,846,892},{273,274,275,298,299},{88,409,729}};
     int islandSelection()const{
         if(actions.selected!=Verb::Give&&actions.selected!=Verb::Use)return -1;
-        if(weddingRoom(location))return landing.selectedItem==783?1:landing.selectedItem==497?0:-1;
+        if(weddingRoom(location))return landing.selectedItem==783?int(purse.balance>0):landing.selectedItem==497?0:-1;
         if(location==Location::Grove&&landing.visit.offer!=departure::GroveVisit::None)
             return landing.visit.offeredRow;
         if(cabin.page==2&&location==Location::Crack&&landing.gap.selected)
             return landing.gap.selected==1?0:1;
         if(!landing.selectedItem)return -1;
         if(location==Location::CaptainRoom&&landing.selectedItem==759)return -1;
-        if(cabin.page>=0&&cabin.page<=luggagePage&&cabin.page!=fruitPage)
+        if(cabin.page>=0&&cabin.page<=luggagePage)
             for(int row=0;row<5;++row)if(islandIds[cabin.page][row]==landing.selectedItem)return row;
         return -1;
     }
@@ -820,8 +822,9 @@ class Coast : public Mirador {
             }
             return panel;
         }
-        if(islandList&&islandInventory()){
-            for(auto& slot:inventorySlots())if(slot.contains(p)&&slot.id!=islandSelectedId()){
+        if(weddingRoom(location)||(islandList&&islandInventory())){
+            int selected=weddingRoom(location)?landing.selectedItem:islandSelectedId();
+            for(auto& slot:inventorySlots())if(slot.contains(p)&&slot.id!=selected){
                 panel.inventoryTarget=slot.name;
                 panel.inventoryId=slot.id;
             }
@@ -829,8 +832,7 @@ class Coast : public Mirador {
             int hover=(p.y-153)/9;
             if(hover!=row&&!bag[hover].empty()){
                 panel.inventoryTarget=bag[hover];
-                if(weddingRoom(location))panel.inventoryId=hover?783:497;
-                else if(cabin.page==fruitPage)panel.inventoryId=departure::GroveVisit::bananas[hover];
+                if(cabin.page==fruitPage)panel.inventoryId=departure::GroveVisit::bananas[hover];
                 else if(cabin.page>=0&&cabin.page<=luggagePage&&cabin.page!=fruitPage)panel.inventoryId=islandIds[cabin.page][hover];
             }
         }
@@ -846,6 +848,9 @@ class Coast : public Mirador {
             // La llave aún cuelga en la pared. El segundo objeto se busca en la bolsa.
             for(auto& obj:departure::captainRoom::scene.objects)if(obj.id==759)panel.firstItem=obj.name;
             panel.sourceObject=759;
+        }else if(location==Location::Grove&&landing.visit.offer==departure::GroveVisit::Scenery&&panel.selected==Verb::Give){
+            panel.sourceObject=landing.visit.offeredDoor;
+            for(auto& obj:departure::grove::scene.objects)if(obj.id==panel.sourceObject)panel.firstItem=obj.name;
         }else if(location==Location::Pond&&id==583&&panel.selected==Verb::Give){
             for(auto& obj:departure::pond::scene.objects)if(obj.id==583)panel.firstItem=obj.name;
             panel.sourceObject=583;
@@ -1065,17 +1070,9 @@ class Coast : public Mirador {
     }
     void inspectIsland(Point p,bool secondary=false){
         if(weddingRoom(location)){
-            if(p.x>=157&&p.y>=153&&p.y<171){
-                int row=(p.y-153)/9;
-                if(islandBag()[row].empty())return;
-                if(!secondary&&actions.selected==Verb::Use&&!landing.selectedItem){
-                    landing.selectedItem=row?783:497;
-                    return;
-                }
-                if(!secondary&&landing.selectedItem==783)
-                    landing.text.say(Voice::Player,departure::lines.at("brig783")[3]);
-                else landing.text.say(Voice::Player,row?departure::lines.at("brig783")[1]:purse.look());
-                landing.selectedItem=0;actions.selected=Verb::Walk;
+            if(!secondary)for(auto& slot:inventorySlots())if(slot.contains(p)){
+                landing.atlas.wedding.finale.inspect(slot.id,landing.text,purse,actions.selected,landing.selectedItem);
+                break;
             }
             return;
         }
@@ -1121,7 +1118,7 @@ class Coast : public Mirador {
         }
         if(!secondary&&actions.selected==Verb::Give&&!landing.atlas.tribe.offering()&&
            ((location==Location::Village&&(landing.atlas.tribe.hostsPresent()||landing.atlas.tribe.herman()))||
-              landing.atlas.visitor.phase==departure::HermanVisit::Remain)){
+              departure::HermanVisit::here(location))){
             landing.selectedItem=islandIds[cabin.page][row];landing.gap.selected=0;
             return;
         }
@@ -2559,6 +2556,10 @@ class Coast : public Mirador {
             if(id==889&&location==Location::Bridge&&!secondary&&actions.selected==Verb::Use){
                 food.selected=id;return;
             }
+            if(id==409&&(secondary||actions.selected==Verb::Use)){
+                readLabel(secondary?store::Cue::mintLabel:store::Cue::refreshing);
+                actions.selected=Verb::Walk;food.selected=-1;return;
+            }
             if((id==409||id==889)&&actions.selected!=Verb::Look){
                 food.selected=id;actions.selected=Verb::Give;return;
             }
@@ -2624,7 +2625,7 @@ class Coast : public Mirador {
     }
     bool hasItemPages()const{
         return pirates.minutes||yard.compass||shop.hasCredit()||estateState.raided
-            ||(voodoo.chicken&&estateState.vase)||(shop.mintBought&&!prison.fresh);
+            ||(voodoo.chicken&&estateState.vase)||shop.mintBought;
     }
     bool turnItemPage(Point p){
         if(p.x<63||p.x>=150||p.y<189||p.y>=200||!hasItemPages())return false;
@@ -2710,7 +2711,7 @@ public:
     int townOffset()const{return std::clamp(townScroll,0,lastOffset(int(townEntries().size())));}
     Slots inventorySlots()const{
         const auto& finale=landing.atlas.wedding.finale;
-        if(weddingRoom(location)&&finale.active())return finale.inventory(screen,purse);
+        if(weddingRoom(location))return finale.inventory(screen,purse);
         if(townList&&townInventory()){
             auto entries=townEntries();
             Slots visible;
@@ -3049,10 +3050,10 @@ public:
         arrive(Location::GymInside,{134,123},{134,123});
     }
     duel::Encounter road;
-    void enterRoad(){
+    void enterRoad(std::optional<Point> initial={}){
         // Las partidas antiguas permitían encontrar a tres piratas tras la clase.
         if(!road.visits&&training.trained)road.visits=3;
-        road.enter(hero.pos,training.trained,training.record,barTalk.memory.allTrials()||trail.room()!=0);
+        road.enter(initial.value_or(hero.pos),training.trained,training.record,barTalk.memory.allTrials()||trail.room()!=0);
     }
     void finishRoad(){
         if(road.active())return;
@@ -3063,9 +3064,16 @@ public:
     duel::carla::Visit carla;
     dig::Excavation excavation;
     isla::FollowCamera followCamera;
+    bool followsIsland()const{
+        return location==Location::GhostDeck||location==Location::Hull||
+            location==Location::River||location==Location::Summit||location==Location::Sanctuary||
+            (location==Location::Village&&!landing.atlas.tribe.busy()&&!landing.atlas.home.active())||
+            (location==Location::Beach&&landing.stage==departure::Landing::Free);
+    }
     bool followsHero()const{
         return location==Location::Dock||location==Location::Alley||location==Location::Treasure
-            ||location==Location::Street||location==Location::HighStreet;
+            ||location==Location::Street||location==Location::HighStreet
+            ||followsIsland();
     }
     bool spadeSelected=false,usingSpade=false;
     audio::Effects effects;
@@ -3300,6 +3308,10 @@ public:
             if(landing.atlas.caves.handlingGuide())return;
             if(landing.atlas.navigatorTalk.portrait){
                 if(code>='1'&&code<='4')landing.atlas.navigatorTalk.choose(code-'1',landing.text);
+                return;
+            }
+            if(weddingRoom(location)&&(code=='1'||code=='2')&&!landing.controlsBusy()){
+                inspectIsland({176,152+8*(code-'1')});
                 return;
             }
             if(islandListKey(code))return;
@@ -3570,9 +3582,13 @@ public:
             if(landing.beforeReply())return;
             auto& tribe=landing.atlas.tribe;
             auto& nav=landing.atlas.navigatorTalk;
-            if(landing.text.empty()&&actions.selected==Verb::Give&&landing.selectedItem&&!secondary&&
-               landing.atlas.visitor.pointedAt(p,screen)){
-                landing.offerHerman(hero,location);actions.selected=Verb::Walk;return;
+            if(landing.text.empty()&&actions.selected==Verb::Give&&landing.selectedItem&&!secondary){
+                if(landing.atlas.visitor.pointedAt(p,screen)){
+                    landing.offerHerman(hero,location);actions.selected=Verb::Walk;return;
+                }
+                // SC 94 retira la clase 133 antes de devolver el control.
+                // SC 4 deja la orden Dar abierta si ya no hay destinatario.
+                if(p.y<144&&departure::HermanVisit::here(location)&&!landing.controlsBusy())return;
             }
             if(landing.text.empty()&&landing.atlas.visitor.click(p,screen,hero,location,landing.text,tribe))return;
             auto& home=landing.atlas.home;
@@ -3632,7 +3648,7 @@ public:
                 return;
             }
             if(!mapRegion(location)&&!landing.controlsBusy()&&
-               ((islandList&&!weddingRoom(location)&&p.y>=152&&p.x>=149)||
+               (((islandList||weddingRoom(location))&&p.y>=152&&p.x>=149)||
                 (p.y>=153&&Actions::hit(p)<0)))inspectIsland(p,secondary);
             else if(p.y<144&&p.x>=0&&p.y>=0&&!secondary&&!mapRegion(location)&&!landing.controlsBusy()&&darkLook(actions.selected))return;
             else if(p.y<144&&!mapRegion(location)&&!landing.controlsBusy()){
@@ -4071,7 +4087,9 @@ public:
             if(++scriptPhase==ScriptClock::cycles(1))scriptPhase=0;
         }
         portraitReveal.step();
-        const bool visible=followsHero()&&!followCamera.moved&&!talk.pages.empty();
+        const bool tracking=followsHero();
+        const bool wasWest=location==Location::Village&&landing.atlas.tribe.west;
+        const bool visible=tracking&&!followCamera.moved&&!talk.pages.empty();
         const auto previous=location;
         const int remaining=talk.pages.remainingPages();
         trackInventory([&]{advanceScene();});
@@ -4079,7 +4097,19 @@ public:
         if(inForest&&location==previous)fireflies.step(beforeWalk,training.record.scriptRandom);
         if(forwardedOrders.stepUse())reject(Verb::Use);
         if(!pending&&!landing.pending)actions.issued.clear();
-        if(!followsHero())return;
+        if(!followsHero()){
+            if(location==Location::Village&&landing.atlas.tribe.busy())
+                screen.camera=landing.atlas.tribe.cameraFor(location,hero.pos.x);
+            return;
+        }
+        if(followsIsland()&&(!tracking||previous!=location)){
+            followCamera={};
+            // LS 202 y la entrega del navegante dejan el plano de conversación.
+            if(location!=Location::Village||previous!=location)
+                screen.camera=followCamera.initial(hero.pos.x,room().background.width);
+            else screen.camera=std::clamp(screen.camera/8*8,0,320);
+            return;
+        }
         if(location==Location::Dock){
             if(dockPasser.active()||plunge.active()||voyage.active()){
                 followCamera.moved=false;
@@ -4088,6 +4118,12 @@ public:
             dockCamera.follow(followCamera,screen.camera,hero.pos.x,room().background.width);
         }else if(location==Location::HighStreet){
             highArch.follow(followCamera,screen.camera,hero.pos.x);
+        }else if(location==Location::Village&&landing.atlas.tribe.west){
+            // LS 209, 000D–002A. Al cruzar x=260, el barrido llega a
+            // la franja cero incluso cuando Guybrush ya se ha detenido.
+            if(!wasWest&&!followCamera.moved)followCamera.wait=isla::FollowCamera::period-1;
+            followCamera.tracking=false;
+            followCamera.stepWithin(screen.camera,hero.pos.x,0,0);
         }else if(location==Location::Street&&town.passage){
             followCamera={};
             return;
@@ -4579,6 +4615,7 @@ public:
             &&(scriptPhase!=1||!hero.path.empty());
         if(location==Location::Island){
             housePath.path.step(hero,room());
+            road.stepCaption(training.record);
             if(!pending||!hero.path.empty())road.travel(hero,purse.balance,training.record,shop.mintUnlocked,shop.mintBought);
             if(road.active())return;
             // LS 200 mide la mayor separación por eje, incluido el punto diagonal.
@@ -4586,7 +4623,6 @@ public:
                                    std::abs(hero.pos.y-island::approach869.y))<=2){
                 enterBridge(false);return;
             }
-            road.stepCaption(training.record);
         }else if(location==Location::Lookout)moveLookout();
         else if(location==Location::Bar)service.player.step(hero,bar::scene);
         else if(woods::contains(int(location)))forestPath.step(hero,room());
@@ -4614,7 +4650,7 @@ public:
             talk.step(training.record.scriptRandom);
         }
         if(talking&&!talk.active())guard.facing=Left;
-        else if(talk.active())guard.facing=talk.facePlayer?Right:Front;
+        else if(talk.active())guard.facing=talk.facing();
         if(!waitExit&&pending&&hero.path.empty()&&(location!=Location::Lookout||!lookoutMoving())
            &&(location!=Location::Dock||!dockPath.moving(hero))){
             // SC 2 comprueba la clase 143 de la cacerola. OC 670 rechaza
@@ -4725,7 +4761,15 @@ public:
             int chosen=islandSelection();
             auto panel=islandActions(bag,chosen);
             landing.draw(screen,hero,panel,location);
-            const auto& finale=landing.atlas.wedding.finale;
+            const auto& wedding=landing.atlas.wedding;
+            const auto& finale=wedding.finale;
+            if(!finale.active()&&weddingRoom(location)&&!landing.atlas.home.active()){
+                if(wedding.showsBag(location,landing.text)){
+                    auto slots=inventorySlots();
+                    drawInventoryList(slots,int(slots.size()),0);
+                }
+                return;
+            }
             if(finale.active()){
                 if(finale.stage==departure::Finale::Ready&&landing.text.empty()){
                     auto slots=inventorySlots();
@@ -4862,11 +4906,12 @@ public:
                  location==Location::HighStreet?highArch.path.area(hero,current):
                  location==Location::Street?town.path.area(hero,current):nearest(floor,hero.pos).area;
         auto& area=floor.areas.at(zone);
-        bool hasText=!talk.pages.empty()&&(!followsHero()||!followCamera.moved);
+        bool hasText=!talk.paused()&&!talk.pages.empty()&&(!followsHero()||!followCamera.moved);
         bool egoTalking=playerVoice(hasText);
         if(location==Location::Lookout){
             drawFire();
-            if(watchmanPresent())guard.render(screen,0,239,true,hasText&&!egoTalking);
+            if(watchmanPresent())guard.render(screen,0,239,1,false,nullptr,hasText&&!egoTalking?4:0,
+                                              0,Actor::OverlayTime::script(talk.faceAge()));
         }else if(location==Location::Dock){
             if(doorOpen)screen.tile(dock::openDoor,{696,80},0);
         }
@@ -4922,6 +4967,8 @@ public:
             else if(supplies.launch>0){} // El traje 80 sustituye al protagonista.
             else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,
                 &departure::carrying,supplies.carryPose(),0,supplies.carryAge());
+            else if(location==Location::Lookout&&egoTalking)
+                hero.render(screen,0,scale,area.depth,false,nullptr,4,0,Actor::OverlayTime::script(talk.age()));
             else {
                 // El traje 1 conserva en la cabeza la acción 5 al detenerse.
                 // La celda difiere de la inicial solo al dar la espalda.

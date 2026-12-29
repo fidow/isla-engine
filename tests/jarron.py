@@ -48,16 +48,19 @@ with sync_playwright() as pw:
     page.keyboard.press('v')
     state=save()
     assert state[2]=='38'
+    # El temporizador de la olla puede añadir campos después del bloque
+    # de la mansión. Localizar el bloque desde la excusa inicial.
+    assert state.count('-1')==1
+    yard=state.index('-1')+11
+    vase=slice(yard,yard+5)
     state[2:5]=['41','51','129']  # Entrada de cocina, dentro de la zona transitable.
     state[7]=state[-1]='1'
-    # El campo del jarrón conserva su posición aunque se añada @BUBBLE al guardar.
-    estate=slice(len(state)-92,len(state)-87)
-    state[estate]=['0','0','1','1','1']  # Sin robo, perros dormidos, puerta abierta y jarrón.
+    state[vase]=['0','0','1','1','1']  # Sin robo, perros dormidos, puerta abierta y jarrón.
     store(state)
     page.click('#load')
     page.wait_for_timeout(500)
     initial=save()
-    assert initial[2:5]==state[2:5] and initial[estate]==state[estate],initial
+    assert initial[2:5]==state[2:5] and initial[vase]==state[vase],initial
     page.keyboard.press('u')
     click(20,193)
     click(20,128)
@@ -67,7 +70,7 @@ with sync_playwright() as pw:
     broken=save()
     if "@BUBBLE" in broken:
         assert 1<=int(broken[broken.index("@BUBBLE")+1])<=15,broken
-    assert broken[2]=='41' and broken[estate]==['0','1','1','1','0'],broken
+    assert broken[2]=='41' and broken[vase]==['0','1','1','1','0'],broken
     page.reload()
     page.wait_for_selector('#load:enabled',timeout=60000)
     page.click('#load')
@@ -75,7 +78,7 @@ with sync_playwright() as pw:
     # Obligar al guardado a escribir el estado cargado para descartar una lectura obsoleta.
     store(initial)
     restored=save()
-    assert restored[2:5]==broken[2:5] and restored[estate]==broken[estate],restored
+    assert restored[2:5]==broken[2:5] and restored[vase]==broken[vase],restored
     assert not errors,errors
     browser.close()
     print('OK jarrón pulverizado antes del robo, mensajes y persistencia')

@@ -565,7 +565,8 @@ struct Prison {
     void interact(Verb verb,int item,store::Shop& shop){
         if(verb==Verb::Look){say("nervous",true);return;}
         if(verb==Verb::Give||verb==Verb::Use){
-            if(item==409&&shop.mintBought&&!fresh){
+            // LS 203, 00BF. Otis acepta otro caramelo sin quedarse el paquete.
+            if(item==409&&shop.mintBought){
                 fresh=true;say("fresh");begin();
             }else if(item==889&&fresh&&!exchanged){
                 exchanged=true;say("thanks");say(asked?"promised":"gift");
@@ -682,7 +683,7 @@ struct Prison {
     }
     std::array<int,5> inventory(bool raided,const store::Shop& shop)const{
         return {raided?892:0,raided&&!idol?890:0,raided&&!idol?891:0,
-                idol?884:exchanged?893:raided?889:0,shop.mintBought&&!fresh?409:0};
+                idol?884:exchanged?893:raided?889:0,shop.mintBought?409:0};
     }
     const std::u32string& title(int id)const{
         if(id==409)return lines.at("mint").front();

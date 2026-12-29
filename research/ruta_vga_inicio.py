@@ -1,39 +1,43 @@
 """Entradas reproducibles del mirador al circo en la copia VGA completa."""
 
 
-def jugar(g, marca, rapido=False):
+def jugar(g, marca, rapido=False, *, desde_bar_sin_charla=False):
     """Recorre el primer tramo sin sustituir el estado de ningún guion."""
 
     def verificar(sala, objetos=None):
         if g.room != sala or (objetos is not None and g.inventory != objetos):
             raise AssertionError((sala, objetos, g.status()))
 
-    g.dock(rapido)
-    verificar(33)
-    marca("muelle")
-    for n in range(3):
-        g.click(305, 138, after=405)
-        marca(f"andar{n + 1}")
-    g.world(715, 105, True, after=235)
-    marca("puerta")
-    g.world(715, 105, after=410)
-    verificar(28)
-    marca("bar")
+    if not desde_bar_sin_charla:
+        g.dock(rapido)
+        verificar(33)
+        marca("muelle")
+        for n in range(3):
+            g.click(305, 138, after=405)
+            marca(f"andar{n + 1}")
+        g.world(715, 105, True, after=235)
+        marca("puerta")
+        g.world(715, 105, after=410)
+        verificar(28)
+        marca("bar")
+    else:
+        verificar(28)
     g.click(313, 65, after=410)
     marca("barrido")
     g.wait(lambda: g.camera == 320, 900).step(120)
     marca("mesa")
 
-    g.key("t").click(120, 100, after=225)
-    marca("pregunta")
-    g.wait(lambda: g.control[1] and not g.var(3), 1800, 6).step(32)
-    marca("piratas")
-    for i, opcion in enumerate("212355"):
-        g.key(opcion, after=114)
-        g.wait(lambda: g.control[1] and not g.var(3), 12800, 6).step(32)
-        marca(f"pruebas{i + 1}")
-    if any(slot[3] == 220 for slot in g.slots()):
-        raise AssertionError(g.status())
+    if not desde_bar_sin_charla:
+        g.key("t").click(120, 100, after=225)
+        marca("pregunta")
+        g.wait(lambda: g.control[1] and not g.var(3), 1800, 6).step(32)
+        marca("piratas")
+        for i, opcion in enumerate("212355"):
+            g.key(opcion, after=114)
+            g.wait(lambda: g.control[1] and not g.var(3), 12800, 6).step(32)
+            marca(f"pruebas{i + 1}")
+        if any(slot[3] == 220 for slot in g.slots()):
+            raise AssertionError(g.status())
 
     g.wait(lambda: g.actor(6)["room"] == 28 and g.actor(6)["x"] < 268, 11000, 5)
     marca("cocinero")

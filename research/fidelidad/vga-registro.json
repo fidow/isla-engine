@@ -2,7 +2,7 @@
   "casos": {
     "R29": {
       "estado": "I",
-      "nota": "research/partida_web_inicio.md"
+      "nota": "research/partida_web_vigia.md"
     },
     "R31": {
       "estado": "I",
@@ -14,7 +14,7 @@
     },
     "R87": {
       "estado": "I",
-      "nota": "research/fidelidad/comparacion-vga.md"
+      "nota": "research/recorrido_vga_viajeros.py"
     },
     "R119": {
       "estado": "C",
@@ -30,7 +30,7 @@
     },
     "R133": {
       "estado": "I",
-      "nota": "research/auditoria_final.md"
+      "nota": "research/auditoria_sonido_rutas.md"
     },
     "R145": {
       "estado": "I",
@@ -49,18 +49,18 @@
     },
     "R200": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "R201": {
       "estado": "I",
-      "nota": "research/auditoria_sonido.md"
+      "nota": "research/auditoria_sonido_rutas.md"
     },
     "R202": {
       "estado": "I"
     },
     "L38": {
       "estado": "I",
-      "nota": "research/partida_web_inicio.md"
+      "nota": "research/partida_web_vigia.md"
     },
     "L96": {
       "estado": "I",
@@ -80,11 +80,11 @@
     },
     "L85": {
       "estado": "I",
-      "nota": "research/fidelidad/ampliacion-duelos.md"
+      "nota": "research/recorrido_vga_viajeros.py"
     },
     "H-OMC-continua": {
       "estado": "I",
-      "nota": "research/recorrido_vga.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "L32": {
       "estado": "I",
@@ -227,14 +227,17 @@
     },
     "H-COM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "T-OMC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "R69": {
-      "estado": "I",
+      "estado": "V",
+      "original": "research/auditoria_mar_vivo.py",
+      "motor": "tests/sopa.cpp",
+      "medida": "Cuatro órdenes en partida con el pétalo 670, el fuego 179 y la olla 176. Coinciden respuesta, consumo y resultado de la mezcla en ambos órdenes.",
       "nota": "research/auditoria_mar.md"
     },
     "R45": {
@@ -322,15 +325,15 @@
     },
     "H-MCO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "T-CMO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "T-MOC-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "R147": {
       "estado": "C",
@@ -345,7 +348,11 @@
       "nota": "research/auditoria_pueblo.md"
     },
     "R107": {
-      "estado": "I",
+      "estado": "C",
+      "original": "research/auditoria_vga_pueblo.py",
+      "motor": "game/cinematics/gobernadora.hpp",
+      "medida": "Las cinco defensas con y sin la charla previa, doce réplicas en tres menús, 35 parpadeos y cinco retornos al control. Los parpadeos pasan de 33 a 30 pasos.",
+      "regresion": "tests/gobernadora.py",
       "nota": "research/auditoria_pueblo.md"
     },
     "L209": {
@@ -358,7 +365,7 @@
     },
     "R149": {
       "estado": "I",
-      "nota": "research/auditoria_comercio.md"
+      "nota": "research/auditoria_mar.md"
     },
     "R151": {
       "estado": "I",
@@ -386,31 +393,31 @@
     },
     "H-CMO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "H-COM-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "H-MOC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "H-OCM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "T-CMO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "T-MCO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "T-OCM-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     },
     "L212": {
       "estado": "I",
@@ -426,7 +433,7 @@
     },
     "R51": {
       "estado": "I",
-      "nota": "research/auditoria_sonido.md"
+      "nota": "research/auditoria_sonido_rutas.md"
     },
     "R187": {
       "estado": "I",
@@ -434,7 +441,7 @@
     },
     "R198": {
       "estado": "I",
-      "nota": "research/auditoria_sonido.md"
+      "nota": "research/auditoria_sonido_rutas.md"
     },
     "L83": {
       "estado": "I",
@@ -458,7 +465,7 @@
     },
     "R135": {
       "estado": "I",
-      "nota": "research/auditoria_final.md"
+      "nota": "research/auditoria_sonido_rutas.md"
     },
     "R75": {
       "estado": "I",
@@ -482,7 +489,7 @@
     },
     "L20": {
       "estado": "I",
-      "nota": "research/auditoria_isla.md"
+      "nota": "research/auditoria_mar.md"
     },
     "L25": {
       "estado": "I",
@@ -502,10 +509,14 @@
     },
     "L132": {
       "estado": "I",
-      "nota": "research/auditoria_isla.md"
+      "nota": "research/auditoria_comercio.md"
     },
     "R167": {
-      "estado": "I",
+      "estado": "C",
+      "original": "research/auditoria_mar_vivo.py",
+      "motor": "game/rooms/isla.hpp",
+      "medida": "Veinte situaciones y 22 selecciones junto al umbral de bajada. Clase, destino, orientación y conservación del verbo en ambas orillas, también tras dos cruces.",
+      "regresion": "tests/pueblo.cpp",
       "nota": "research/auditoria_mar.md"
     },
     "R173": {
@@ -527,6 +538,62 @@
       "medida": "Los objetos 624 a 629 y ambos registros de azar coinciden en 1.080 ciclos desde entradas jugadas al claro. La continuidad anterior de la partida se sigue en R23.",
       "regresion": "tests/isla.cpp",
       "nota": "research/fidelidad/ampliacion-duelos.md"
+    },
+    "L40": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "R169": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "L36": {
+      "estado": "I",
+      "nota": "research/auditoria_pueblo.md"
+    },
+    "H-CMO-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "H-MCO-continua": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "H-MOC-continua": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "H-OCM-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "H-OMC-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "T-COM-continua": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "T-COM-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "T-MCO-continua": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "T-MOC-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "T-OCM-continua": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+    },
+    "T-OMC-continua": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
     }
   },
   "fallos": {
@@ -1312,7 +1379,7 @@
         "L33"
       ],
       "estado": "D",
-      "observacion": "En el panel inicial del muelle aparecen 83 píxeles de la etiqueta Lista que no están en la referencia."
+      "observacion": "En la llegada al muelle el botón Lista añade 53 píxeles al panel. La marca completa incluye también 23 o 24 píxeles de puntero en la escena."
     },
     "D079": {
       "casos": [
@@ -1346,8 +1413,10 @@
         "R71",
         "R149"
       ],
-      "estado": "D",
-      "observacion": "AD 30 al disparar el cañón queda entre 7,15 y 7,20 dB por debajo del pico del perfil observado."
+      "estado": "C",
+      "observacion": "AD 30 al disparar el cañón queda entre 7,15 y 7,20 dB por debajo del pico del perfil observado.",
+      "comparacion": "research/auditoria_sonido_calibracion.py",
+      "regresion": "tests/efectos.cpp"
     },
     "D083": {
       "casos": [
@@ -1355,8 +1424,10 @@
         "L20",
         "L40"
       ],
-      "estado": "D",
-      "observacion": "Las órdenes de la tinta fuera de la aldea se ejecutan unas tres veces más deprisa. La ruta de 17 desplazamientos se comprime en 17 pasos en vez de ocupar unos 51."
+      "estado": "C",
+      "observacion": "Las órdenes de la tinta fuera de la aldea se ejecutan unas tres veces más deprisa. La ruta de 17 desplazamientos se comprime en 17 pasos en vez de ocupar unos 51.",
+      "comparacion": "research/auditoria_mar_pasos.py",
+      "regresion": "tests/debug.cpp"
     },
     "D084": {
       "casos": [
@@ -1413,32 +1484,40 @@
         "L31",
         "R200"
       ],
-      "estado": "D",
-      "observacion": "El paquete de mentas 409 se ocultaba tras la entrega a Otis. En la copia sigue en la mochila hasta el embarque."
+      "estado": "C",
+      "observacion": "El paquete de mentas 409 se ocultaba tras la entrega a Otis. En la copia sigue en la mochila hasta el embarque.",
+      "comparacion": "research/auditoria_comercio_limas.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D090": {
       "casos": [
         "L85",
         "R87"
       ],
-      "estado": "D",
-      "observacion": "La marcha de los viajeros del mapa se desvía en 294 de 361 posiciones estables en la comprobación inicial."
+      "estado": "C",
+      "observacion": "La marcha de los viajeros del mapa se desvía en 294 de 361 posiciones estables en la comprobación inicial.",
+      "comparacion": "research/recorrido_vga_viajeros.py",
+      "regresion": "tests/isla.cpp"
     },
     "D091": {
       "casos": [
         "L38",
         "R29"
       ],
-      "estado": "D",
-      "observacion": "Al elegir 1, 4 y 2 la página del vigía sobre la ceguera dura 48 ciclos y el motor concedía 46."
+      "estado": "C",
+      "observacion": "Al elegir 1, 4 y 2 la página del vigía sobre la ceguera dura 48 ciclos y el motor concedía 46.",
+      "comparacion": "research/partida_web_vigia.py",
+      "regresion": "tests/costa.cpp"
     },
     "D092": {
       "casos": [
         "L21",
         "R200"
       ],
-      "estado": "D",
-      "observacion": "Durante Dar un plátano al mono se pierde la selección al señalar el suelo. En la copia se conserva incluso al pulsar una salida."
+      "estado": "C",
+      "observacion": "Durante Dar un plátano al mono se pierde la selección al señalar el suelo. En la copia se conserva incluso al pulsar una salida.",
+      "comparacion": "research/auditoria_isla_directa.py",
+      "regresion": "tests/isla.cpp"
     },
     "D093": {
       "casos": [
@@ -1475,8 +1554,95 @@
         "R149",
         "R198"
       ],
+      "estado": "C",
+      "observacion": "Los dos ataques de AD 10 se lanzan juntos en el motor. En la referencia se separan unos 4 ms.",
+      "comparacion": "research/auditoria_sonido_calibracion.py",
+      "regresion": "tests/efectos.cpp"
+    },
+    "D097": {
+      "casos": [
+        "R87",
+        "L85"
+      ],
+      "estado": "C",
+      "observacion": "LS 200 del encuentro cede al control global antes del sorteo del saludo. Al omitir esta espera cambiaba la frase en seis de ocho encuentros.",
+      "comparacion": "research/recorrido_vga_viajeros.py",
+      "regresion": "tests/pueblo.cpp"
+    },
+    "D098": {
+      "casos": [
+        "L132",
+        "R39"
+      ],
+      "estado": "C",
+      "observacion": "Al ofrecer el recogedor de plátanos, Guybrush entregaba el objeto sin acercarse al punto de conversación con Herman.",
+      "comparacion": "research/auditoria_dar_herman.py",
+      "regresion": "tests/entregas_isla.hpp"
+    },
+    "D099": {
+      "casos": [
+        "L35",
+        "R29"
+      ],
       "estado": "D",
-      "observacion": "Los dos ataques de AD 10 se lanzan juntos en el motor. En la referencia se separan unos 4 ms."
+      "observacion": "Al mirar la espada o pala en la calle baja el siguiente clic solo cerraba la descripción. La copia acepta la marcha mientras habla y retira el texto al mover la cámara."
+    },
+    "D100": {
+      "casos": [
+        "L35",
+        "R29"
+      ],
+      "estado": "D",
+      "observacion": "El vendedor usaba el reposo en lugar de la acción 2 y los piratas dejaban tres píxeles grises encima de la calle."
+    },
+    "D101": {
+      "casos": [
+        "L135",
+        "R93"
+      ],
+      "estado": "D",
+      "observacion": "Se pierden las luces de las ventanas 468 y 469 al volver tras el naufragio. Faltan 212 píxeles en la fachada y no se conserva su fase al guardar."
+    },
+    "D102": {
+      "casos": [
+        "L25",
+        "R55",
+        "R195"
+      ],
+      "estado": "D",
+      "observacion": "En la huida faltaban cuatro ciclos con la pantalla sin texto y el último paso antes de abandonar la aldea."
+    },
+    "D103": {
+      "casos": [
+        "R91",
+        "L60"
+      ],
+      "estado": "D",
+      "observacion": "Sin salida de audio, la lección de esgrima conserva el anuncio del efecto 50 durante 150 pasos. En la copia ocupa unos 104."
+    },
+    "D104": {
+      "casos": [
+        "R163",
+        "L33"
+      ],
+      "estado": "D",
+      "observacion": "Los dos paseantes del muelle aparecen por encima de los postes y la madera en el primer plano submarino. Hay 187 píxeles de solapamiento en el ciclo 910."
+    },
+    "D105": {
+      "casos": [
+        "L72",
+        "R105"
+      ],
+      "estado": "D",
+      "observacion": "Durante la alarma del capitán el motor retiene las órdenes hasta que desaparece el texto en el ciclo 80. La copia devuelve el control en el 57."
+    },
+    "D106": {
+      "casos": [
+        "L83",
+        "R93"
+      ],
+      "estado": "D",
+      "observacion": "El menú del pirata del muelle no acepta la respuesta hasta once ciclos después de dibujarse."
     }
   },
   "internas": {}
