@@ -122,7 +122,7 @@ struct Shop {
         queueRemark(kind);
         waitForRemark=isla::ScriptClock::delay(60*(10+random(11)));
     }
-    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect, Greeting, Restock };
+    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect, Greeting, Restock, PayItem, PayMint };
     Menu menu=Menu::Closed;
     bool redeemed=false;
     bool referred=false,askedJob=false,away=false,rang=false,masterKnown=false;
@@ -250,6 +250,15 @@ struct Shop {
     }
     bool sellingSpade=false;
     bool active()const{return menu!=Menu::Closed;}
+    bool freezesScripts()const{
+        // LS 204 y LS 211. El pago de la espada no abre una secuencia.
+        if(menu==Menu::Collect)return true;
+        if(menu==Menu::PayItem)
+            return sellingSpade&&!pages.empty()&&pages.current().voice==Voice::Other;
+        if(menu==Menu::PayMint)
+            return !pages.empty()&&pages.remainingPages()<=int(lines.at(Cue::mintSale).size());
+        return false;
+    }
     bool owes()const{return spade.due()||blade.due();}
     const Hotspot* hit(Point p)const{
         for(auto& obj:scene.objects)if((obj.id==404||(away&&obj.id==932))&&obj.contains(p))return &obj;
@@ -403,10 +412,9 @@ struct Shop {
             say(mintYes);
             if(purse.balance>0){
                 say(mintSale);
-                mintBought=true;
-                purse.change(0,1);
-            }else say(mintPoor);
-            menu=Menu::Done;return;
+                menu=Menu::PayMint;
+            }else{say(mintPoor);say(whatElse);menu=Menu::Ask;}
+            return;
         }
         if(chosen==browse){say(lick);menu=Menu::Done;return;}
         if(chosen==sword||chosen==shovel){
@@ -419,11 +427,9 @@ struct Shop {
             say(sellingSpade?(article.quoted?shovelAgain:shovelPrice):(article.quoted?swordAgain:swordPrice));
             article.quoted=true;menu=Menu::Offer;
         }else if(chosen==keep||chosen==swordBuy||chosen==shovelBuy){
-            purse.change(0,cost());
-            article.paid=true;
             say(sellingSpade?shovelDeal:swordDeal);
             if(!sellingSpade)say(swordPraise);
-            menu=Menu::Done;
+            menu=Menu::PayItem;
         }else{
             say(sellingSpade?putBack:expected);
             restock=Restock::Prompt;
@@ -474,7 +480,20 @@ struct Shop {
         hero.pose=10;hero.tick=reachSteps=0;
         restock=Restock::Reach;
     }
-    void step(){
+    // LS 211 descuenta el importe al acabar la respuesta del tendero.
+    // 0656, 09B4 y 1BA9 regresan a 1D96 y vuelven a ofrecer el menú.
+    void finishSale(Purse& purse,bool skip){
+        if(menu==Menu::PayMint){
+            mintBought=true;
+            purse.change(0,1);
+        }else{
+            (sellingSpade?spade:blade).paid=true;
+            purse.change(0,cost());
+        }
+        menu=Menu::Ask;
+        if(!skip)say(Cue::whatElse);
+    }
+    void step(Purse& purse){
         if(menu==Menu::Greeting){
             if(!greeting)begin();
             return;
@@ -486,6 +505,7 @@ struct Shop {
         else owner.step();
         pages.step();
         if(!pages.empty())return;
+        if(menu==Menu::PayMint||menu==Menu::PayItem){finishSale(purse,false);return;}
         if(menu==Menu::Fetch||menu==Menu::ReturnNote){demonstrate();return;}
         if(menu==Menu::ComeBack){bellStep();return;}
         if(menu==Menu::Leave){
@@ -498,15 +518,16 @@ struct Shop {
             }
         }else if(menu==Menu::Done||menu==Menu::OpenSafe)menu=Menu::Closed;
     }
-    void skip(Actor& hero){
+    void skip(Actor& hero,Purse& purse){
         if(menu==Menu::Restock){finishRestock(hero);return;}
         if(menu==Menu::Greeting){greeting=0;begin();return;}
         if(menu==Menu::ComeBack){if(!bellDelay)answerBell();return;}
         if(menu==Menu::Collect){pages.clear();return;}
+        if(menu==Menu::PayMint||menu==Menu::PayItem){pages.clear();finishSale(purse,true);return;}
         if(motion!=Motion::Waiting)return;
         if(pages.empty()&&menu==Menu::Profession)return;
         if(pages.empty())menu=Menu::Closed;
-        else{pages.clear();step();}
+        else{pages.clear();step(purse);}
     }
     void draw(Screen& screen)const{
         if(open)screen.tile(img401,{56,72},0);

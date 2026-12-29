@@ -10,6 +10,11 @@ struct Toll {
     // EN 57, 001F, sustituye Overhead para todas las voces hasta EX.
     static constexpr Point anchor{160,40};
     Dialogue pages;
+    // WaitForMessage se despacha un ciclo después de borrarse la frase.
+    // Los saltos internos wait() de una misma impresión no dejan ese hueco.
+    int pause=0;
+    bool visiblePage()const{return !pause&&!pages.empty();}
+    void advancePage(){pause=0;pages.advance();}
     static int speechWidth(){return Screen::fixedSpeechWidth(anchor.x);}
     static void speech(Screen& s,std::u32string_view text,int ink){
         s.fixedSpeech(text,anchor.x,anchor.y,ink);
@@ -41,7 +46,7 @@ struct Toll {
     int offerTicks=0;
     void leave(){
         menu=Menu::Closed;pages.clear();stage=Stage::None;
-        animation=guard.pose=guard.tick=offerTicks=shout=0;
+        animation=guard.pose=guard.tick=offerTicks=shout=pause=0;
         guard.path.clear();
     }
     void enter(int choice){leave();greeted=false;idle=warningDelay(choice);}
@@ -72,15 +77,27 @@ struct Toll {
         return n;
     }
     void drawGuard(Screen& screen)const{
-        bool speaking=shout||(!pages.empty()&&pages.current().voice==Voice::Other);
-        if(stage==Stage::None){guard.render(screen,0,255,false,speaking);return;}
+        // El traje 20 reinicia la boca al imprimir. La acción 4 dura diez
+        // ciclos y las cuatro demoras de LS 203 difieren justo en diez.
+        // El contador idle guardado basta incluso al cambiar de velocidad.
+        int age=-1;
+        if(shout)age=(warningDelay(3)-idle)%(10*cycle);
+        else if(visiblePage()&&pages.current().voice==Voice::Other)
+            age=pages.current().initial-pages.current().duration;
         Samples previous{};
-        int n=history(previous);
-        guard.renderActions(screen,0,255,0,guard.costume,0,nullptr,speaking,0,0,{},true,-1,
-                            std::span(previous).first(n));
+        int n=stage==Stage::None?0:history(previous);
+        guard.renderActions(screen,0,255,0,guard.costume,0,nullptr,false,age<0?0:4,0,{},true,
+                            Actor::OverlayTime::script(age),std::span(previous).first(n));
     }
     void say(Cue key,bool player=false){
-        for(const auto& text:lines.at(key))pages.sayWrapped(player?Voice::Player:Voice::Other,text,prologue::smallFont,speechWidth());
+        const auto& group=lines.at(key);
+        // OC 637 termina al imprimir. SC 55, 076C, espera otras 60
+        // unidades antes de que el duende se ría de la pregunta.
+        int wait=key==Cue::squirrel?0:cycle;
+        if(key==Cue::hesitation)wait+=isla::ScriptClock::delay(60);
+        for(size_t i=0;i<group.size();++i)
+            pages.sayWrapped(player?Voice::Player:Voice::Other,group[i],prologue::smallFont,
+                             speechWidth(),0,0,i+1==group.size()?wait:0);
     }
     void begin(){
         if(paid)return;
@@ -164,12 +181,17 @@ struct Toll {
         }
     }
     void skip(){
+        pause=0;
         if(!pages.empty())pages.clear();
         else if(menu!=Menu::Crossing)menu=Menu::Closed;
         if(menu==Menu::Done){menu=Menu::Closed;offerTicks=0;}
     }
     bool step(Actor& hero){
-        pages.step();
+        if(pause){
+            if(!--pause)pages.advance();
+        }else if(!pages.empty()&&pages.current().cue&&pages.current().duration==1)
+            pause=pages.current().cue;
+        else pages.step();
         if(menu!=Menu::Crossing){
             guard.step();
             if(offerTicks)--offerTicks;

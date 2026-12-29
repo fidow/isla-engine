@@ -72,6 +72,9 @@ static void rutaIdolo(Recorrido& r){
     r.check(g.shop.options(g.purse).front()==lookout::store::Cue::mintOffer,"Pedir las mentas");
     r.key('1');r.run(900);
     r.check(g.shop.mintBought&&g.purse.balance==cash-1,"Pagar un doblón por las mentas");
+    auto more=g.shop.options(g.purse);
+    r.check(!more.empty()&&more.back()==lookout::store::Cue::browse,"Volver al menú tras las mentas");
+    r.key('0'+int(more.size()));r.run(450);
     walk(75,109);
     jail();
     r.click(82,192);r.click(170,192);walk(53,92);

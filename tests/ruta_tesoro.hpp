@@ -33,6 +33,10 @@ static void rutaCompras(Recorrido& r){
         walk(290,110,true,900);
         r.key('1');r.run(900);
         r.key('1');r.run(900);
+        auto more=g.shop.options(g.purse);
+        r.check(!more.empty()&&more.back()==lookout::store::Cue::browse,"Volver al menú tras pagar");
+        r.key('0'+int(more.size()));r.run(450);
+        r.check(!g.shop.active(),"Terminar las compras");
     };
     buy(143,60);
     r.check(g.shop.spade.paid&&g.purse.balance==303,"Pagar la pala");

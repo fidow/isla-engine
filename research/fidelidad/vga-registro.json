@@ -13,7 +13,12 @@
       "estado": "I"
     },
     "R119": {
-      "estado": "I"
+      "estado": "C",
+      "original": "research/marcha_melee.py",
+      "motor": "research/marcha_melee.cpp",
+      "medida": "1.224 ciclos, 60 cambios de orientación y dos pasadas de la copia en (210,117)",
+      "regresion": "tests/isla.cpp",
+      "nota": "research/fidelidad/partidas-vga.md#r119--entrada-a-la-carpa"
     },
     "R121": {
       "estado": "I"
@@ -99,6 +104,49 @@
     "R23": {
       "estado": "I",
       "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "L57": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#d006-y-d007--guardián-del-puente"
+    },
+    "R139": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#d006-y-d007--guardián-del-puente"
+    },
+    "R49": {
+      "estado": "C",
+      "original": "research/ritmo_melee.py",
+      "motor": "game/rooms/gimnasio.hpp",
+      "medida": "LS 200, 5 golpes, OC 592 en 4 verbos, Cerrar en 010E",
+      "regresion": "tests/debug.cpp",
+      "nota": "research/fidelidad/partidas-vga.md#r49--puerta-del-gimnasio"
+    },
+    "R115": {
+      "estado": "V",
+      "original": "research/agujero.py",
+      "motor": "tests/pueblo.cpp",
+      "medida": "25 eventos, 269 ciclos de pala, 360 con agujero, 443 escapes y 10.201 ciclos de regreso",
+      "nota": "research/fidelidad/partidas-vga.md#r115--excavación"
+    },
+    "R141": {
+      "estado": "C",
+      "original": "research/contraste_comercio_seguimiento.py",
+      "motor": "research/contraste_comercio_seguimiento.cpp",
+      "medida": "3 salidas y 8.190 píxeles de actor aislado",
+      "regresion": "tests/pueblo.cpp",
+      "nota": "research/fidelidad/partidas-vga.md#r141--salida-del-tendero"
+    },
+    "R175": {
+      "estado": "C",
+      "original": "research/tiempos_cuevas.py",
+      "motor": "research/muestras_cuevas.cpp",
+      "medida": "142 acciones y 4.225 pruebas de distancia",
+      "regresion": "tests/debug.cpp",
+      "nota": "research/fidelidad/partidas-vga.md#r175--detalles-de-la-cueva"
+    },
+    "R35": {
+      "estado": "I",
+      "nota": "research/fidelidad/cierre-duelos.md#r35"
     }
   },
   "fallos": {
@@ -150,16 +198,20 @@
         "L57",
         "R139"
       ],
-      "estado": "D",
-      "observacion": "La boca del guardián del puente usa fotogramas equivocados al hablar."
+      "estado": "C",
+      "observacion": "La boca del guardián del puente usa fotogramas equivocados al hablar.",
+      "comparacion": "research/auditoria_comercio_puente.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D007": {
       "casos": [
         "L57",
         "R139"
       ],
-      "estado": "D",
-      "observacion": "Se omite el intervalo sin texto tras WaitForMessage en el peaje."
+      "estado": "C",
+      "observacion": "Se omite el intervalo sin texto tras WaitForMessage en el peaje.",
+      "comparacion": "research/auditoria_comercio_puente.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D008": {
       "casos": [
@@ -317,6 +369,79 @@
       ],
       "estado": "D",
       "observacion": "La marcha al llegar por primera vez al muelle arranca con la velocidad de LS 202 antes de tiempo."
+    },
+    "D026": {
+      "casos": [
+        "L85",
+        "L61",
+        "R87"
+      ],
+      "estado": "D",
+      "observacion": "Las teclas 7 y 8 eligen respuestas que en el original requieren desplazar el menú con Q, A o las flechas."
+    },
+    "D027": {
+      "casos": [
+        "L30",
+        "R113",
+        "R23"
+      ],
+      "estado": "D",
+      "observacion": "Se repite la despedida de LS 211 en lugar de elegir entre sus cinco variantes."
+    },
+    "D028": {
+      "casos": [
+        "L30",
+        "R113"
+      ],
+      "estado": "D",
+      "observacion": "El menú de tienda está desplazado y acepta clics fuera de la longitud del texto."
+    },
+    "D029": {
+      "casos": [
+        "R33"
+      ],
+      "estado": "D",
+      "observacion": "La presentación conserva ocho bits de las paletas. Los puertos de la copia transmiten seis por canal, con 64 niveles observados en el vídeo."
+    },
+    "D030": {
+      "casos": [
+        "L51",
+        "R121"
+      ],
+      "estado": "D",
+      "observacion": "Las posiciones al caer en el circo difieren en un píxel horizontal. Al abrir la primera elección cambia la orientación."
+    },
+    "D031": {
+      "casos": [
+        "L12",
+        "R77"
+      ],
+      "estado": "D",
+      "observacion": "El personaje queda inmóvil en la nariz del ídolo en (677, 109) en lugar de balancearse desde (676, 111)."
+    },
+    "D032": {
+      "casos": [
+        "R161",
+        "R163"
+      ],
+      "estado": "D",
+      "observacion": "La proyección de llegada a la sala 42 queda en (150, 128). El motor conserva (150, 130)."
+    },
+    "D033": {
+      "casos": [
+        "R107"
+      ],
+      "estado": "D",
+      "observacion": "El retorno tras los siete parpadeos no respeta la prioridad de las ranuras 1 y 3."
+    },
+    "D034": {
+      "casos": [
+        "R187",
+        "L134",
+        "L78"
+      ],
+      "estado": "D",
+      "observacion": "La música 103 del regreso empieza en la iglesia en vez de en la calle alta."
     }
   },
   "internas": {}

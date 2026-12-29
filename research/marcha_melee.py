@@ -15,6 +15,14 @@ from seleccion_dos import SeleccionDOS
 
 
 def trace(room, x, y, zone, tx, ty, face, mode, flag=True):
+    if room == 85 and mode in (2, 3):
+        # La vuelta de 61 o 64 pasa por LS 203 y putActor antes de
+        # walkActorTo. La posición (82, 66) se proyecta en (82, 69).
+        # El C++ agota la pausa inicial antes de emitir la primera fila.
+        from contraste_comercio_atajo import index_disks, original
+        frames = original(index_disks(ROOT / 'MONKEY'), mode, 72, 86, face)
+        require(frames[0][3] == zone, ('zona tras putActor', zone, frames[0]))
+        return [(px, py, area, direction) for px, py, direction, area in frames[1:]]
     data = json.loads((ROOT / f'game/rooms/{room:04}.json').read_bytes())
     vm = prepare(x, y, face, room, zone)
     cpu = vm.cpu

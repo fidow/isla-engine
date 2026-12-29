@@ -3834,6 +3834,8 @@ int main(int argc,char** argv){
     CHECK(game.shop.spade.quoted&&game.shop.options(game.purse).size()==3);
     game.key('1');game.skip();
     CHECK(game.shop.spade.paid&&game.purse.balance==303);
+    CHECK(game.shop.menu==store::Shop::Menu::Ask&&game.shop.options(game.purse).back()==store::Cue::browse);
+    game.skip();
     game.key('p');walk(226,95);
     CHECK(game.shop.blade.due());
     walk(290,110,true);
@@ -3841,6 +3843,8 @@ int main(int argc,char** argv){
     game.key('1');game.skip();
     game.key('1');game.skip();
     CHECK(game.shop.blade.paid&&game.purse.balance==203);
+    CHECK(game.shop.menu==store::Shop::Menu::Ask&&game.shop.options(game.purse).back()==store::Cue::browse);
+    game.skip();
     checkShopRemarks(game);
     checkShopGift(game,{270,175},store::Cue::returnShovel);
     checkShopGift(game,{170,155},store::Cue::purpose);
@@ -4179,10 +4183,47 @@ int main(int argc,char** argv){
             scene->step();resumed->step();
             CHECK(scene->toll.shout==resumed->toll.shout&&scene->toll.idle==resumed->toll.idle);
             CHECK(scene->toll.shout==(i==next?54:std::max(0,54-i)));
+            if(i<=54){
+                scene->screen.pixels.fill(0);resumed->screen.pixels.fill(0);
+                scene->toll.drawGuard(scene->screen);
+                resumed->toll.drawGuard(resumed->screen);
+                CHECK(scene->screen.pixels==resumed->screen.pixels);
+                if(i==17){resumed=loadGame(saveGame(*scene));CHECK(resumed);}
+            }
         }
         scene->toll.begin();
         scene->toll.idle=1;scene->step();
         CHECK(scene->toll.active()&&!scene->toll.shout&&scene->toll.idle>=120);
+        // SC 55 y LS 204. Un ciclo sin texto tras WaitForMessage,
+        // continuidad en wait() y demora adicional antes de la risa.
+        {
+            bridge::Toll test;
+            auto advance=[&](int n){for(int i=0;i<n;++i)test.step(scene->hero);};
+            test.begin();
+            advance(41);
+            CHECK(test.visiblePage()&&test.pages.remainingPages()==2);
+            advance(1);
+            CHECK(!test.visiblePage()&&test.options(0,scene->food).empty());
+            advance(3);
+            CHECK(test.visiblePage()&&test.pages.remainingPages()==1);
+            advance(74);
+            CHECK(test.options(0,scene->food).empty());
+            advance(1);
+            CHECK(!test.options(0,scene->food).empty());
+            test.say(bridge::Cue::hesitation);
+            test.say(bridge::Cue::chuckle);
+            for(int i=0;i<4;++i){
+                CHECK(test.visiblePage());
+                advance(test.pages.current().duration);
+            }
+            CHECK(test.pause==36&&!test.visiblePage());
+            advance(35);
+            CHECK(!test.visiblePage());
+            advance(1);
+            CHECK(test.visiblePage()&&test.pages.remainingPages()==1);
+            test.skip();
+            CHECK(!test.pause&&test.pages.empty());
+        }
         // OC 637 diferencia Usar repelente de Dar repelente.
         for(auto verb:{Verb::Use,Verb::Give}){
             auto test=loadGame(data);CHECK(test);
@@ -5206,6 +5247,8 @@ int main(int argc,char** argv){
     CHECK(game.shop.options(game.purse).front()==store::Cue::mintOffer);
     game.key('1');game.skip();
     CHECK(game.shop.mintBought&&game.purse.balance==cash-1);
+    CHECK(game.shop.menu==store::Shop::Menu::Ask&&game.shop.options(game.purse).back()==store::Cue::browse);
+    game.skip();
     save();
     checkShopGift(game,{270,193},store::Cue::cash);
     checkShopGift(game,{170,192},store::Cue::refuse);
@@ -7270,14 +7313,17 @@ int main(int argc,char** argv){
     Purse wallet;
     wallet.balance=74;
     broke.spade.held=true;
-    broke.begin();broke.skip(game.hero);broke.select(0,wallet);broke.skip(game.hero);broke.select(0,wallet);broke.skip(game.hero);
+    broke.begin();broke.skip(game.hero,wallet);broke.select(0,wallet);broke.skip(game.hero,wallet);
+    broke.select(0,wallet);broke.skip(game.hero,wallet);
     CHECK(broke.options(wallet).size()==2&&!broke.spade.paid);
     broke.select(0,wallet);
     CHECK(broke.spade.due()&&broke.menu==store::Shop::Menu::Restock);
-    broke.skip(game.hero);
+    broke.skip(game.hero,wallet);
     CHECK(!broke.spade.held&&wallet.balance==74);
-    wallet.balance=100;broke.blade.held=true;broke.skip(game.hero);
-    broke.select(0,wallet);broke.skip(game.hero);broke.select(0,wallet);broke.skip(game.hero);
+    wallet.balance=100;broke.blade.held=true;broke.skip(game.hero,wallet);
+    broke.select(0,wallet);broke.skip(game.hero,wallet);broke.select(0,wallet);
+    CHECK(wallet.balance==100&&broke.blade.due());
+    broke.skip(game.hero,wallet);
     CHECK(broke.blade.paid&&wallet.balance==0&&!broke.owes());
     merchant::Seller poor;
     Purse empty;

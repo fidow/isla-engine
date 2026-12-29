@@ -515,16 +515,16 @@ static int traceTrade(){
     shop.away=true;shop.bell();
     for(int i=1;i<=180;++i){
         bool away=shop.away;
-        shop.step();
+        shop.step(run.purse);
         if(away&&!shop.away)std::cout<<"entry "<<i<<'\n';
         if(!shop.pages.empty()){
             std::cout<<"bell "<<i<<'\n';
-            shop.pages.clear();shop.step();
+            shop.pages.clear();shop.step(run.purse);
             break;
         }
     }
     for(int tick=1;tick<=210&&shop.menu==store::Shop::Menu::ComeBack;++tick){
-        shop.step();
+        shop.step(run.purse);
         if(tick%3)continue;
         std::cout<<"counter";write(shop.owner);std::cout<<'\n';
     }
@@ -533,7 +533,7 @@ static int traceTrade(){
     run.hero.pos={80,126};run.hero.facing=Right;
     shop.collect(run.hero,true);
     for(int tick=1;tick<=200;++tick){
-        shop.step();
+        shop.step(run.purse);
         shop.customerWalk.step(run.hero,store::scene);
         if(tick%3==0){
             std::cout<<"debt";write(shop.owner);write(run.hero);std::cout<<'\n';

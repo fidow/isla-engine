@@ -3007,7 +3007,7 @@ public:
             auto at=shop.pages.current().voice==Voice::Player?hero.pos:shop.owner.pos;
             shop.pages.wrapCurrent(screen.voiceFont,screen.actorSpeechWidth(at));
         }
-        shop.step();
+        shop.step(purse);
         if(shop.menu==store::Shop::Menu::Collect){
             shop.customerWalk.step(hero,store::scene);
             shop.collectionStep(hero);
@@ -3341,7 +3341,7 @@ public:
             excavation.skip(screen,effects);
             return;
         }
-        if(shop.active()){shop.skip(hero);return;}
+        if(shop.active()){shop.skip(hero,purse);return;}
         if(vendor.active()){advanceVendor(true);return;}
         if(location==Location::Tent){show.skip();return;}
         if(barTalk.active()){
@@ -3572,7 +3572,8 @@ public:
             auto& pages=toll.active()?toll.pages:training.pages;
             if(!pages.empty()){
                 if(training.active()&&training.action()!=gym::Training::Speech&&training.action()!=gym::Training::Intro)return;
-                pages.advance();
+                if(toll.active())toll.advancePage();
+                else pages.advance();
                 if(training.active()){training.advance(hero);syncLessonRoom();}
                 return;
             }
@@ -3582,7 +3583,7 @@ public:
         if(excavation.active()){excavation.pages.advance();return;}
         if(shop.active()){
             if(!shop.pages.empty()){shop.pages.advance();shopStep();return;}
-            if(secondary){shop.skip(hero);return;}
+            if(secondary){shop.skip(hero,purse);return;}
             for(const auto& item:choices())if(item.contains(p.y)){shop.select(item.index,purse);return;}
             return;
         }
@@ -4649,7 +4650,7 @@ public:
             toll.drawGuard(screen);
         int scale=current.actorScale(area,hero.pos.y);
         if(auto dialog=conversation();dialog&&dialog->speaking())egoTalking=dialog->pages.current().voice==Voice::Player;
-        if(!toll.pages.empty())egoTalking=toll.pages.current().voice==Voice::Player;
+        if(toll.visiblePage())egoTalking=toll.pages.current().voice==Voice::Player;
         if(!prison.pages.empty())egoTalking=prison.pages.current().voice==Voice::Player;
         if(!shop.pages.empty())egoTalking=shop.pages.current().voice==Voice::Player;
         auto drawHero=[&]{
@@ -4710,7 +4711,7 @@ public:
         if(!mutiny.staging())drawPanel();
         if(location==Location::Bridge&&toll.shout)
             toll.speech(screen,bridge::lines.at(bridge::Cue::none).front(),2);
-        if(!toll.pages.empty()){
+        if(toll.visiblePage()){
             auto& line=toll.pages.current();
             bool player=line.voice==Voice::Player;
             toll.speech(screen,line.text,player?15:2);

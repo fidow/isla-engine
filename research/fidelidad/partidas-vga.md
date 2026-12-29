@@ -81,3 +81,50 @@ python -B research/auditoria_final_navegante.py
 python -B research/contraste_final_navegante.py
 & "$bin/prueba_debug.exe"
 ```
+
+## Verificaciones de guiones y actores
+
+### R49 · Puerta del gimnasio
+
+La [medición de LS 200 y OC 592](../ritmo_melee.py) identifica las llamadas a los golpes en los ciclos 0, 2, 4, 5 y 7. El [ensayo nativo](../../tests/pueblo.cpp) los observa en los pasos 1, 7, 13, 16 y 22. Con el actor junto a la puerta abierta, Cerrar llega a SC 3 en 010E. [Depuración](../../tests/debug.cpp) prueba esa respuesta después de salir. Se compara la petición de efecto. Su latencia se evalúa en el bloque de audio.
+
+### R115 · Excavación
+
+[Las cuatro panorámicas](../reloj_tesoro.py) coinciden en 25 eventos hasta el paso 1.329. [El traje 43](../pala.py) da 269 ciclos y ninguna petición de efecto. Al contrastar [el agujero](../agujero.py) con la salida nativa se verificaron 2.401.152 píxeles RGB en 360 ciclos, incluidas las seis frases visibles durante la excavación. Se repitieron [443 interrupciones](../saltos_tesoro.py) con 23 posiciones de cámara y 10.201 ciclos de marcha de regreso.
+
+### R119 · Entrada a la carpa
+
+[Los recorridos controlados](../marcha_melee.py) cotejan 1.224 ciclos de la sala 52. La marca 16 de la zona 7 altera la orientación en 60 muestras. En las dos partidas directas del primer tramo, el clic en (0, 118) desde (430, 130) detuvo la marcha en (210, 117), con la cámara en cero. [La prueba de los cinco guiones](../contraste_duelos.py) conserva los dos estados de azar y las cancelaciones. Para las órdenes de vuelta de la sala 85 se usa la proyección de LS 203 de [la sonda del atajo](../contraste_comercio_atajo.py). Iniciar la caminata en (82, 66) antes de la proyección a (82, 69) provocaba cuatro falsos positivos.
+
+### R141 · Salida del tendero
+
+[SC 64](../contraste_comercio_seguimiento.py) y [el dibujo del motor](../contraste_comercio_seguimiento.cpp) coinciden en las tres retiradas de 12 pasos por el bosque. Se comprobaron los 8.190 píxeles de las posturas de espaldas del actor aislado. La verificación de la composición con los demás elementos se imputa a sus ubicaciones.
+
+### R175 · Detalles de la cueva
+
+[Los quince objetos](../tiempos_cuevas.py) dieron 142 órdenes de Mirar en 30 parejas. Hubo 138 al alcance y cuatro fuera. De las [4.225 posiciones](../distancia_cuevas.py), 1.089 están al alcance. [LS 210](../detalles_laberinto.py) dio los 25 pasos y la respuesta final. La rama 023E no se ejecuta en el dominio de los contadores de ese guion.
+
+### D006 y D007 · Guardián del puente
+
+El [comparador de la sala 57](../auditoria_comercio_puente.py) ejecuta las rutinas originales con el fondo real, el traje 20, la boca, el planificador y el texto simultáneos. Antes, 13 de los 18 primeros ciclos de boca diferían y faltaba un ciclo sin frase tras WaitForMessage. Después coinciden 29 intervalos y 65.802.240 índices de color, uno por píxel en 1.428 ciclos completos de la zona de juego. Se incluyen cuatro demoras, visitas, ofertas y rechazos. La medición excluye a Guybrush, el cursor, el panel, el dispositivo de audio y la presentación. El registro continuo de la partida queda en R139.
+
+### Repetición
+
+Estas sondas de C++ usan la raíz del proyecto y la carpeta de `recursos.hpp` en la ruta de cabeceras. Compilar con las mismas opciones que los ensayos del juego. `$bin` designa la carpeta de pruebas, `$recursos` la que contiene la cabecera.
+
+```powershell
+foreach ($s in "marcha_melee","contraste_comercio_seguimiento","muestras_cuevas","auditoria_comercio_puente") {
+    cl /nologo /std:c++20 /utf-8 /EHsc /bigobj /I. "/I$recursos" "research/$s.cpp" "/Fobuild/$s.obj" "/Febuild/$s.exe" /link /STACK:8388608
+}
+foreach ($s in "marcha_melee","ritmo_melee","contraste_duelos","retrato_melee","voces_melee") {
+    python -B "research/$s.py" build/marcha_melee.exe
+}
+foreach ($s in "reloj_tesoro","pala","agujero","saltos_tesoro") {
+    python -B "research/$s.py" "$bin/prueba_pueblo.exe"
+}
+python -B research/contraste_comercio_seguimiento.py build/contraste_comercio_seguimiento.exe
+python -B research/tiempos_cuevas.py build/muestras_cuevas.exe
+python -B research/distancia_cuevas.py
+python -B research/detalles_laberinto.py --check
+python -B research/auditoria_comercio_puente.py build/auditoria_comercio_puente.exe
+```
