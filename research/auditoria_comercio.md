@@ -78,6 +78,23 @@ El [astillero](../game/rooms/astillero.hpp) guarda las referencias que no se ven
 
 **Coinciden las cuatro poses de salida de R141.** [Captura continua](auditoria_salida_tendero.py) frente a [composición de Isla](contraste_comercio_seguimiento.cpp). La muestra abarca tres salidas de espaldas, en las salas 218, 215 y 217. Las cuatro poses duran respectivamente 7/8/7/7, 7/7/7/7 y 7/6/7/7 cuadros de vídeo en la copia. Isla usa tres pasos de guion por pose. Se comparan las cajas alrededor del tendero sobre el fondo final, excluyendo las dos columnas de las luciérnagas. En la sala 215 dos refrescos parciales muestran solo píxeles de los dos cuadros contiguos. El detalle se conserva en `salidas_bosque.json`. En el resto del recorrido la traza conserva pose, orientación y caja, y el cotejo automático se centra en posiciones estables.
 
+**Corregida la pose al abrir el paso en R143.** [Lectura de la copia](auditoria_cartel_bosque.py) frente al [dibujo de Isla](auditoria_cartel_bosque.cpp). Al reanudar SC 64, los pasos 67 y 68 ya tenían una ruta asignada y mostraban una pose de marcha hacia la derecha con los pies quietos. En la copia el actor conserva la pose 3 hasta que gira y avanza. Se mantienen los tres pasos de espera antes de la primera zancada. La prueba falla sobre el código anterior por una imagen de más en el paso 67, con 811 píxeles distintos. [La prueba de pueblo](../tests/pueblo.cpp) comprueba el dibujo del tendero de 66 a 69 con y sin música previa.
+
+Coinciden los 105.984 píxeles de nueve recortes completos de 184 × 64, con origen (128,64), en los pasos 0, 18, 66, 69, 72, 75, 78, 81 y 84. Cambian 278 píxeles en el giro del cartel y 1.276 en la apertura del puente. Los siete primeros recortes coinciden sin luces añadidas. Para los dos últimos se superponen las dos luces de cinco píxeles en las posiciones de los actores 3 y 4, comprobando sus colores. El resultado `cartel_barranco.json` registra los cuadros de vídeo y la tinta de cada luz admitida. Este contraste de poses y objetos no mide si la secuencia aleatoria de las luciérnagas coincide. Tampoco equipara el cuadro de escritura del estado lógico 502 con el de aparición del puente en vídeo. La lectura directa de 502 captó la apertura en 114.570, un cuadro antes que la traza de guiones, y la imagen del paso libre en 114.607.
+
+**Corregidas las oclusiones de la marcha en R141.** [Lectura de los seis claros](auditoria_marcha_bosque.py) frente al [actor con los objetos de LF 58](auditoria_marcha_bosque.cpp). La clase 150 permite marchar fuera del mapa, pero el tendero conserva el plano 1. Al ignorarlo, se superponía a la vegetación y al extremo derecho del decorado. Frente a la versión anterior se corrigen 22 píxeles en 218, 537 en 203 y 632 en 202. La [regresión de pueblo](../tests/pueblo.cpp) comprueba el cruce en (145,88).
+
+| Claro | Avances de SC 64 | Destino de los pies | Poses de marcha cotejadas | Píxeles en sus cajas |
+|---|---:|---|---:|---:|
+| 218 | 10 | 154,74 | 9 | 11.756 |
+| 215 | 4 | 257,78 | 3 | 3.941 |
+| 203 | 7 | 338,111 | 6 | 4.663 |
+| 202 | 10 | 338,111 | 8 | 8.283 |
+| 205 | 9 | −20,110 | 7 | 6.627 |
+| 217 | 5 | 154,74 | 4 | 5.159 |
+
+La [traza de marcha](auditoria_seguimiento.py) cubre los 45 avances, incluidas las coordenadas fuera del encuadre. El contraste de vídeo registra en `marcha_bosque.json` los cuadros con coincidencia íntegra de 37 recortes y 40.429 píxeles. La caja se calcula antes de aplicar la máscara, por lo que también se contrasta el fondo cuando llega a tapar al personaje entero. Las tres salidas de espaldas se comprueban por separado y las posiciones fuera de pantalla sin ningún píxel visible no se cuentan como imágenes. En 202 se aparta el cursor al inventario después de pulsar la salida, sin cambiar el tiempo de llegada.
+
 ## R149 · Cámara
 
 **Coincide durante la marcha.** [Traza de la partida](auditoria_seguimiento.py) frente a [seguimiento de cámara de Isla](../tests/seguimiento.cpp). Coinciden borde y estado en 318 transiciones estables de seguimiento a Guybrush, 204 en la sala 33, 22 en la 34, 79 en la 35 y 13 en la 61. Se excluyen cuadros de escritura parcial, saltos de más de ocho píxeles y modos distintos del seguimiento. Las restricciones y cortes de otras salas conservan el [alcance anterior](fidelidad/cierre-comercio.md#r149).
@@ -131,6 +148,10 @@ python -B -X utf8 research/auditoria_comercio_limas.py build/ventas.exe
 python -B -X utf8 research/auditoria_seguimiento.py build/pueblo.exe build/seguimiento.exe
 cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /Od /I. /Ibuild/win research/contraste_comercio_seguimiento.cpp /Fobuild/poses.obj /Febuild/poses.exe /link /STACK:33554432
 python -B -X utf8 research/auditoria_salida_tendero.py build/poses.exe
+cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /Od /I. /Ibuild/win research/auditoria_cartel_bosque.cpp /Fobuild/cartel.obj /Febuild/cartel.exe /link /STACK:33554432
+python -B -X utf8 research/auditoria_cartel_bosque.py build/cartel.exe
+cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /Od /I. /Ibuild/win research/auditoria_marcha_bosque.cpp /Fobuild/marcha_bosque.obj /Febuild/marcha_bosque.exe /link /STACK:33554432
+python -B -X utf8 research/auditoria_marcha_bosque.py build/marcha_bosque.exe
 python -B -X utf8 research/auditoria_comercio_puente.py build/puente.exe
 python -B -X utf8 research/auditoria_avisos.py build/puente.exe
 python -B -X utf8 research/auditoria_tripulacion.py

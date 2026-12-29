@@ -48,9 +48,12 @@ void lookoutTurn(){
         game->step();
         CHECK((game->hero.pos==Point{154,106}));
         CHECK(game->hero.facing==(tick<3?Right:tick<6?Front:Left));
-        CHECK(bool(game->pending)==(tick<9));
-        CHECK(game->talk.pages.empty()==(tick<9));
+        CHECK(game->pending&&game->talk.pages.empty());
     }
+    CHECK(!game->lookoutMoving());
+    // SC 2 observa el final de la acción en su siguiente consulta.
+    game->step();
+    CHECK(!game->pending&&!game->talk.pages.empty());
     finishReply(*game);
     game->hero.facing=Right;
     game->click({110,164});
@@ -837,6 +840,25 @@ static void lookoutEntrance(bool map,bool trace){
     if(trace)std::cout<<'\n';
     CHECK(cycles==(map?32:30));
     CHECK((game->hero.pos==(map?Point{242,134}:Point{244,106})));
+    if(trace)return;
+    const auto entry=saveGame(*game);
+    for(int id:{494,496,498}){
+        auto visit=loadGame(entry);
+        CHECK(visit);
+        if(id==498)visit->click({111,165});
+        visit->click(id==494?Point{247,131}:id==496?Point{313,90}:Point{103,83});
+        const int steps=id==494?(map?17:30):id==496?(map?32:19):(map?19:11);
+        for(int i=0;i<isla::ScriptClock::cycles(steps);++i){
+            visit->step();
+            CHECK(visit->location==Location::Lookout&&visit->talk.pages.empty());
+        }
+        CHECK(!visit->lookoutMoving());
+        CHECK((visit->hero.pos==(id==494?Point{256,166}:id==496?Point{312,73}:Point{154,106})));
+        visit->step();
+        if(id==498){
+            CHECK(!visit->talk.pages.empty()&&visit->talk.pages.current().voice==Voice::Player);
+        }else CHECK(visit->location==(id==494?Location::Dock:Location::Island));
+    }
 }
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--cocinero"){testCookClock(true);return 0;}

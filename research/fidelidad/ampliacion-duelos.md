@@ -133,3 +133,14 @@ Para repetirlo, desde la partida VGA tras las compras, pasar el peaje con el are
 Para las capas, leer las apariciones de los actores 1 y 3 en la tabla DS 6910h con paso de 130 bytes y consultar su trazado con [capas_marcha.py](../capas_marcha.py). Quedan cuatro capas activas en el traje 44 y nueve en el 107. La acción 16 llega al séptimo cuadro. La 15 termina de mover dos capas durante la primera frase. Las acciones 4 y 5 de la boca conservan las demás.
 
 Las huellas SHA-256 usan las primeras 144 filas en orden de barrido. Cada píxel ocupa cuatro bytes little endian con valor `(R6 << 12) | (G6 << 6) | B6`, donde cada canal RGB de ocho bits se desplaza dos posiciones a la derecha. Para verificarlo en el motor, ejecutar [tests/pueblo.cpp](../../tests/pueblo.cpp). La prueba `checkLastPose` evalúa las dos vistas con FNV-1a de 64 bits, una operación por píxel con el mismo valor, y exige `15067056881176781286`. El panel de opciones y el tiempo de espera del jugador quedan fuera de esta medida.
+
+## Puente, gimnasio y tesoro
+
+La [sonda](../recorrido_vga_pasajes.py) compara el [motor](../recorrido_vga_pasajes.cpp) con la partida local. Pasaron 172 comprobaciones, entre ellas 143 órdenes, 20 vistas y seis ciclos. Se corrigieron la entrada 593 del gimnasio (D138), la selección del segundo objeto sobre la X y los rechazos (D139), la máscara del guardián (D141) y el ritmo del puro (D142). Véanse las [regresiones](../../tests/pueblo.cpp) y los [datos de referencia](../recorrido_vga_pasajes.json).
+
+El primer comando vuelve a medir la copia local. El segundo contrasta el ejecutable con las medidas guardadas.
+
+```text
+python -B -X utf8 research/recorrido_vga_pasajes.py build/ps47.exe --partida build/partidas/H-CMO-continua-f --salida build/pasajes47.json
+python -B -X utf8 research/recorrido_vga_pasajes.py build/ps47.exe --repetir research/recorrido_vga_pasajes.json
+```

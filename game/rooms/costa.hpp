@@ -334,7 +334,8 @@ class Coast : public Mirador {
             case 724:narrate(legend);narrate(reminder);break;
             case 725:narrate(plaque);break;
             case 726:narrate(cross);break;
-        }else if(woods::contains(here))reject(verb);
+            default:if(location==Location::Treasure)reject(verb);break;
+        }else if(woods::contains(here)||location==Location::Treasure)reject(verb);
     }
     void visit(int id){
         switch(id){
@@ -349,7 +350,11 @@ class Coast : public Mirador {
             yard.enter(hero,barTalk.memory.allTrials(),purse,voodoo.chicken);break;
         case island::House:
             if(!toll.paid)enterBridge(false);
-            else arrive(Location::Gym,gym::approach593,{96,132});
+            else{
+                // OC 593. Al salir del mapa se fija el pie de la puerta, sin marcha.
+                arrive(Location::Gym,gym::approach593,gym::approach593,593);
+                hero.facing=Back;
+            }
             break;
         case island::HiddenTrail:housePath.begin(hero,island::HousePath::ToHouse);break;
         case island::Fork:enterForest(218,668);break;
@@ -1584,8 +1589,29 @@ class Coast : public Mirador {
         applyCargoRow(row,secondary);
         updateCargo(before);
     }
+    bool offeringDocument()const{
+        return actions.selected==Verb::Give&&(food.selected==449||food.selected==91);
+    }
+    // OC 449 declara 90 -> Mirar. OC 91 solo admite Usar y Mirar.
+    // Con Hablar a, SC 4 conserva el verbo incluso con el botón derecho.
+    bool documentOrder(int id,bool secondary){
+        if(offeringDocument()){
+            if(id==food.selected)clearSentence();
+            else reject(Verb::Give);
+            return true;
+        }
+        if(id!=449&&id!=91)return false;
+        auto verb=actions.selected;
+        if(secondary&&id==449&&verb!=Verb::Talk)verb=Verb::Look;
+        if(verb==Verb::Look||verb==Verb::Use)return false;
+        if(verb==Verb::Walk&&!cargoList&&!townList)return false;
+        if(verb==Verb::Give)food.selected=id;
+        else reject(verb);
+        return true;
+    }
     void applyCargoRow(int row,bool secondary){
         if(cargo()[row].empty())return;
+        if(documentOrder(cargoId(row),secondary))return;
         if(!secondary&&actions.selected==Verb::Use&&food.selected==951&&looseSupply(951)){
             clearSentence();narrateShip("refuseBurn");return;
         }
@@ -1722,8 +1748,8 @@ class Coast : public Mirador {
         }
         if(aboard())return supplies.hit(room(),{p.x+screen.camera,p.y},cabin.pen,cabin.ink);
         if(location==Location::Bridge){
-            if(!toll.paid&&p.x>=132&&p.y<=119)return bridge::scene.find({130,95});
             auto obj=bridge::scene.find(p);
+            if(!obj&&!toll.paid&&p.x>=132&&p.y<=119)return bridge::scene.find({130,95});
             if(obj&&obj->id==637&&toll.paid)return nullptr;
             return obj;
         }
@@ -2226,10 +2252,11 @@ class Coast : public Mirador {
             else if(!toll.paid&&(object.id==637||object.id==636)){
                 // LS 202 conserva Usar para el repelente. Dar sigue siendo
                 // un intento de pago, igual que Usar con el resto de objetos.
+                if(verb==Give&&food.usingItem==637)return;
                 if(verb==Use&&food.usingItem==889)toll.useRepellent();
                 else if(verb==Use||(verb==Give&&food.usingItem>=0))toll.give(food.usingItem,food);
                 else toll.begin();
-            }
+            }else reject(verb);
             return;
         }
         if(location==Location::GymInside){
@@ -2246,11 +2273,10 @@ class Coast : public Mirador {
                 training.topics|=gym::Training::signRead;
                 for(auto& text:gym::lines.at(gym::Cue::sign))message(text);
             }else if(object.id==592&&verb==Open){
-                hero.facing=Right;training.begin();
-            }else if(object.id==592&&verb==Close){
-                // OC 592 sugiere Cerrar pero no lo implementa. SC 2 deriva a SC 3.
-                reject(verb);
-            }
+                // El protagonista mira la puerta durante el aviso y los golpes.
+                // LS 200 lo vuelve a orientar al apartarse.
+                training.begin();
+            }else reject(verb);
             return;
         }
         if(location==Location::Store||location==Location::HighStreet){shopAction(object.id,verb);return;}
@@ -2606,15 +2632,46 @@ class Coast : public Mirador {
         return true;
     }
     OrderHistory forwardedOrders;
+    Point plaqueApproach(Point p)const{
+        // La placa está en el borde oblicuo de la zona 3. La orden y
+        // el comienzo de la marcha proyectan (435,103) a 433 y luego a 432.
+        auto target=walkTarget(room().map,p);
+        return walkTarget(room().map,target.point,target.area).point;
+    }
+    bool sceneItem(int id)const{
+        return (location==Location::Treasure&&id>=724&&id<=727)
+            ||(location==Location::Gym&&id>=592&&id<=595)
+            ||(location==Location::Bridge&&(id==635||id==637));
+    }
     void useTownItem(Point p,bool secondary){
         forwardedOrders.cancel();
         const int first=originalItem(selectedItem());
+        if(!secondary&&sceneItem(first)){
+            for(const auto& item:townPage(estateState.showLoot,showMugs,showStan)){
+                if(!item.contains(p))continue;
+                for(const auto& object:room().objects)if(object.id==first){
+                    actions.issued=commandTitle();
+                    pending=&object;
+                    pendingAction=actions.selected;
+                    usingSpade=pendingAction==Verb::Use&&item.id==410;
+                    food.usingItem=pendingAction==Verb::Give?first:item.id;
+                    food.selected=-1;spadeSelected=false;
+                    actions.selected=Verb::Walk;
+                    auto goal=object.approach;
+                    if(first==725)goal=plaqueApproach(goal);
+                    hero.walk(room().map,goal);
+                    return;
+                }
+            }
+            return;
+        }
         const bool combine=!secondary&&actions.selected==Verb::Use&&OrderHistory::forwardsUse(first);
-        if(!screen.lights||combine){
+        if(!screen.lights||combine||offeringDocument()){
             for(const auto& item:townPage(estateState.showLoot,showMugs,showStan)){
                 if(!item.contains(p))continue;
                 if(!screen.lights&&darkLook(secondary?Verb::Look:actions.selected))return;
                 const int second=originalItem(item.id);
+                if(offeringDocument()&&documentOrder(second,secondary))return;
                 if(combine&&forwardedOrders.mutualUse(first,second)){
                     if(!forwardedOrders.forwarding())reject(Verb::Use);
                     return;
@@ -2717,11 +2774,14 @@ class Coast : public Mirador {
                 if(secondary||actions.selected==Verb::Look){
                     examine(item);food.selected=-1;actions.selected=Verb::Walk;
                 }else if(estateState.combine(item,food,forest))actions.selected=Verb::Walk;
-                else{food.selected=item;actions.selected=Verb::Use;}
+                else{
+                    food.selected=item;
+                    if(location!=Location::Bridge||actions.selected!=Verb::Give)actions.selected=Verb::Use;
+                }
             }
         }
         else if(vendor.owns&&p.x>=255&&p.y>=153&&p.y<162){
-            if(!pending&&hero.path.empty()){
+            if(!documentOrder(449,secondary)&&!pending&&hero.path.empty()){
                 clearSentence();vendor.inspect(location,hero);
             }
         }
@@ -2900,6 +2960,11 @@ private:
                 if(hint)*hint=suggestedVerb(id);
                 if(hover!=first&&actions.selected!=Verb::Walk)name=hover->name;
             }
+        }
+        if(sceneItem(food.selected)){
+            for(const auto& obj:room().objects)if(obj.id==food.selected)
+                return actions.sentence(hover?name:std::u32string_view{},obj.name,
+                                        actions.selected==Verb::Give?U"a":U"con");
         }
         if(shipTarget(food.selected)){
             for(const auto& obj:room().objects)if(obj.id==food.selected)
@@ -3973,6 +4038,20 @@ public:
         }
         forwardedOrders.cancel();
         pending=hit(p);
+        if(pending&&!secondary&&(sceneItem(pending->id)||(location==Location::Bridge&&pending->id==636))){
+            // En el camino cortado no se puede ofrecer el arenque a la
+            // salida. Hay que apuntar al duende. Conservar la orden inicial.
+            if((actions.selected==Verb::Talk&&pending->id!=637)||
+               (pending->id==636&&!toll.paid&&(actions.selected==Verb::Give||actions.selected==Verb::Use))){
+                pending=nullptr;return;
+            }
+            // SC 4 admite los dos órdenes para Usar X con pala. Dar
+            // también espera el segundo objeto antes de acercarse.
+            if(sceneItem(pending->id)&&selectedItem()==-1&&
+               (actions.selected==Verb::Give||(actions.selected==Verb::Use&&pending->id==726))){
+                food.selected=pending->id;pending=nullptr;return;
+            }
+        }
         // En LF 58 Dar sin objeto y Hablar conservan la selección, sin caminar.
         if(woods::contains(int(location))&&pending&&!secondary&&
            (actions.selected==Verb::Talk||(actions.selected==Verb::Give&&selectedItem()==-1))){
@@ -3989,6 +4068,9 @@ public:
             // Sin destinatario SC 4 conserva el primer objeto y espera otro clic.
             pending=nullptr;
             return;
+        }
+        if(!secondary&&offeringDocument()&&(!pending||!commandTarget(pending->id,true))){
+            pending=nullptr;return;
         }
         if(pending&&!secondary)actions.issued=commandTitle();
         shipTargetFirst=false;
@@ -4136,6 +4218,8 @@ public:
         // El extremo inclinado de la cárcel usa la proyección entera de CE06.
         // OC 415 y 417 quedan un píxel por encima del destino al redondear.
         if(location==Location::Jail&&pending)walkGoal=walkTarget(room().map,walkGoal).point;
+        if(pending&&pending->id==725)walkGoal=plaqueApproach(walkGoal);
+        if(pending&&pending->id==636&&!toll.paid)walkGoal=bridge::approach637;
         // OC 323 entrega el acceso proyectado a la orden de marcha.
         if(location==Location::Bar&&pending&&pending->id==323)
             walkGoal=walkTarget(room().map,walkGoal).point;
@@ -4635,6 +4719,9 @@ public:
         if(location==Location::Bridge)toll.warningStep([&]{return town.random(4);});
         if(toll.active()){
             if(toll.step(hero))toMap({171,135});
+            else if(toll.menu==bridge::Toll::Menu::First&&hero.facing==Back&&
+                    !toll.pages.empty()&&toll.pages.current().text==bridge::lines.at(bridge::Cue::toll).front())
+                hero.facing=Right;
             return;
         }
         if(training.active()){training.step(hero,effects,purse);syncLessonRoom();return;}
@@ -4781,9 +4868,9 @@ public:
         // SC 2:02DE comprueba la llegada al comienzo del ciclo, antes del
         // avance de actores. Las salidas 666/668/669 no se disparan a mitad
         // del ciclo ni en el mismo paso que alcanza el último punto.
-        // SC 2 debe observar el fin de la marcha antes de iniciar LS 202.
-        const bool waitGuard=location==Location::Lookout&&pending&&pending->id==watchmanId&&
-            pendingAction==Verb::Talk&&lookoutMoving();
+        // En 38, SC 2 también espera a ver la llegada antes de iniciar
+        // las salidas 494 y 496 o de mirar y hablar con el vigía.
+        const bool waitLookout=location==Location::Lookout&&pending&&lookoutMoving();
         const bool waitExit=woods::contains(int(location))&&pending&&pendingAction==Verb::Walk
             &&pending->id>=666&&pending->id<=669
             &&(scriptPhase!=1||!hero.path.empty());
@@ -4825,7 +4912,7 @@ public:
         }
         if(talking&&!talk.active())guard.facing=Left;
         else if(talk.active())guard.facing=talk.facing();
-        if(!waitExit&&!waitGuard&&pending&&hero.path.empty()&&(location!=Location::Lookout||!lookoutMoving())
+        if(!waitExit&&!waitLookout&&pending&&hero.path.empty()&&(location!=Location::Lookout||!lookoutMoving())
            &&(location!=Location::Dock||!dockPath.moving(hero))){
             // SC 2 comprueba la clase 143 de la cacerola. OC 670 rechaza
             // la orden antes de llegar al caldero si el pétalo va primero.
@@ -5126,7 +5213,8 @@ public:
         else if(location==Location::EarlyChurch)landing.atlas.wedding.lights.draw(screen);
         else if(location==Location::Store)shop.draw(screen);
         else if(location==Location::Bridge&&(!toll.paid||toll.active()))
-            toll.drawGuard(screen);
+            // Al reaccionar, la capa 6 del traje 20 pasa tras la máscara 1.
+            toll.drawGuard(screen,1);
         int scale=current.actorScale(area,hero.pos.y);
         if(auto dialog=conversation();dialog&&dialog->speaking())egoTalking=dialog->pages.current().voice==Voice::Player;
         if(toll.visiblePage())egoTalking=toll.pages.current().voice==Voice::Player;

@@ -44,8 +44,12 @@
       "estado": "I"
     },
     "R199": {
-      "estado": "I",
-      "nota": "research/partida_web_guardado.md"
+      "estado": "C",
+      "original": "research/partida_web_salidas.py",
+      "motor": "research/partida_web_vigia.cpp",
+      "medida": "Entrada, mandos, saludo y carta. Se contrastaron además los 238 ciclos desde dos entradas y 64 del seguimiento hasta el mapa.",
+      "regresion": "tests/costa.cpp",
+      "nota": "research/partida_web_carta.md"
     },
     "R200": {
       "estado": "I",
@@ -146,12 +150,12 @@
       "nota": "research/fidelidad/partidas-vga.md#r115--excavación"
     },
     "R141": {
-      "estado": "I",
+      "estado": "C",
       "original": "research/contraste_comercio_seguimiento.py",
       "motor": "research/contraste_comercio_seguimiento.cpp",
-      "medida": "3 salidas y 8.190 píxeles de actor aislado",
+      "medida": "Tres salidas con 8.190 píxeles de actor aislado y 37 recortes de marcha en seis salas con 40.429 píxeles cotejados con la vegetación.",
       "regresion": "tests/pueblo.cpp",
-      "nota": "research/fidelidad/partidas-vga.md#r141--salida-del-tendero"
+      "nota": "research/auditoria_comercio.md"
     },
     "R175": {
       "estado": "C",
@@ -360,7 +364,11 @@
       "nota": "research/auditoria_pueblo.md"
     },
     "L209": {
-      "estado": "I",
+      "estado": "C",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 209. Dos vistas, marcha, salidas, luces y órdenes de LF 58. Giro del cartel y puente en nueve recortes completos.",
+      "regresion": "tests/pueblo.cpp",
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "R143": {
@@ -696,11 +704,19 @@
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "L202": {
-      "estado": "I",
+      "estado": "C",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 202. Dos vistas, marcha, salidas, luces y órdenes de LF 58. El recorrido del tendero por seis salas suma 45 avances y 37 recortes visibles.",
+      "regresion": "tests/pueblo.cpp",
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "L203": {
-      "estado": "I",
+      "estado": "C",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 203. Dos vistas, marcha, salidas, luces y órdenes de LF 58. El recorrido del tendero por seis salas suma 45 avances y 37 recortes visibles.",
+      "regresion": "tests/pueblo.cpp",
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "L204": {
@@ -712,7 +728,11 @@
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "L205": {
-      "estado": "I",
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 205. Dos vistas, marcha, salidas, luces y órdenes de LF 58. El recorrido del tendero por seis salas suma 45 avances y 37 recortes visibles.",
+      "regresion": "tests/pueblo.cpp",
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "L206": {
@@ -772,7 +792,11 @@
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "L215": {
-      "estado": "I",
+      "estado": "C",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 215. Dos vistas, marcha, salidas, luces y órdenes de LF 58. El recorrido del tendero por seis salas suma 45 avances y 37 recortes visibles.",
+      "regresion": "tests/pueblo.cpp",
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "L216": {
@@ -784,11 +808,19 @@
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "L217": {
-      "estado": "I",
+      "estado": "V",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 217. Dos vistas, marcha, salidas, luces y órdenes de LF 58. El recorrido del tendero por seis salas suma 45 avances y 37 recortes visibles.",
+      "regresion": "tests/pueblo.cpp",
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "L218": {
-      "estado": "I",
+      "estado": "C",
+      "original": "research/recorrido_vga_bosque.py",
+      "motor": "research/recorrido_vga_bosque.cpp",
+      "medida": "Sala 218. Dos vistas, marcha, salidas, luces y órdenes de LF 58. El recorrido del tendero por seis salas suma 45 avances y 37 recortes visibles.",
+      "regresion": "tests/pueblo.cpp",
       "nota": "research/fidelidad/bosque-vga.md"
     },
     "L219": {
@@ -2149,8 +2181,10 @@
         "L209",
         "R143"
       ],
-      "estado": "D",
-      "observacion": "Al alejarse del cartel del bosque, el tendero muestra una pose de marcha dos pasos antes de tiempo. En el paso 67 cambian 811 píxeles."
+      "estado": "C",
+      "observacion": "Al alejarse del cartel del bosque, el tendero muestra una pose de marcha dos pasos antes de tiempo. En el paso 67 cambian 811 píxeles.",
+      "comparacion": "research/auditoria_cartel_bosque.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D135": {
       "casos": [
@@ -2176,22 +2210,28 @@
         "L38",
         "R113"
       ],
-      "estado": "D",
-      "observacion": "Siguiendo al tendero, Isla entra al mapa en el ciclo 64 y la copia aún presenta al protagonista en (312,73)."
+      "estado": "C",
+      "observacion": "Siguiendo al tendero, Isla entra al mapa en el ciclo 64 y la copia aún presenta al protagonista en (312,73).",
+      "comparacion": "research/partida_web_salidas.py",
+      "regresion": "tests/costa.cpp"
     },
     "D138": {
       "casos": [
         "L43"
       ],
-      "estado": "D",
-      "observacion": "La llegada por el acceso 593 coloca al protagonista en (96,132) en vez de (92,143)."
+      "estado": "C",
+      "observacion": "La llegada por el acceso 593 coloca al protagonista en (96,132) en vez de (92,143).",
+      "comparacion": "research/recorrido_vga_pasajes.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D139": {
       "casos": [
         "L64"
       ],
-      "estado": "D",
-      "observacion": "Al usar la X antes de seleccionar objeto, el original espera un segundo objeto y admite la pala. Faltan las respuestas a órdenes rechazadas."
+      "estado": "C",
+      "observacion": "Al usar la X antes de seleccionar objeto, el original espera un segundo objeto y admite la pala. Faltan las respuestas a órdenes rechazadas.",
+      "comparacion": "research/recorrido_vga_pasajes.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D140": {
       "casos": [
@@ -2201,22 +2241,28 @@
         "L19",
         "L48"
       ],
-      "estado": "D",
-      "observacion": "En el mapa y la receta, Dar espera destinatario en la copia y otros ocho verbos muestran un rechazo. El motor abre ambos documentos."
+      "estado": "C",
+      "observacion": "En el mapa y la receta, Dar espera destinatario en la copia y otros ocho verbos muestran un rechazo. El motor abre ambos documentos.",
+      "comparacion": "research/auditoria_mar_documentos.py",
+      "regresion": "tests/sopa.cpp"
     },
     "D141": {
       "casos": [
         "L57"
       ],
-      "estado": "D",
-      "observacion": "La acción 10 del guardián del puente ignora 42 píxeles de máscara de primer plano."
+      "estado": "C",
+      "observacion": "La acción 10 del guardián del puente ignora 42 píxeles de máscara de primer plano.",
+      "comparacion": "research/recorrido_vga_pasajes.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D142": {
       "casos": [
         "L43"
       ],
-      "estado": "D",
-      "observacion": "El ciclo de once celdas del puro consume 55 pasos en el motor y alrededor de 33 en la copia."
+      "estado": "C",
+      "observacion": "El ciclo de once celdas del puro consume 55 pasos en el motor y alrededor de 33 en la copia.",
+      "comparacion": "research/recorrido_vga_pasajes.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D143": {
       "casos": [
@@ -2295,8 +2341,10 @@
         "L203",
         "L202"
       ],
-      "estado": "D",
-      "observacion": "Al seguir al tendero, su traje tapa 22, 537 y 632 píxeles de vegetación respectivamente. La copia respeta la máscara 1."
+      "estado": "C",
+      "observacion": "Al seguir al tendero, su traje tapa 22, 537 y 632 píxeles de vegetación respectivamente. La copia respeta la máscara 1.",
+      "comparacion": "research/auditoria_marcha_bosque.py",
+      "regresion": "tests/pueblo.cpp"
     }
   },
   "internas": {}

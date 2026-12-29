@@ -31,18 +31,27 @@ int main(int argc,char** argv){
 #ifdef _WIN32
     _setmode(_fileno(stdout),_O_BINARY);
 #endif
-    if(argc!=4)return 1;
+    if(argc!=4&&argc!=5)return 1;
     const std::string_view route=argv[1];
     const int count=std::atoi(argv[2]),phase=std::atoi(argv[3]);
+    const bool guide=route=="guia";
+    const bool explore=route.starts_with("muelle_")||route.starts_with("mapa_");
+    if(guide!=(argc==5))return 1;
+    const int move=guide?std::atoi(argv[4]):-1;
     const bool absent=route=="vacio"||route=="nadie";
     const bool trials=absent||route=="carta"||route=="pregunta"||route=="respuesta";
-    const bool map=trials||route=="mapa";
+    const bool map=trials||route=="mapa"||route.starts_with("mapa_");
     auto game=debug::create(debug::destinations[map?debug::Map:debug::DockStart]);
     if(!game)return 2;
     auto& g=*game;
     if(trials){
         debug::trials(g);
         g.plunge.hasLetter=!absent;
+    }
+    if(guide){
+        g.trail.start();
+        while(g.trail.room()!=85)g.trail.nextLeg();
+        g.trail.music=true;
     }
     g.screen.camera=0;
     g.hero.pos=map?island::approach868:Point{9,76};
@@ -51,7 +60,14 @@ int main(int argc,char** argv){
     for(int t=0;t<180&&g.location!=Location::Lookout;++t)g.step();
     if(g.location!=Location::Lookout)return 3;
     cycles(g);
-    if(trials&&route!="vacio"&&route!="carta"){
+    if(explore){
+        cycles(g,41);
+        if(route.ends_with("_mirar")){
+            g.click({111,165});
+            g.click({103,83});
+        }else g.click(route.ends_with("_escaleras")?Point{247,131}:Point{313,90});
+        cycles(g);
+    }else if(trials&&route!="vacio"&&route!="carta"){
         cycles(g,41);
         g.click({103,83},true);
         cycles(g);
@@ -62,7 +78,7 @@ int main(int argc,char** argv){
             g.click({103,83},true);
             cycles(g);
         }
-    }else if(!map&&route!="muelle"){
+    }else if(!map&&route!="muelle"&&!guide){
         cycles(g,41);
         g.click({103,83},true);
         cycles(g);
@@ -75,7 +91,9 @@ int main(int argc,char** argv){
         }
     }
     for(int i=0;i<count;++i){
+        if(guide&&(g.trail.room()!=85||g.music()!=&trailMusic))return 6;
         emit(g,i,phase);
+        if(i+1==move)g.click({313,90});
         cycles(g);
     }
 }

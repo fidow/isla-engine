@@ -110,13 +110,21 @@ struct Trail {
         }else{
             auto& area=scene.map.areas.at(legacy?nearest(scene.map,guide.pos).area:movement.area(guide,scene));
             int scale=direct()&&!legacy?255:scene.actorScale(area,guide.pos.y);
-            int depth=direct()&&!legacy?0:area.depth;
+            // La clase 150 permite caminar fuera del mapa, pero el actor 11
+            // sigue detrás del primer plano de los objetos de LF 58.
+            int depth=direct()&&!legacy?1:area.depth;
             if(departing){
                 // Acción 2 de marcha y capa 6 del traje 28, fotogramas 101–104.
                 Actor leaving=guide;
                 leaving.pose=2;
                 leaving.tick=((departing-1)/(legacy?2:3))*5;
                 leaving.render(screen,0,scale,depth,false,nullptr,6);
+            }else if(crossing&&!legacy&&steps>0&&steps<isla::ScriptClock::cycles(1)){
+                // Al abrir 502, SC 64 espera la primera zancada para dejar
+                // la pose 3. La nueva ruta existe mientras aún mira al cartel.
+                Actor waiting=guide;
+                waiting.path.clear();
+                waiting.render(screen,0,scale,depth);
             }else guide.render(screen,0,scale,depth);
         }
     }

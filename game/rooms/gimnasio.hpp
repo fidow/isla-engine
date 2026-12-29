@@ -502,7 +502,12 @@ struct Training {
                 if(outsideTicks<cycle)screen.tile(door,{120,56},0);
             }else if(!trained&&menu!=Menu::Knocking&&menu!=Menu::StepAside){
                 screen.tile(door,{120,56},0);
-                coach.render(screen,0,127,false,talking&&!player);
+                // El puro del traje 22 avanza una celda por ciclo de guion.
+                auto doorway=coach;
+                doorway.tick=5*(coach.tick/cycle);
+                if(menu!=Menu::Opening&&menu!=Menu::Closing)
+                    doorway.pose=talking&&!player?4:5;
+                doorway.render(screen,0,127,false);
             }
             if(menu==Menu::Knocking&&knockTick){
                 visitor.pose=strikeAt(knockTick)||strikeAt(knockTick-1)||strikeAt(knockTick-2)?10:3;

@@ -39,6 +39,8 @@ Coinciden 24 rutas, 1.875 muestras de estados y capas, 66 menús con 104.559 pí
 
 [El acceso](../game/rooms/costa.hpp) proyecta dos veces la posición de la puerta, conserva la marcha de las zonas y espera al último destino señalado. Durante la carga de LF 19 se leyeron en el mismo ciclo el punto anterior, uno intermedio y el nuevo. Se compara la lectura en la que SC 4 ya ha limpiado el objeto de la orden. En los demás ciclos se toma la muestra más frecuente. Los estados de memoria de la copia incluyen la postura y el contador de frase. La prueba cruzada compara la presencia del texto, sin afirmar identidad de cada gesto.
 
+**Prueba web.** [La travesía en Chromium](../tests/viaje.py) reconoce el primer cuadro de LF 7 por el regreso del panel. Mirar se ignora en ese cuadro y se acepta un ciclo después. La prueba coteja los píxeles de la frase «Estoy perdido.» en (160,60), su ausencia en los ciclos 18 y 37, su presencia en 19 y 36 pese a pulsar Escape y la posición (160,140) al guardar en 37.
+
 ## R45 y R71 · Guiones simultáneos
 
 **Coincide.** En la misma [sonda de cubierta](auditoria_mar.py), las órdenes de OC 260 y 264 reservan LS 251 con marca F. EN 19 reserva LS 205 sin ella. En las ocho combinaciones de esas dos órdenes y los cuatro modos de SC 18, los estados de las ranuras pasan a 1 y 129. La mecha sigue avanzando. Su demora final de 120 deja la ranura lista al ciclo 21. El contador de reposo conserva las 180 unidades hasta SC 19 y después necesita 31 ciclos. [La prueba nativa](../tests/sopa.cpp) abre el menú con la mecha encendida y comprueba el disparo en vacío y la pausa de LS 205. [El avistamiento](../game/puzzles/sopa.hpp) deja la tripulación en reposo durante la escena de modo 1.
@@ -153,6 +155,12 @@ En la compilación web de la auditoría, [la alarma](../tests/alarma.py) mostró
 
 **Limitación.** En la [matriz preparada](fidelidad/cierre-mar.md#r63), 60 de 240 distribuciones de ranuras permitían el orden inverso. En estas seis partidas no se alcanzó ninguna. Los fotogramas de coexistencia de dos guiones no equivalen a los 141 pasos de la animación.
 
+### Órdenes sobre el mapa y la receta
+
+**Corregido.** [La sonda de los documentos](auditoria_mar_documentos.py) vuelve a la misma fila visible antes de cada orden de teclado o ratón en la copia íntegra. [La prueba nativa](../tests/sopa.cpp) reproduce las órdenes con el inventario de seis filas. Coinciden sala resultante, verbo, objeto seleccionado y texto en **273 de 273** casos. El mapa 449 se ensayó en LF 7, 14, 19 y 48. El papel 91, en las tres primeras. Cada combinación incluye los doce verbos por teclado y con ambos botones, más tres destinos de Dar.
+
+[OC 449](../src/salas/DISK_0002/LE/LF_0035/RO/OC_0449.sc) da prioridad a Mirar con el botón derecho salvo al Hablar. [OC 91](../src/salas/DISK_0005/LE/LF_0007/RO/OC_0091.sc) mantiene el verbo elegido. En ambos documentos, ocho verbos provocan cuatro respuestas de rechazo y Dar espera al destinatario. Al señalar el fondo se mantiene Dar. Al repetir el objeto se anula y otro objeto de la lista da la respuesta genérica. Se registraron 43 aperturas de LF 63 y 18 de LF 84. En la cocina, Usar el mapa prepara una combinación. En la costa, leerlo da la respuesta específica de la zona.
+
 ## R71 y R149 · Mecha, disparo y cable
 
 **Medición directa.** [La sonda de efectos](auditoria_mar_efectos.py) inicia cuatro procesos independientes. En la copia en ejecución registra cambios de actividad y PCM a 48 kHz. En Isla mide cada efecto aislado con la [sonda de sonido](auditoria_sonido.cpp). Los niveles de la tabla son los de Isla menos los del núcleo, en dB. Con varias activaciones se usa la mediana de la copia.
@@ -169,6 +177,8 @@ En la compilación web de la auditoría, [la alarma](../tests/alarma.py) mostró
 | 29 al viajar | 1 | −1,473 | −0,762 |
 
 **Corregido en parte.** Antes del ajuste del sintetizador, en vacío el pico de 30 quedaba 7,203 dB por debajo. El de 10 en la ida quedaba 2,210 dB por encima. El cambio en la forma de onda y la separación de 192 muestras entre voces de 10 redujeron esas diferencias. La activación de 12 se observó solo en la ida. En 29 aún entra señal del efecto anterior. Estos intervalos no aíslan el timbre de cada operador ni miden la latencia física de salida.
+
+**Coincide la decisión sobre la mecha.** [La comprobación por grupos de audio en tres rutas](auditoria_sonido_mezcla.md#r71) acota el solape de los efectos 29 y 30. Con Guybrush dentro, dura entre 584,98 y 599,27 ms en la copia y 600 ms en Isla. Sin pasajero no hay solape audible. En la copia, 30 se detiene entre 57,06 y 71,33 ms antes de que suene 29. En Isla ambas órdenes se emiten en el mismo paso. Esa diferencia de entrega sigue medida por separado.
 
 Para 28, [la mezcla en partida](auditoria_sonido.md#mezcla-en-partida) y [los datos de la ruta](auditoria_sonido_partida.json) registran señal sobre el umbral RMS 0,0003 de +120 a +3.153,3 ms y, en Isla aislado, de +6,7 a +3.026,7 ms respecto a la activación. La diferencia de anchura es 13,3 ms. La marca de 115 llega 699,1 ms después del fin de la de 28. SC 105 consulta la actividad del controlador, independientemente de ese umbral.
 
@@ -194,6 +204,8 @@ Se compararon [las salidas de Isla](auditoria_mar_vuelo.cpp) y de la copia en **
 | 416 | Vuelve el control con Guybrush enterrado y LS 201 como guion de entrada. |
 
 [La escena de llegada](../game/cinematics/playa.hpp) usaba trayectos rectos sin proyectar los pies sobre el suelo. Devolvía el control al cabo de 1.057 pasos. Ahora tarda 1.248, con tres pasos por ciclo de guion. Desde la marca `playa_herman` se comparó la primera intervención sin entrada y con clic izquierdo o derecho en (124,67). Las tres duraron 222 unidades de la variable 11. Escape omitió la intervención. Una vez pulsado (160,100) para levantarse, LS 201 requirió 20 ciclos hasta los verbos normales. Pulsar Escape durante esa maniobra dejó en marcha la postura 7. [La regresión nativa](../tests/debug.cpp) verifica la marcha, los gestos, los dos botones, los 416 ciclos de encuentro y la incorporación.
+
+**Prueba web.** [La llegada en Chromium](../tests/llegada_playa.py) verifica la tinta y el contorno de las cinco llamadas y las siete páginas de saludo. Comprueba los clics antes y después de devolver el control en el ciclo 416 y que Mirar se acepta cuando reaparecen los verbos veinte ciclos después del clic.
 
 ## R167 · Descenso y órdenes en los postes
 
@@ -231,6 +243,7 @@ python -B -X utf8 research/auditoria_mar_pasos.py --salida build/partidas --exe 
 python -B -X utf8 research/auditoria_mar_alarma.py --salida build/partidas --exe build/auditoria_mar_alarma.exe
 python -B -X utf8 research/auditoria_mar_vuelo.py --salida build/partidas --exe build/auditoria_mar_vuelo.exe
 python -B -X utf8 research/auditoria_mar_camarote.py --salida build/partidas --exe "$generados/Release/prueba_sopa.exe"
+python -B -X utf8 research/auditoria_mar_documentos.py --salida build/partidas --exe "$generados/Release/prueba_sopa.exe"
 python -B -X utf8 research/auditoria_mar_perfiles.py build/partidas --exe build/auditoria_mar.exe
 python -B -X utf8 research/auditoria_mar_efectos.py build/partidas build/sonido.exe
 ```

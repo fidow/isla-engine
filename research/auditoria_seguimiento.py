@@ -16,7 +16,7 @@ from ruta_vga_otis import muelle, mapa, sala
 from ruta_vga_pueblo import _viajar
 
 
-def seguir(g):
+def seguir(g, retirar_cursor=False):
     g.key("1", after=320)
     g.wait(lambda: g.control[1] and any(s[3] == 64 for s in g.slots()), 9500, 7).step(85)
     if g.b(0x456a+447) == 15:
@@ -32,7 +32,13 @@ def seguir(g):
     g.step(510)
     for x, y, destino in ((144, 40, 215), (256, 40, 203), (308, 72, 202),
                           (308, 72, 205), (8, 72, 217), (144, 40, 209), (308, 72, 61)):
-        g.click(x, y, after=900 if destino == 209 else 815)
+        if retirar_cursor and destino == 202:
+            # La flecha en (308,72) ocultaría la tercera zancada del tendero.
+            g.click(x, y, after=70)
+            fin = g.frame + 815 - 70
+            g.move(30, 194).step(fin - g.frame)
+        else:
+            g.click(x, y, after=900 if destino == 209 else 815)
         sala(g, destino)
     g.wait(lambda: g.room == 61 and g.control[1]
            and not any(s[3] in (64, 121) for s in g.slots()), 25000, 7).step(120)

@@ -3257,6 +3257,21 @@ static void checkForestOrders(const Coast& base){
         CHECK(!scene.pending&&scene.hero.path.empty()&&!scene.signTicks);
     };
     {
+        // 218. La primera zancada del tendero pasa detrás del objeto de la
+        // izquierda. La marcha fuera de las cajas conserva el primer plano.
+        auto scene=branch();
+        scene->draw();
+        auto before=scene->screen.pixels;
+        auto& guide=scene->trail;
+        guide.start();
+        while(guide.room()!=218)guide.nextLeg();
+        for(int i=0;i<3;++i)guide.step(218,scene->forest);
+        CHECK((guide.guide.pos==Point{154,91}));
+        scene->draw();
+        CHECK(scene->screen.pixels[88*320+145]==before[88*320+145]);
+        CHECK(scene->screen.pixels!=before);
+    }
+    {
         auto scene=branch();
         auto light=[&](Point p){
             auto& actor=scene->fireflies.insects[0];
@@ -3398,6 +3413,7 @@ static void checkRavineSign(const Coast& base){
             scene->click({o->origin.x+o->size.x/2,o->origin.y+o->size.y/2});
         }
         for(int i=0;i<200&&!scene->signTicks;++i)scene->step();
+        std::vector<Color> waiting;
         for(int i=0;i<=84;++i){
             if(i)scene->step();
             CHECK(scene->signTicks==84-i);
@@ -3413,6 +3429,13 @@ static void checkRavineSign(const Coast& base){
                 int elapsed=std::max(0,i-66);
                 CHECK(scene->trail.crossing&&scene->trail.steps==elapsed);
                 CHECK((scene->trail.guide.pos==Point{154,126-2*(elapsed/3)}));
+                if(i>=66&&i<=69){
+                    auto& screen=scene->screen;
+                    screen.pixels.fill(0);
+                    scene->trail.draw(screen,*findRoom(209,scene->forest),209);
+                    if(i==66)waiting.assign(screen.pixels.begin(),screen.pixels.end());
+                    else CHECK(std::equal(waiting.begin(),waiting.end(),screen.pixels.begin())==(i<69));
+                }
             }
         }
         auto restored=loadGame(saveGame(*scene));
@@ -4706,6 +4729,33 @@ int main(int argc,char** argv){
     trail(666,64);
     CHECK(game.entryObject==727&&game.hero.facing==Front);
     walk(300,110);
+    for(int id:{410,402}){
+        auto scene=loadGame(saveGame(game));
+        CHECK(scene);
+        auto& g=*scene;
+        g.key('u');
+        g.click({392-g.screen.camera,110});
+        for(int i=0;i<60;++i)g.step();
+        CHECK((g.actions.selected==Verb::Use&&g.food.selected==726&&g.hero.pos==Point{300,110}));
+        const int row=findTownRow(g,id);
+        CHECK(row>=0);
+        auto slot=g.inventorySlots().at(row);
+        g.click({slot.origin.x+3,slot.origin.y+4});
+        for(int i=0;i<180&&!g.excavation.active()&&g.talk.pages.empty();++i)g.step();
+        CHECK((g.hero.pos==Point{392,108}&&g.excavation.active()==(id==410)));
+        if(id==402){
+            CHECK(!g.talk.pages.empty());
+            CHECK(g.talk.pages.current().text==woods::lines.at(woods::Line::shovel).front());
+        }
+    }
+    {
+        auto scene=loadGame(saveGame(game));
+        CHECK(scene);
+        scene->key('p');scene->click({449-scene->screen.camera,69});
+        for(int i=0;i<180&&scene->talk.pages.empty();++i)scene->step();
+        CHECK((scene->hero.pos==Point{432,103}&&scene->hero.facing==Back));
+        CHECK(!scene->talk.pages.empty()&&scene->talk.pages.current().text==replies::lines.at("take").front());
+    }
     walk(392-game.screen.camera,110,true,100);
     CHECK(!game.talk.pages.empty());
     game.skip();
@@ -4742,6 +4792,25 @@ int main(int argc,char** argv){
     walk(271,104,false,640);
     CHECK(game.location==Bridge&&!game.toll.paid);
     save();
+    {
+        auto scene=loadGame(saveGame(game));
+        CHECK(scene);
+        auto fish=findTownRow(*scene,Kitchen::Fish);
+        CHECK(fish>=0);
+        auto slot=scene->inventorySlots().at(fish);
+        scene->key('g');scene->click({slot.origin.x+3,slot.origin.y+4});
+        CHECK(scene->actions.selected==Verb::Give&&scene->food.selected==Kitchen::Fish);
+        scene->click({211,60});
+        CHECK(scene->actions.selected==Verb::Give&&scene->food.selected==Kitchen::Fish&&!scene->pending);
+        scene->key('u');scene->click({211,60});
+        CHECK(scene->actions.selected==Verb::Use&&!scene->pending);
+        scene->key('w');scene->click({211,60});
+        for(int i=0;i<150&&!scene->toll.active();++i)scene->step();
+        CHECK((scene->hero.pos==Point{91,125}&&scene->hero.facing==Back));
+        CHECK(scene->toll.active()&&scene->toll.pages.current().text==bridge::lines.at(bridge::Cue::stop).front());
+        for(int i=0;i<60&&scene->hero.facing==Back;++i)scene->step();
+        CHECK(scene->hero.facing==Right&&scene->toll.pages.current().text==bridge::lines.at(bridge::Cue::toll).front());
+    }
     {
         auto data=saveGame(game);
         auto at=data.find(" @TROLL ");
@@ -4891,6 +4960,16 @@ int main(int argc,char** argv){
     save();
     walk(271,104,false,540);
     CHECK(game.location==Gym);
+    CHECK((game.entryObject==593&&game.hero.pos==Point{92,143}&&game.hero.facing==Back));
+    {
+        auto scene=loadGame(saveGame(game));
+        CHECK(scene);
+        scene->key('t');scene->click({135,73});
+        CHECK(scene->actions.selected==Verb::Talk&&!scene->pending);
+        scene->key('o');scene->click({135,73});
+        for(int i=0;i<140&&!scene->training.active();++i)scene->step();
+        CHECK(scene->training.active()&&scene->hero.facing==Back);
+    }
     walk(61,101,true,50);
     CHECK(!game.talk.pages.empty());game.skip();
     CHECK(game.training.topics&gym::Training::signRead);
@@ -7235,8 +7314,8 @@ int main(int argc,char** argv){
         auto stairs=loadGame(lookoutSave);
         CHECK(stairs);
         stairs->click({242,125});
-        // Los 30 ciclos de la escalera de LS 203 terminan en el paso 90.
-        for(int i=0;i<89;++i)stairs->step();
+        // Tras los 30 ciclos de marcha, SC 2 observa la llegada al iniciar el siguiente.
+        for(int i=0;i<90;++i)stairs->step();
         CHECK(!stairs->voyage.active());
         stairs->step();
         CHECK(stairs->voyage.active()&&saveGame(*stairs).empty());

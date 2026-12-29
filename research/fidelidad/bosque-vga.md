@@ -60,3 +60,9 @@ python -B -X utf8 research/recorrido_vga_bosque.py build/bosque.exe --inicio bui
 ```
 
 En `inicio` figuran origen, sala, acceso, posesión del mapa, puente abierto, pétalo, raíz vista y bosque ya explorado. En `dato` se registran sala, X, Y, orientación, zona, pétalo, estado visible del puente, raíz vista, acceso, exploración y verbo. Las filas de `luces` contienen cuadro, X, Y y fase de cada actor y las dos X y orientaciones del ciclo anterior. El valor −1 indica que esa luz estaba oculta.
+
+## Paso del tendero
+
+El [análisis](../auditoria_comercio.md) y la [sonda de marcha](../auditoria_marcha_bosque.py) cubren 45 avances en seis salas. Coinciden los 40.429 píxeles de los 37 recortes visibles después de respetar la máscara de vegetación. Antes cambiaban 22 píxeles en 218, 537 en 203 y 632 en 202.
+
+El [giro del cartel](../auditoria_cartel_bosque.py) cubre 85 pasos y nueve recortes con 105.984 píxeles. En el paso 67 la pose prematura alteraba 811 píxeles. Tras ajustar el inicio de la marcha coinciden los nueve recortes. Las regresiones están en [pueblo.cpp](../../tests/pueblo.cpp).

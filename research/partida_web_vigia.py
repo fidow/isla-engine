@@ -72,11 +72,13 @@ def runs(g):
             g.snapshot("menu" + route)
 
 
-def compare(exe, route, samples):
+def compare(exe, route, samples, move=None):
     phase = actor(samples[0][1], 3)[5]
 
     def render(offset):
         cmd = [exe, route, str(len(samples) + 2), str((phase - offset) % 4)]
+        if move is not None:
+            cmd.append(str(move))
         return np.frombuffer(subprocess.check_output(cmd), dtype=FRAME)
 
     def image(state):
@@ -113,7 +115,7 @@ def compare(exe, route, samples):
             "pagina": metrics(expected, own), "salida": metrics(shown, own),
             "nominal": min(metrics(expected, image(nominal[i]))[0], metrics(shown, image(nominal[i]))[0]),
             "fuego": actor(ds, 3)[5], "reloj": timer, "espera": word(ds, 0x5978),
-            "control": [ds[0x4E06], ds[0x4E07]],
+            "control": [ds[0x3235], ds[0x4E06]],
         })
     return report
 

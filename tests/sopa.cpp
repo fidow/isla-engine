@@ -1162,7 +1162,77 @@ static void traceSea(){
         island->step();
     }
 }
+// Las tres formas de seleccionar una fila se comprueban por separado.
+// auditoria_mar_documentos.py contrasta sala, verbo, objeto y texto de SC 3.
+static int checkDocuments(bool trace=false){
+    using isla::Verb;
+    for(Location place:{Location::Cabin,Location::Deck,Location::Galley,Location::Shore})
+    for(int id:{449,91}){
+        if(place==Location::Shore&&id==91)continue;
+        auto trial=[&](std::string_view mode,std::string_view code)->int{
+            auto visit=debug::create(debug::destinations[debug::Recipe]);
+            CHECK(visit);
+            auto& game=*visit;
+            game.location=place;
+            game.cargoList=place!=Location::Shore;
+            game.townList=!game.cargoList;
+            int row=-1;
+            for(int p=0;row<0&&p<40;++p){
+                int i=0;
+                for(const auto& item:game.inventorySlots()){
+                    if(item.id==id){row=i;break;}
+                    ++i;
+                }
+                if(row<0)game.key('a');
+            }
+            CHECK(row>=0);
+            bool gift=mode=="dar";
+            char key=gift?'g':code.front();
+            game.key(key);
+            if(gift||mode=="tecla")game.key(char('1'+row));
+            else game.click({181,156+8*row},mode=="derecho");
+            if(gift){
+                CHECK(game.food.selected==id&&game.actions.selected==Verb::Give);
+                if(code=="fondo")game.click({25,105});
+                else game.key(char('1'+(code=="mismo"?row:(row+1)%int(game.inventorySlots().size()))));
+            }
+            if(game.readingDocument())for(int t=0;t<66;++t)game.step();
+            int room=game.vendor.viewing?63:game.supplies.reading?84:int(place);
+            int verb=game.actions.selected==Verb::Give?3:game.actions.selected==Verb::Use?8:10;
+            int item=std::max(0,game.food.selected);
+            auto& pages=game.vendor.pages.empty()?game.talk.pages:game.vendor.pages;
+            std::u32string_view text=pages.empty()?U"":std::u32string_view(pages.current().text);
+            if(trace){
+                std::cout<<int(place)<<' '<<id<<' '<<mode<<' '<<code<<' '<<room<<' '<<verb<<' '<<item;
+                for(auto ch:text)std::cout<<' '<<int(ch);
+                std::cout<<'\n';
+                return 0;
+            }
+            if(mode=="derecho"&&id==449&&key!='t')key='l';
+            bool offer=gift?code=="fondo":key=='g';
+            bool combine=key=='u'&&id==449&&place==Location::Galley;
+            bool read=(key=='l'||key=='u')&&!combine;
+            CHECK(game.actions.selected==(offer?Verb::Give:combine?Verb::Use:Verb::Walk));
+            CHECK(item==(offer||combine?id:0));
+            CHECK(room==(read&&place!=Location::Shore?(id==449?63:84):int(place)));
+            if(read&&place==Location::Shore){
+                CHECK(text==merchant::lines.at(merchant::Key::coast).front());
+            }else if(gift?code=="distinto":!read&&!combine&&!offer&&key!='w'){
+                auto refusal=key=='o'?"open":key=='s'||key=='y'?"move":key=='p'?"take":"other";
+                CHECK(text==replies::lines.at(refusal).front());
+            }else CHECK(text.empty());
+            return 0;
+        };
+        for(auto mode:{"tecla","izquierdo","derecho"})for(auto& button:isla::verbs)
+            CHECK(!trial(mode,std::string_view(&button.key,1)));
+        for(auto second:{"mismo","distinto","fondo"})CHECK(!trial("dar",second));
+    }
+    return 0;
+}
+
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--documentos")return checkDocuments(true);
+    if(checkDocuments())return 1;
     if(argc==2&&std::string_view(argv[1])=="--voz")return checkSpeech(true);
     if(argc==2&&std::string_view(argv[1])=="--entrada-camarote")return checkCabinEntry(true);
     if(checkSpeech()||checkCabinEntry())return 1;

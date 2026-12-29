@@ -76,7 +76,7 @@ struct Toll {
             previous[n++]={action,(cycles[action-8]-1)*5};
         return n;
     }
-    void drawGuard(Screen& screen)const{
+    void drawGuard(Screen& screen,int depth=0)const{
         // El traje 20 reinicia la boca al imprimir. La acción 4 dura diez
         // ciclos y las cuatro demoras de LS 203 difieren justo en diez.
         // El contador idle guardado basta incluso al cambiar de velocidad.
@@ -86,7 +86,7 @@ struct Toll {
             age=pages.current().initial-pages.current().duration;
         Samples previous{};
         int n=stage==Stage::None?0:history(previous);
-        guard.renderActions(screen,0,255,0,guard.costume,0,nullptr,false,age<0?0:4,0,{},true,
+        guard.renderActions(screen,0,255,depth,guard.costume,0,nullptr,false,age<0?0:4,0,{},true,
                             Actor::OverlayTime::script(age),std::span(previous).first(n));
     }
     void say(Cue key,bool player=false){
