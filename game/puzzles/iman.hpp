@@ -6,11 +6,27 @@ struct MagnetPuzzle {
     using L=Location;
     bool tools=false;
     bool key=false,unlocked=false,hatch=false,fed=false,grease=false;
-    enum Phase { Free, Alarm, Search, Wait, Return, Release, Attract, Retreat, Drink };
+    enum Phase { Free, Alarm, Search, Wait, Return, Release, Approach, Attract, Retreat, Drink };
     Phase phase=Free;
     using Clock=isla::ScriptClock;
     int clock=0;
-    isla::RoomWalk retreat,patrol;
+    isla::RoomWalk cabinWalk,patrol;
+    void walkCabin(Actor& hero,Point p,int facing=-1){
+        if(!cabinWalk.moving(hero))cabinWalk.reset(hero,captainRoom::scene);
+        cabinWalk.go(hero,captainRoom::scene,p,facing);
+    }
+    void useCompass(Actor& hero){
+        // LS 202 congela los demás guiones antes de acercarse a la llave.
+        walkCabin(hero,{181,116});
+        phase=cabinWalk.moving(hero)?Approach:Attract;
+        clock=0;
+    }
+    void enterCabin(Actor& hero,L& room){
+        // OC 801. El objeto 754 fija los pies antes de andar hacia la meta.
+        FeatherPuzzle::enter(hero,room,L::CaptainRoom,{288,111},Left);
+        cabinWalk.reset(hero,captainRoom::scene);
+        cabinWalk.go(hero,captainRoom::scene,{249,117});
+    }
     Actor captain{ship::captain,{121,116},Left};
     Actor rodent{rat,{172,130},Left};
     bool busy()const{return phase!=Free;}
@@ -50,12 +66,15 @@ struct MagnetPuzzle {
             if(secondary)order=pending==750||pending==754||pending==771?Verb::Walk:Verb::Look;
             if(o->interactAtDistance){h.path.clear();return;}
             p=o->approach;
-            if(pending==759&&order==Verb::Use&&item==800)p={181,116};
-            else if(pending==759&&order==Verb::Use&&!item){
+            if(pending==759&&order==Verb::Use&&item==800){
+                item=pending=0;useCompass(h);return;
+            }
+            if(pending==759&&order==Verb::Use&&!item){
                 item=759;pending=0;actions.selected=Verb::Use;h.path.clear();return;
             }
         }
-        h.walk(findRoom(int(l))->map,p);
+        if(l==L::CaptainRoom)walkCabin(h,p,o?o->facing:-1);
+        else h.walk(findRoom(int(l))->map,p);
     }
     void finish(Actor& h,L& l,int id,Verb verb,int item,Dialogue& d){
         bool look=verb==Verb::Look,take=verb==Verb::Take,walk=verb==Verb::Walk||verb==Verb::Use;
@@ -70,7 +89,7 @@ struct MagnetPuzzle {
         if(id==301)say(d,"captainRoom301",look?0:1);
         if(id==755&&look)say(d,"captainRoom755");
         if(id==758&&(look||verb==Verb::Use))say(d,"captainRoom758",look?0:1);
-        if(id==759&&verb==Verb::Use&&item==800&&!key){phase=Attract;clock=0;}
+        if(id==759&&verb==Verb::Use&&item==800&&!key)useCompass(h);
         if(id==771&&walk)FeatherPuzzle::enter(h,l,L::Hull,{227,103},Front);
         if(id==766){
             if(look||verb==Verb::Open)say(d,"ratCellar766",look?1:0);
@@ -94,8 +113,8 @@ struct MagnetPuzzle {
     // LS 201 y LS 203 interrumpen la orden antes de llegar al objeto.
     bool interrupt(Actor& h,L l,Dialogue& d){
         if(l==L::CaptainRoom&&h.pos.x<180){
-            retreat.reset(h,captainRoom::scene);
-            retreat.go(h,captainRoom::scene,{250,116});
+            cabinWalk.reset(h,captainRoom::scene);
+            cabinWalk.go(h,captainRoom::scene,{250,116});
             patrol.reset(captain,captainRoom::scene);
             captain.facing=Right;
             phase=Alarm;clock=0;return true;
@@ -114,7 +133,7 @@ struct MagnetPuzzle {
         case Search:
             // LS 201. La primera frase empieza al tercer ciclo, incluso
             // si Guybrush sigue andando. El capitán le sigue dos ciclos después.
-            if(retreat.moving(h))retreat.step(h,captainRoom::scene);
+            if(cabinWalk.moving(h))cabinWalk.step(h,captainRoom::scene);
             if(phase==Alarm){
                 if(clock==Clock::cycles(3)){
                     d.say(Voice::Other,lines.at("captainRoom201")[draw(4)]);
@@ -125,7 +144,7 @@ struct MagnetPuzzle {
             if(clock<Clock::cycles(2))break;
             if(clock==Clock::cycles(2))patrol.go(captain,captainRoom::scene,{175,116});
             else if(patrol.moving(captain))patrol.step(captain,captainRoom::scene);
-            if(retreat.moving(h))break;
+            if(cabinWalk.moving(h))break;
             h.facing=Left;
             if(!patrol.moving(captain)&&d.empty()){phase=Wait;clock=0;}
             break;
@@ -142,6 +161,10 @@ struct MagnetPuzzle {
             break;
         case Release:
             if(clock==Clock::cycles(2))phase=Free;
+            break;
+        case Approach:
+            cabinWalk.step(h,captainRoom::scene);
+            if(!cabinWalk.moving(h)){phase=Attract;clock=0;}
             break;
         case Attract:if(clock>=isla::ScriptClock::cycles(21)){key=true;phase=Free;}break;
         case Retreat:

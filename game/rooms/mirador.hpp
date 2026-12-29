@@ -24,6 +24,8 @@ private:
         openingStarted=true;
         walkTo({257,92});
         while(!hero.path.empty())co_yield 1;
+        // LS 203 observa el fin de la marcha en el ciclo siguiente.
+        co_yield isla::ScriptClock::cycles(1);
         hero.facing=Front;
         co_yield isla::ScriptClock::delay(30);
         for(int action:{7,8}){
@@ -39,10 +41,16 @@ private:
             if(i==3){guard.facing=Right;co_yield isla::ScriptClock::cycles(2);}
             if(i==9){
                 walkTo({244,106});
+                // Al invertir la mirada se ve un ciclo de frente.
+                co_yield isla::ScriptClock::cycles(1);
+                guard.facing=Front;
+                co_yield isla::ScriptClock::cycles(1);
                 guard.facing=Left;
                 while(!hero.path.empty())co_yield 1;
+                co_yield isla::ScriptClock::cycles(1);
                 co_yield isla::ScriptClock::delay(60);
-                hero.facing=Left;
+                hero.facing=Front;
+                walkTo(hero.pos,Left);
             }
             constexpr bool heroSpeaks[]={true,false,true,false,true,false,false,true,false,true,false,true};
             speaker=heroSpeaks[i]?&hero:&guard;
@@ -58,14 +66,19 @@ private:
             }
             speaker=nullptr;
             line.clear();
+            // waitForMessage deja un ciclo sin voz antes de la siguiente
+            // réplica. Las dos salidas a pie ya tienen esa espera al andar.
+            if(i!=8&&i!=11)co_yield isla::ScriptClock::cycles(1);
         }
         walkToObject(494);
         while(lookoutMoving())co_yield 1;
+        co_yield isla::ScriptClock::cycles(1);
         stairsReached=true;
     }
 public:
     Screen screen{palette,foreground,font,prologue::smallFont,prologue::smallHeight};
-    Actor hero{guybrush,{320,72},Front};
+    // La entrada del mirador ya proyectó el extremo del camino en la zona 4.
+    Actor hero{guybrush,{312,73},Front};
     Actor guard{watchman,{107,106},Left};
     Actor fire{bonfire,{134,97},Right};
     Actor* speaker=nullptr;

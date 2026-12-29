@@ -11,6 +11,7 @@ using namespace lookout;
 #include "entregas_isla.hpp"
 #include "temblor.hpp"
 #include "mapa_mono.hpp"
+#include "plaza_mono.hpp"
 #include "voces_isla.hpp"
 
 static void walk(Coast& game,Point target,Location expected,int steps=560){
@@ -138,9 +139,11 @@ static void crackApproach(bool trace){
     visit->step();visit->step();
     CHECK((visit->hero.pos==Point{149,128}&&visit->hero.facing==Back));
     visit->click({126,119});
-    CHECK(!visit->landing.pending&&!visit->landing.atlas.entryWalk);
+    CHECK(!visit->landing.pending&&visit->landing.atlas.entryWalk);
+    CHECK((visit->landing.atlas.entryWalk->speed==Point{1,1}));
     for(int i=0;i<90;++i)visit->step();
     CHECK((visit->location==Location::Jungle&&visit->hero.pos==Point{126,119}));
+    CHECK(!visit->landing.atlas.entryWalk);
 }
 static void checkCrackEntrance(){
     auto visit=debug::create(debug::destinations[debug::JungleStart]);
@@ -2156,6 +2159,7 @@ int main(int argc,char** argv){
     villageGestures(false);
     villageEntries(false);
     plazaEntries(false);
+    checkPlazaCopy();
     if(argc==2&&std::string_view(argv[1])=="--manija"){checkHandle(true);return 0;}
     checkHandle(false);
     if(argc==2&&std::string_view(argv[1])=="--reloj-meathook"){houseClock(true);return 0;}

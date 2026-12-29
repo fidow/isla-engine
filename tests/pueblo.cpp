@@ -1565,6 +1565,7 @@ static void checkGullArrival(const Coast& game){
     back->click({37,100});
     for(int i=0;i<120&&back->location==Location::Kitchen;++i)back->step();
     CHECK(back->location==Location::Bar);
+    CHECK((back->hero.pos==Point{592,126}&&back->hero.path.empty()));
     for(int i=0;i<600&&(!back->service.behind()||back->screen.camera!=320);++i)back->step();
     CHECK(back->service.behind()&&back->service.open&&back->screen.camera==320);
     back->click({284,92});
@@ -2973,6 +2974,8 @@ int main(int argc,char** argv){
         CHECK(x>=0&&x<320);
         game.click({x,y},secondary);
         step(ticks);
+        if(game.location==Bar)
+            for(int t=0;t<120&&game.screen.camera!=game.barCameraGoal();++t)game.step();
         CHECK(!game.missingRoom);
     };
     auto save=[&](){
@@ -2992,6 +2995,7 @@ int main(int argc,char** argv){
     CHECK(game.doorOpen);
     walk(715-game.screen.camera,105);
     CHECK(game.location==Bar&&game.music()==&barMusic);
+    CHECK((game.hero.pos==Point{66,126}&&game.hero.path.empty()));
     {
         Town::Diners guests;
         for(int i=0;i<9;++i){
@@ -3045,7 +3049,25 @@ int main(int argc,char** argv){
         }
     }
     save();
-    walk(313,65);
+    // LS 201. Clic desde la entrada, 33 ciclos de marcha y 40 franjas.
+    game.click({313,65});
+    for(int t=1;t<=213;++t){
+        game.step();
+        CHECK(game.screen.camera==std::max(0,(t-93)/3)*8);
+        if(t==93)CHECK((game.hero.pos==Point{325,135}));
+        if(t==96)CHECK((game.hero.pos==Point{330,136}));
+        if(t>=99)CHECK((game.hero.pos==Point{330,137}&&game.hero.path.empty()));
+        if(t>=180&&t<=182){
+            auto data=saveGame(game);
+            auto copy=loadGame(data);
+            CHECK(copy&&data==saveGame(*copy));
+            CHECK(copy->screen.camera==232&&copy->followCamera.wait==t-180);
+            for(int i=t+1;i<=213;++i){
+                copy->step();
+                CHECK(copy->screen.camera==(i-93)/3*8);
+            }
+        }
+    }
     CHECK(game.screen.camera==320);
     save();
     game.click({210,69},true);
@@ -3224,6 +3246,7 @@ int main(int argc,char** argv){
     }
     walk(37,100);
     CHECK(game.location==Bar);
+    CHECK((game.hero.pos==Point{592,126}&&game.hero.path.empty()));
     walk(4,64);
     CHECK(game.screen.camera==0);
     game.click({51,85});

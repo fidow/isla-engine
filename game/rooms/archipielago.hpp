@@ -1,5 +1,6 @@
 #pragma once
 #include "game/cinematics/mono.hpp"
+#include "engine/navigation/grid.hpp"
 #include "game/cinematics/estela.hpp"
 #include "game/cinematics/arte_buitres.hpp"
 #include "game/puzzles/charca.hpp"
@@ -183,10 +184,10 @@ struct Atlas {
         motion.go(hero,terrain(room),to);
     }
     // Una nueva orden conserva la zona y el paso fraccionario de la entrada.
-    void walkOnFoot(Actor& hero,L room,Point destination){
+    void walkOnFoot(Actor& hero,L room,Point destination,int facing=-1){
         if(room!=L::Village&&room!=L::Plaza){walk(hero,room,destination);return;}
         if(!entryWalk)entryWalk.emplace().reset(hero,room==L::Village?village::scene:plaza::scene);
-        entryWalk->go(hero,terrain(room),destination);
+        entryWalk->go(hero,terrain(room),destination,facing);
     }
     void cancelEntry(Actor& hero){
         if(!entryWalk)return;
@@ -276,7 +277,8 @@ struct Atlas {
                 case L::Summit:open=!flowing||i<6;break;
                 case L::River:open=!flowing||i>3;break;
                 case L::Pond:open=!flowing||i!=2;break;
-                case L::Jungle:open=(i<9)==(b==Foot);break;
+                // EN de LF 2, 00F3–0106. El cierre a pie solo alcanza la caja 12.
+                case L::Jungle:open=b==Foot?i<9||i>12:i>=9;break;
                 case L::West:open=b==(i<19?Foot:i<25?Upper:Sea);break;
                 case L::Center:open=b==(i<12?Upper:i<19?Foot:Northwest+i-19);break;
                 case L::East:open=(i<7)==(b==Foot);break;
@@ -306,7 +308,7 @@ struct Atlas {
             if(!o.contains(p))continue;
             int id=o.id;
             if(mapRegion(l)){
-                if(edge(id))exit=&o;
+                if(edge(id)||(sector==Foot&&id==59))exit=&o;
                 if((sector==Foot||sector==Sea)&&(id==41||id==42||id==77))return &o;
                 if(sector==Foot&&(id==64||id==78||id==44||id==52||id==61||id==69))return &o;
             }else if(l==L::Fort){
@@ -351,6 +353,7 @@ struct Atlas {
             visitor.fortDone=false;
         }
         cancelEntry(hero);
+        if(l==L::Jungle&&l!=next)visit.exitMap();
         if(l!=next)emptyBottle=false;
         sector=b;l=next;
         // LF 80 EN, 0098–00A3. El bit 541 evita repetir la frase al regresar.
@@ -474,18 +477,13 @@ struct Atlas {
         if(monkey&&overMapActor(cursor,visit.tiny,smallMonkey))return {U"mono",cursor};
         if(l==flightRoom&&!gap.rowing&&overVulture(vultures,cursor))return {U"buitre",cursor};
         if(auto obj=hit(l,cursor,gap)){
-            if(obj->id==68&&water.flowing)return {U"río",cursor};
+            if((obj->id==59||obj->id==68)&&water.flowing)return {U"río",cursor};
             return {obj->name,cursor};
         }
-        // El cauce central es una etiqueta, no una salida hacia otra sala.
-        if(l==L::Jungle||(l==L::Center&&sector==Foot)){
+        if(l==L::Jungle){
             for(const auto& o:findRoom(int(l))->objects){
                 if(!o.contains(cursor))continue;
                 if(o.id==26||o.id==27||(o.id==32&&!gap.rowing))return {o.name,cursor};
-                if(o.id==59){
-                    if(water.flowing)return {U"río",cursor};
-                    return {o.name,cursor};
-                }
             }
         }
         if(l==labelRoom&&labelTick>=2&&labelTick<122){

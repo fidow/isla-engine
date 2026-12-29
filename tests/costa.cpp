@@ -747,12 +747,21 @@ int main(int argc,char** argv){
         CHECK(!start->speaker&&start->line.empty()&&start->hero.path.empty());
         CHECK(start->music()==&chapterMusic&&saveGame(*start).empty());
         start->skip();
-        // LS 202 acelera las zonas 0–5. La marcha de entrada ocupa 86 ciclos.
-        run(*start,86*3-1);
+        // El ciclo de entrada usa 8/2. LS 202 cambia la velocidad a
+        // 12/4 desde el segundo ciclo sin alterar el primer tramo.
+        CHECK((start->hero.pos==Point{10,76}&&start->hero.facing==Right));
+        CHECK((start->dockPath.speed==Point{8,2}));
+        for(int x=11;x<=21;++x){
+            run(*start,3);
+            CHECK((start->hero.pos==Point{x,76}));
+            CHECK((start->dockPath.speed==Point{12,4}));
+        }
+        run(*start,(89-11)*3-1);
         CHECK(!start->hero.path.empty());
         start->step();
         CHECK(start->hero.path.empty());
         CHECK(start->location==Location::Dock&&(start->hero.pos==Point{346,133}));
+        CHECK(start->screen.camera==136);
         CHECK(start->chapterShown&&loadGame(saveGame(*start)));
     }
     using enum Topic;

@@ -1,10 +1,12 @@
 {
   "casos": {
     "R29": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/partida_web.md"
     },
     "R31": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/partida_web.md"
     },
     "R73": {
       "estado": "I"
@@ -36,7 +38,8 @@
       "estado": "I"
     },
     "R199": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/partida_web.md"
     },
     "R200": {
       "estado": "I",
@@ -49,14 +52,16 @@
       "estado": "I"
     },
     "L38": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/partida_web.md"
     },
     "L96": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/partida_web.md"
     },
     "L33": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md"
+      "nota": "research/partida_web.md"
     },
     "L51": {
       "estado": "I",
@@ -147,6 +152,54 @@
     "R35": {
       "estado": "I",
       "nota": "research/fidelidad/cierre-duelos.md#r35"
+    },
+    "R81": {
+      "estado": "I",
+      "nota": "research/partida_web.md"
+    },
+    "R77": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "L12": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "L2": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "L3": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "L4": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "L5": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "L6": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "L21": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "L72": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "L77": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "R105": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
     }
   },
   "fallos": {
@@ -155,16 +208,20 @@
         "L28",
         "R145"
       ],
-      "estado": "D",
-      "observacion": "La cámara al fondo de la taberna avanza de seis en seis cada paso en vez de seguir las franjas de ocho de LS 201."
+      "estado": "C",
+      "observacion": "La cámara al fondo de la taberna avanza de seis en seis cada paso en vez de seguir las franjas de ocho de LS 201.",
+      "comparacion": "research/partida_web.md",
+      "regresion": "tests/pueblo.cpp"
     },
     "D002": {
       "casos": [
         "L28",
         "R59"
       ],
-      "estado": "D",
-      "observacion": "La primera entrada al bar deja al protagonista en (67, 125). La copia lo sitúa en (66, 126)."
+      "estado": "C",
+      "observacion": "La primera entrada al bar deja al protagonista en (67, 125). La copia lo sitúa en (66, 126).",
+      "comparacion": "research/partida_web.md",
+      "regresion": "tests/pueblo.cpp"
     },
     "D003": {
       "casos": [
@@ -263,24 +320,30 @@
         "L6",
         "R23"
       ],
-      "estado": "D",
-      "observacion": "El desplazamiento por los mapas avanza con demasiada frecuencia."
+      "estado": "C",
+      "observacion": "El desplazamiento por los mapas avanza con demasiada frecuencia.",
+      "comparacion": "research/auditoria_mapa.py",
+      "regresion": "tests/mapa_mono.hpp"
     },
     "D014": {
       "casos": [
         "L2",
         "R23"
       ],
-      "estado": "D",
-      "observacion": "Una orden a una playa inicia un desplazamiento que se agota en la copia."
+      "estado": "C",
+      "observacion": "Una orden a una playa inicia un desplazamiento que se agota en la copia.",
+      "comparacion": "research/auditoria_mapa.py",
+      "regresion": "tests/mapa_mono.hpp"
     },
     "D015": {
       "casos": [
         "L21",
         "R23"
       ],
-      "estado": "D",
-      "observacion": "La zona de llegada de LS 203 admite posiciones antes que la prueba de actores del original."
+      "estado": "C",
+      "observacion": "La zona de llegada de LS 203 admite posiciones antes que la prueba de actores del original.",
+      "comparacion": "research/auditoria_mapa.py",
+      "regresion": "tests/isla.cpp"
     },
     "D016": {
       "casos": [
@@ -323,8 +386,10 @@
         "L38",
         "R199"
       ],
-      "estado": "D",
-      "observacion": "El encuadre del primer desplazamiento de Guybrush en el mirador y la orientación de su marcha difieren del original."
+      "estado": "C",
+      "observacion": "El encuadre del primer desplazamiento de Guybrush en el mirador y la orientación de su marcha difieren del original.",
+      "comparacion": "research/partida_web.md",
+      "regresion": "tests/mirador.cpp"
     },
     "D021": {
       "casos": [
@@ -349,8 +414,10 @@
         "L28",
         "R59"
       ],
-      "estado": "D",
-      "observacion": "Al volver de la cocina se omite el ajuste final del suelo a (592, 126) con la zona 10 cerrada."
+      "estado": "C",
+      "observacion": "Al volver de la cocina se omite el ajuste final del suelo a (592, 126) con la zona 10 cerrada.",
+      "comparacion": "research/fidelidad/partidas-vga.md#d001-d002-d020-d023-y-d025--mirador-muelle-y-bar",
+      "regresion": "tests/pueblo.cpp"
     },
     "D024": {
       "casos": [
@@ -359,16 +426,20 @@
         "R105",
         "R200"
       ],
-      "estado": "D",
-      "observacion": "Al entrar al camarote faltan siete ciclos de marcha y la orientación termina hacia la izquierda en vez de hacia el frente."
+      "estado": "C",
+      "observacion": "Al entrar al camarote faltan siete ciclos de marcha y la orientación termina hacia la izquierda en vez de hacia el frente.",
+      "comparacion": "research/auditoria_final_barco.py",
+      "regresion": "tests/debug.cpp"
     },
     "D025": {
       "casos": [
         "L33",
         "R29"
       ],
-      "estado": "D",
-      "observacion": "La marcha al llegar por primera vez al muelle arranca con la velocidad de LS 202 antes de tiempo."
+      "estado": "C",
+      "observacion": "La marcha al llegar por primera vez al muelle arranca con la velocidad de LS 202 antes de tiempo.",
+      "comparacion": "research/partida_web.md",
+      "regresion": "tests/costa.cpp"
     },
     "D026": {
       "casos": [
@@ -416,8 +487,10 @@
         "L12",
         "R77"
       ],
-      "estado": "D",
-      "observacion": "El personaje queda inmóvil en la nariz del ídolo en (677, 109) en lugar de balancearse desde (676, 111)."
+      "estado": "C",
+      "observacion": "El personaje queda inmóvil en la nariz del ídolo en (677, 109) en lugar de balancearse desde (676, 111).",
+      "comparacion": "research/auditoria_plaza.py",
+      "regresion": "tests/plaza_mono.hpp"
     },
     "D032": {
       "casos": [
@@ -442,6 +515,35 @@
       ],
       "estado": "D",
       "observacion": "La música 103 del regreso empieza en la iglesia en vez de en la calle alta."
+    },
+    "D035": {
+      "casos": [
+        "R101"
+      ],
+      "estado": "D",
+      "observacion": "La entrada de dos cuadros del actor del avistamiento muestra píxeles que el original omite cuando la celda excede la línea 255."
+    },
+    "D036": {
+      "casos": [
+        "R191"
+      ],
+      "estado": "D",
+      "observacion": "Herman se detiene a mitad del camino y Bob se proyecta en (6, 122) en lugar de alcanzar (2, 122)."
+    },
+    "D037": {
+      "casos": [
+        "R198"
+      ],
+      "estado": "D",
+      "observacion": "La forma de onda 3 de los efectos 48, 51 y 56 utiliza el semiperiodo completo."
+    },
+    "D038": {
+      "casos": [
+        "L85",
+        "R23"
+      ],
+      "estado": "D",
+      "observacion": "En la vuelta del circo el protagonista mira a otra dirección al recuperar el mapa. Faltan contrastes por fase de entrada."
     }
   },
   "internas": {}

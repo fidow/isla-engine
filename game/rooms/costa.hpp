@@ -179,9 +179,12 @@ class Coast : public Mirador {
             highArch.path.reset(hero,room());
             highArch.path.go(hero,room(),end);
         }else if(dest==Location::Bar){
-            hero.pos=walkTarget(room().map,start).point;
+            // 7BBA obtiene el acceso de la puerta y BA26 vuelve a fijar
+            // los pies en el suelo. EN 28 ya cerró la zona 10 en 00A3.
+            const auto entrance=walkTarget(room().map,start);
+            hero.pos=walkTarget(room().map,entrance.point,entrance.area).point;
             service.player.reset(hero,room());
-            service.player.go(hero,room(),end);
+            if(start!=end)service.player.go(hero,room(),end);
         }else{
             hero.walkFrame=-1;
             hero.pos=nearest(room().map,start).point;
@@ -334,7 +337,14 @@ class Coast : public Mirador {
         if(!memory.knowsRejection)return "posterElection";
         return memory.heardChuck||training.trained?"posterChuck":"posterPirate";
     }
-    void enterDock(){arrive(Location::Dock,dock::approach435,{346,133});}
+    void enterDock(){
+        arrive(Location::Dock,dock::approach435,{346,133});
+        // La entrada ya avanzó un ciclo antes de mostrar la sala. LS 202
+        // fija 12/4 después, sin cambiar el vector del tramo hasta X=21.
+        hero.facing=Right; // opuesta a la orientación de 435
+        dockPath.speed={8,2};
+        for(int i=0;i<isla::ScriptClock::cycles(1);++i)dockPath.RoomWalk::step(hero,room());
+    }
     bool aboard()const{return departure::onShip(location);}
     void narrateShip(const char* key){
         for(auto& text:departure::lines.at(key))
@@ -1151,8 +1161,8 @@ class Coast : public Mirador {
         }
         if(!cabin.page&&row==1&&location==Location::CaptainRoom&&actions.selected==Verb::Use&&!landing.atlas.magnet.key){
             if(landing.selectedItem==759){
-                landing.selectedItem=800;landing.order=Verb::Use;landing.pending=759;
-                hero.walk(departure::captainRoom::scene.map,{181,116});
+                landing.selectedItem=landing.pending=0;
+                landing.atlas.magnet.useCompass(hero);
                 actions.selected=Verb::Walk;
             }else landing.selectedItem=800;
             return;
@@ -3268,6 +3278,16 @@ public:
         if(barTalk.active()&&barTalk.guest==tavern::Guest::Dog&&barTalk.dogPan)return 80;
         return hero.pos.x<320?0:320;
     }
+    void panBar(){
+        // LS 201 consulta X antes del paso del actor. El primer avance
+        // corresponde al ciclo posterior al cruce de X=320.
+        const int target=barCameraGoal();
+        if(screen.camera==target){followCamera.wait=0;return;}
+        if(++followCamera.wait<isla::FollowCamera::period)return;
+        followCamera.wait=0;
+        constexpr int strip=isla::FollowCamera::strip;
+        screen.camera+=std::clamp(target-screen.camera,-strip,strip);
+    }
     void tickTown(){
         town.tick(location,screen.camera,barCameraGoal(),barTalk.memory.allTrials());
     }
@@ -4277,6 +4297,7 @@ public:
             return;
         }
         tickTown();
+        if(location==Location::Bar)panBar();
         if(location==Location::Bar&&service.crossing){
             service.player.step(hero,bar::scene,Service::doorFloor());
             if(hero.path.empty())arrive(Location::Kitchen,galley::approach894,galley::approach894);
@@ -4401,8 +4422,8 @@ public:
             clearingCamera=clearing::cameraTarget(hero.pos.x,clearingCamera);
             if(hero.pos.x<228)circusDiscovered=true;
             screen.camera+=std::clamp(clearingCamera-screen.camera,-6,6);
-        }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::Master||location==Location::Bar){
-            int goal=location==Location::Bar?barCameraGoal():std::clamp(hero.pos.x-160,0,room().background.width-320);
+        }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::Master){
+            int goal=std::clamp(hero.pos.x-160,0,room().background.width-320);
             screen.camera+=std::clamp(goal-screen.camera,-6,6);
             if(location==Location::Shipyard&&yard.waitCoins&&yard.machineReady(screen.camera,hero.pos.x)){
                 yard.waitCoins=false;

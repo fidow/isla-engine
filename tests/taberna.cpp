@@ -531,6 +531,7 @@ static void kitchenTimers(){
     g->key('v');
     g->location=Location::Bar;
     g->hero.pos={550,120};
+    g->screen.camera=320; // @RECHECK se prueba en una partida sin barrido en curso.
     auto& service=g->service;
     // LS 211 puede vencer antes o después de LS 212.
     for(int ordinary:{30,306,903}){

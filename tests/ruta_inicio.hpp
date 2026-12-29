@@ -20,6 +20,7 @@ static void rutaInicio(Recorrido& r){
     r.world(715,105);r.run(180);
     r.check(g.location==L::Bar,"Entrar en el bar");
     walk(313,65);
+    for(int i=0;i<120&&g.screen.camera!=320;++i)r.step();
     r.check(g.screen.camera==320,"Llegar al fondo del bar");
 
     r.key('t');walk(120,100);
@@ -57,7 +58,10 @@ static void rutaInicio(Recorrido& r){
     r.check(g.food.place[K::Fish]==K::Bag,"Recoger el pescado para el puente");
     walk(37,100);
     r.check(g.location==L::Bar,"Salir de la cocina");
-    walk(4,64);walk(51,85);
+    walk(4,64);
+    for(int i=0;i<120&&g.screen.camera!=0;++i)r.step();
+    r.check(g.screen.camera==0,"Volver al primer plano del bar");
+    walk(51,85);
     r.check(g.location==L::Ship,"Primer encuentro con el barco fantasma");
     for(int i=0;i<7000&&g.location==L::Ship;++i)r.step();
     r.run(30);

@@ -2399,6 +2399,9 @@ int main(int argc,char** argv){
     auto start=island->landing.visit.tiny.pos;
     run(10);
     if(island->landing.visit.tiny.pos==start)return 80;
+    // LS 203 solo deriva a la sala 21 una vez que LS 202 haya cedido a LS 200.
+    if(island->landing.visit.onMap(island->landing.visit.tiny.pos,island->hero))return 80;
+    run(30);
     island->click(island->landing.visit.tiny.pos);
     run(28);
     if(island->location!=lookout::Location::Grove)return 81;
@@ -2449,7 +2452,7 @@ int main(int argc,char** argv){
         if(!temporary||!temporary->landing.visit.following)return 229;
         temporary->click({105,101});
         bool moved=false,returned=false;
-        for(int i=0;i<180;++i){
+        for(int i=0;i<420&&!returned;++i){
             temporary->step();
             auto& v=temporary->landing.visit;
             if(v.following&&Visit::distance(v.trailStart(),v.tiny.pos)>10)moved=true;
@@ -2457,8 +2460,9 @@ int main(int argc,char** argv){
         }
         if(!moved||!returned||temporary->landing.visit.fed!=1)return 230;
     }
+    for(int t=0;t<60&&!island->landing.visit.onMap(island->landing.visit.tiny.pos,island->hero);++t)run(1);
     island->click(island->landing.visit.tiny.pos);
-    for(int t=0;t<10&&island->location==lookout::Location::Jungle;++t)run(1);
+    for(int t=0;t<30&&island->location==lookout::Location::Jungle;++t)run(1);
     if(island->location!=lookout::Location::Grove)return 90;
     grant(*island,2);
     island->click({166,156});
@@ -4277,13 +4281,22 @@ int main(int argc,char** argv){
         if(!cross({258,124},L::Bunks)||!cross({39,70},L::GhostDeck))return 437;
         island=create(destinations[CaptainDoor]);if(!island)return 437;
         island->draw();island->key('o');
-        if(!travel(70,80,77)||!travel(70,80,72))return 437;
+        if(!travel(70,80,77))return 437;
+        island->click({70,80});
+        for(int t=0;t<200&&island->location!=L::CaptainRoom;++t)island->step();
         auto& cabinGlow=island->landing.atlas.ghosts.shimmer;
-        for(int t=0;t<12;++t)island->step();
-        if(cabinGlow.room!=L::CaptainRoom||!cabinGlow.frame)return 437;
+        if(cabinGlow.room!=L::CaptainRoom||cabinGlow.pose!=6||cabinGlow.frame)return 437;
+        // OC 801 y 754. Los pies salen del umbral y avanzan siete ciclos.
+        if(island->hero.pos!=isla::Point{288,111}||!saveGame(*island).empty())return 924;
+        run(15);
+        if(island->hero.pos!=isla::Point{249,113}||island->hero.facing!=lookout::Front)return 925;
+        run(6);
+        if(island->hero.pos!=isla::Point{249,117}||!island->hero.path.empty())return 926;
         island->click({280,80});
-        for(int t=0;t<200&&island->location!=L::GhostDeck;++t)island->step();
-        if(cabinGlow.room!=L::GhostDeck)island->step();
+        run(18);
+        if(island->location!=L::CaptainRoom||island->hero.pos!=isla::Point{281,111})return 927;
+        run(3);
+        if(island->hero.pos!=isla::Point{93,116}||island->hero.facing!=lookout::Right)return 928;
         if(cabinGlow.room!=L::GhostDeck||cabinGlow.pose!=6||cabinGlow.frame)return 437;
         decltype(island->landing.atlas.ghosts.shimmer) effect{};
         for(auto room:{L::GhostDeck,L::Bunks,L::Hull,L::Brig,L::CaptainRoom,L::Cellar}){
@@ -4513,9 +4526,13 @@ int main(int argc,char** argv){
             const auto& first=pages.at(expected(4));
             const auto& second=pages.at(4+expected(4));
             island->key('p');island->click({149,63});
-            for(int i=0;i<200&&!puzzle.busy();++i)island->step();
-            if(!puzzle.busy()||!saveGame(*island).empty())return false;
+            run(26);
+            if(puzzle.busy()||island->hero.pos!=isla::Point{185,112})return false;
+            run(1);
+            if(!puzzle.busy()||island->hero.pos!=isla::Point{177,111}||!saveGame(*island).empty())return false;
+            int frozen=landing.atlas.ghosts.shimmer.frame;
             run(9);
+            if(landing.atlas.ghosts.shimmer.frame!=frozen)return false;
             if(landing.text.empty()||landing.text.current().text!=first)return false;
             for(int i=0;i<400&&puzzle.phase!=puzzle.Return;++i)island->step();
             if(puzzle.phase!=puzzle.Return||landing.text.empty()||landing.text.current().text!=second||

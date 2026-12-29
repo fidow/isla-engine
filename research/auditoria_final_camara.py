@@ -28,7 +28,7 @@ def original_room(disk, number):
 
 class Scene(Clock):
     """El intérprete lee HD y resuelve BX, EX y EN a partir de RO en 5000:0000."""
-    def __init__(self, *, actors=False, exits=False):
+    def __init__(self, *, actors=False, exits=False, objects=False):
         super().__init__()
         self.cpu.mem_map(0x50000, 0x50000)
         self.cpu.mem_write(0x40000+8191, b'\x80')
@@ -48,11 +48,13 @@ class Scene(Clock):
         for start, end in ((0x2cad,0x2cc6), (0x2d36,0x2d7c), (0x2e42,0x2e4a),
                            (0x2e90,0x2e9c), (0x2fd1,0x3165), (0x2e4e,0x2e74),
                            (0x2dcd,0x2dd1)):
+            if objects and start == 0x2e4e:
+                start = 0x2e52  # 3256 prepara los objetos del bloque RO
             if actors and start == 0x2dcd:
                 start, end = 0xbb22, 0xbb27  # traje precargado, conservar ajuste del suelo
                 self.write(0x4d40, 0x8500)
             if exits and start == 0x2d36:
-                start = 0x2d3a  # ejecutar SC 7 y EX antes de retirar recursos
+                start = 0x2d3f if objects else 0x2d3a  # con OC, retirar también los guiones locales
             def shortcut(cpu, at, *_, end=end):
                 self.visits.append(at)
                 cpu.reg_write(UC_X86_REG_IP, end)

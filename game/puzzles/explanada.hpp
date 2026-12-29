@@ -6,7 +6,7 @@
 namespace lookout::departure {
 struct PlazaGate {
     using L=Location;
-    enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms, HandlingIdol, PreviewMouth, ClimbNose };
+    enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms, HandlingIdol, PreviewMouth, ClimbNose, LeaveNose };
     Phase phase=Idle;
     Pinchos pinchos;
     bool opened=false,mushrooms=false;
@@ -115,23 +115,44 @@ struct PlazaGate {
     static constexpr int copyWait=isla::ScriptClock::delay(60);
     static constexpr int lift=6*cycle,noseUp=lift+4*cycle,pull=noseUp+9*cycle;
     static constexpr int copyDone=pull+3*cycle;
+    // El traje 74 sigue en la acción 9 al terminar LS 205. Su pista
+    // de siete celdas no se vuelve a iniciar al recuperar el control.
+    static constexpr int swingPeriod=7*cycle;
+    int swingTick=0;
+    Actor climber()const{
+        int pose=latched||frame>=pull?9:frame>=lift?8:6;
+        int age=latched?swingTick:frame-(pose==9?pull:pose==8?lift:0);
+        // OC 149 está en (677,109). El paseo llega al borde de la caja.
+        return Actor{climbing,latched?grip:ape.pos,Left,{},5*(age/cycle),pose};
+    }
+    static constexpr Point grip{676,111};
     isla::RoomWalk heroWalk,apeWalk;
     int waitHero=0;
     bool turnedApe=false;
-    void release(Actor& hero,int& pending){
-        held=false;hero.path.clear();hero.pose=0;pending=0;begin(Closing);
-    }
     bool step(Actor& hero,int& pending,bool follows,const WalkMap& map){
-        if(held&&!hero.path.empty())release(hero,pending);
-        if(!busy()){
-            if(follows&&!latched){
-                if(arrival>0){--arrival;return false;}
-                GroveVisit::follow(ape,hero,apeWalk,followTick,plaza::scene,map,true);
-            }
-            return false;
+        if(held&&phase==Idle&&!hero.path.empty()){
+            // LS 202 termina al iniciarse la marcha. LS 204 la detecta al
+            // ciclo siguiente y cede una vez más antes de iniciar LS 203.
+            Point goal=hero.path.back();
+            heroWalk.reset(hero,plaza::scene);
+            heroWalk.go(hero,map,goal);
+            pending=0;begin(LeaveNose);
         }
+        if(latched)swingTick=(swingTick+1)%swingPeriod;
+        if(follows&&!latched&&(phase==Idle||phase==Opening||phase==LeaveNose||phase==Closing)){
+            if(arrival>0)--arrival;
+            else GroveVisit::follow(ape,hero,apeWalk,followTick,plaza::scene,map,true);
+        }
+        if(!busy())return false;
         ++frame;
-        if(phase==Opening&&frame>=4*cycle){held=true;hero.pose=0;begin(Idle);}
+        if(phase==Opening&&frame>=4*cycle){held=true;begin(Idle);}
+        else if(phase==LeaveNose){
+            heroWalk.step(hero,plaza::scene,map);
+            if(frame>=2*cycle){
+                heroWalk.reset(hero,plaza::scene);
+                held=false;hero.pose=0;begin(Closing);
+            }
+        }
         else if(phase==Closing){
             if(!follows&&frame>=2*cycle){begin(Idle);return true;}
             if(frame<copyWait)return true;
@@ -152,7 +173,9 @@ struct PlazaGate {
                 if(apeWalk.moving(ape))return true;
             }
             begin(ClimbNose);
-        }else if(phase==ClimbNose&&frame>=copyDone){latched=true;begin(Idle);}
+        }else if(phase==ClimbNose&&frame>=copyDone){
+            latched=true;swingTick=copyDone-pull;begin(Idle);
+        }
         return true;
     }
     // SC 2, 016A y 032C–039A. Los nueve ídolos tienen clase 144.
@@ -183,7 +206,7 @@ struct PlazaGate {
     void interact(int id,Verb order,Actor& hero,Dialogue& text,VillageVisit& tribe,int item=0){
         bool look=order==Verb::Look,take=order==Verb::Take;
         if(id==149){
-            if(order==Verb::Pull&&!held){hero.pose=12;begin(Opening);}
+            if(order==Verb::Pull&&!held){hero.pose=12;hero.tick=0;begin(Opening);}
             else if(order==Verb::Push||look)say(text,"plazaNose",look?1:0);
             else if(order==Verb::Use&&(item==842||item==582))say(text,"plazaNose",2);
             else refusal(text,order);
@@ -237,11 +260,8 @@ struct PlazaGate {
             else if(phase==Opening&&frame>=cycle)tile(144+frame/cycle);
             else if(phase==Closing&&frame<2*cycle)tile(146-frame/cycle);
             else if(phase==ClimbNose&&frame>=pull)tile(145+(frame-pull)/cycle);
-            if(latched||phase==ClimbNose){
-                int pose=latched||frame>=pull?9:frame>=lift?8:6;
-                int age=latched?0:frame-(pose==9?pull:pose==8?lift:0);
-                Actor{climbing,plaza::approach149,Left,{},5*(age/cycle),pose}.render(s,0,255,false);
-            }else if(follows&&!arrival)ape.render(s,0,255,false);
+            if(latched||phase==ClimbNose)climber().render(s,0,255,false);
+            else if(follows&&!arrival)ape.render(s,0,255,false);
         }
         const auto& area=room.map.areas.at(nearest(room.map,hero.pos).area);
         int scale=room.actorScale(area,hero.pos.y);
@@ -262,7 +282,7 @@ struct PlazaGate {
         else hero.render(s,0,scale,area.depth,!text.empty()&&text.current().voice==Voice::Player&&text.current().pose!=7);
         if(visitorBusy&&(text.empty()||text.current().pose==7))return;
         if(!text.empty()&&text.current().voice==Voice::Other&&l==L::Plaza&&latched)
-            s.actorSpeech(text.current().text,plaza::approach149,15);
+            s.actorSpeech(text.current().text,grip,15);
         else if(!text.empty())s.actorSpeech(text.current().text,hero.pos,15);
         if(!text.blocksInput()&&!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},tribe),
             l==L::HellHall?ActionColors{4,4,4,14,12}:ActionColors{});

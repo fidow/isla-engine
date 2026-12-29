@@ -126,7 +126,77 @@ static void checkFollowerSave(bool plaza){
     }
 }
 
+static void checkPartialReturn(){
+    using namespace debug;
+    using namespace departure;
+    // SC 2, SC 43, OC 279/280. La salida izquierda añade una cesión
+    // antes de que SC 43 vuelva a tomar el origen en el mapa.
+    for(bool right:{false,true}){
+        auto game=create(destinations[GroveStart]);
+        auto& m=game->landing.visit;
+        m.fed=1;m.delivered=1;m.following=true;m.motion=m.Follow;
+        game->hero.pos={178,106};game->hero.facing=Right;
+        game->click(right?Point{304,98}:Point{25,81});
+        for(int i=1;i<=(right?48:63);++i){
+            CHECK(game->location==Location::Grove);
+            game->step();
+        }
+        CHECK((game->location==Location::Jungle&&game->hero.pos==Point{151,126}));
+        CHECK(game->hero.facing==(right?Right:Left));
+        CHECK(m.returning&&m.returning->resume==(right?3:6));
+        CHECK(!m.onMap(m.tiny.pos,game->hero));
+        auto same=[](const Coast& g){
+            auto& m=g.landing.visit;
+            CHECK(m.returning);
+            return std::tuple{m.tiny.pos,m.tiny.facing,m.tiny.walkFrame,m.tiny.path,m.followTick,
+                              m.returning->resume,m.returning->wait,m.returning->origin,m.following,
+                              g.landing.atlas.caves.random};
+        };
+        auto restore=[&](){
+            auto record=saveGame(*game);
+            auto copy=loadGame(record);
+            CHECK(copy&&saveGame(*copy)==record);
+            auto at=record.find(" LS202 ");
+            CHECK(at!=record.npos&&record.find(" SC43 ",at)!=record.npos);
+            CHECK(!loadGame(std::string(record).replace(at+7,record.find(" SC43 ",at)-at-7,"0 13 0 0")));
+            return copy;
+        };
+        for(int i=0;i<42;++i){
+            if(i==9)CHECK((m.tiny.pos==Point{right?149:150,126}));
+            if(i==16)CHECK(m.onMap(game->hero.pos,game->hero));
+            if(i<15||i==30||i==41){
+                auto a=restore();
+                CHECK(same(*game)==same(*a));
+                a->step();game->step();
+                CHECK(same(*game)==same(*a));
+                continue;
+            }
+            game->step();
+        }
+        game->click({105,101});
+        for(int j=0;j<210;++j)game->step();
+        CHECK(m.returning&&!m.following&&m.fed==1);
+        auto copy=restore();
+        for(int j=0;j<100;++j){
+            CHECK(same(*game)==same(*copy));
+            game->step();copy->step();
+        }
+    }
+    // LS 203 distingue quién ocupa la franja. Un clic en Guybrush con
+    // distancia cuatro sigue a OC 32. Con distancia tres se abre el claro.
+    auto game=create(destinations[JungleStart]);
+    auto& m=game->landing.visit;
+    m.tinyElapsed=-1;m.tiny.path.clear();
+    game->hero.pos={138,100};game->hero.facing=Front;
+    for(int x:{134,135}){
+        m.tiny.pos={x,100};
+        game->click({138,100});
+        CHECK(game->landing.pending==(x==134?32:2));
+    }
+}
+
 static void checkTinySave(){
+    checkPartialReturn();
     checkFollowerSave(false);
     checkFollowerSave(true);
     using namespace debug;

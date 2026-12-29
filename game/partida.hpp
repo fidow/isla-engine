@@ -124,7 +124,7 @@ inline std::string saveGame(const Coast& game){
         out<<" MONO "<<m.extra<<' '<<m.fed<<' '<<m.entrance.x<<' '<<m.entrance.y
            <<' '<<m.variant<<' '<<m.ape.pos.x<<' '<<m.ape.pos.y<<' '<<m.tiny.pos.x<<' '<<m.tiny.pos.y;
         auto& gap=game.landing.gap;
-        if(game.location==Location::Jungle&&m.fed<5&&!m.following&&(m.pause||!m.tiny.path.empty()||m.tiny.facing!=Right)){
+        if(game.location==Location::Jungle&&m.fed<5&&!m.following&&!m.returning&&(m.pause||!m.tiny.path.empty()||m.tiny.facing!=Right)){
             out<<" ROAM "<<m.pause<<' '<<int(m.tiny.facing)<<' '<<m.tiny.path.size();
             for(auto p:m.tiny.path)out<<' '<<p.x<<' '<<p.y;
             if(m.tinyElapsed>=0&&!m.tiny.path.empty())
@@ -133,10 +133,11 @@ inline std::string saveGame(const Coast& game){
         if(m.delivered)out<<" GIVEN "<<m.delivered;
         if(m.following&&m.fed<5)out<<" FOLLOW 1";
         if(game.location==Location::Grove){
+            bool chasing=m.motion==m.Follow&&m.followTick>=0;
             out<<" TREE "<<int(m.motion)<<' '<<(m.motion==m.Climb?m.frame:0)<<' '<<m.pause
-               <<' '<<int(m.ape.facing)<<' '<<m.ape.pose<<' '<<m.ape.tick<<' '<<m.ape.path.size();
-            for(auto p:m.ape.path)out<<' '<<p.x<<' '<<p.y;
-            if(m.apeElapsed>=0&&!m.ape.path.empty())
+               <<' '<<int(m.ape.facing)<<' '<<m.ape.pose<<' '<<m.ape.tick<<' '<<(chasing?0:m.ape.path.size());
+            if(!chasing)for(auto p:m.ape.path)out<<' '<<p.x<<' '<<p.y;
+            if(!chasing&&m.apeElapsed>=0&&!m.ape.path.empty())
                 out<<" APEWALK "<<m.apeStart.x<<' '<<m.apeStart.y<<' '<<int(m.apeFacing)<<' '<<m.apeElapsed;
         }
         if(game.location==Location::Plaza&&m.fed==5&&!game.landing.atlas.gate.latched){
@@ -148,10 +149,17 @@ inline std::string saveGame(const Coast& game){
            <<' '<<(int(gap.visited)+2*int(gap.mode4));
         auto& atlas=game.landing.atlas;
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
-        if(game.location==Location::Plaza&&m.fed==5&&!atlas.gate.latched&&!atlas.gate.arrival)
+        if(game.location==Location::Grove&&m.motion==m.Follow)
+            departure::writeFollower(out,m.ape,m.apeWalk,m.followTick);
+        else if(game.location==Location::Plaza&&m.fed==5&&!atlas.gate.latched&&!atlas.gate.arrival)
             departure::writeFollower(out,atlas.gate.ape,atlas.gate.apeWalk,atlas.gate.followTick);
-        else if(game.location==atlas.monkeyRoom&&!gap.rowing&&!atlas.gate.latched&&(m.fed==5||m.following))
+        else if(game.location==atlas.monkeyRoom&&!gap.rowing&&!atlas.gate.latched&&(m.fed==5||m.following||m.returning)){
+            if(m.returning){
+                const auto& r=*m.returning;
+                out<<" LS202 "<<r.resume<<' '<<r.wait<<' '<<r.origin.x<<' '<<r.origin.y;
+            }
             departure::writeFollower(out,m.tiny,m.tinyWalk,m.followTick);
+        }
         if(game.location==Location::EastBeach&&atlas.emptyBottle)out<<" BOTTLE";
         const auto& sky=atlas.sky;
         if(sky.random!=ScriptRandom{}){
@@ -208,6 +216,7 @@ inline std::string saveGame(const Coast& game){
         if(game.location==Location::Village&&tribe.hostsPresent()&&tribe.gesturing>=0)
             out<<" GESTURE "<<tribe.gesturing<<' '<<tribe.gestureTicks;
         out<<" PLAZA "<<atlas.gate.latched<<' '<<atlas.gate.held<<' '<<atlas.gate.signedArt;
+        if(atlas.gate.latched&&atlas.gate.swingTick)out<<" SWING "<<atlas.gate.swingTick;
         if(atlas.gate.pinchos.first)out<<" PINCHOS "<<atlas.gate.pinchos.first;
         out<<" HEAD "<<tribe.key<<' '<<atlas.gate.opened<<' '<<atlas.gate.mushrooms;
         auto& caves=atlas.caves;
@@ -301,7 +310,7 @@ inline std::string saveGame(const Coast& game){
     if(game.location==Location::Clearing&&
        (game.hero.pos.x==228||game.screen.camera!=game.clearingCamera))
         out<<" @CLEARING "<<game.screen.camera<<' '<<game.clearingCamera;
-    if(game.followsHero())
+    if(game.followsHero()||(game.location==Location::Bar&&game.screen.camera!=game.barCameraGoal()))
         out<<" @FOLLOW "<<game.screen.camera<<' '<<int(game.followCamera.tracking)<<' '<<game.followCamera.wait;
     if(game.followsHero()&&game.followCamera.moved)out<<" @SLIDE";
     if(game.location==Location::Dock){
@@ -866,13 +875,26 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 if(!in.eof()){
                     auto& water=atlas.water;
                     if(!(in>>tag))return {};
+                    if(tag=="LS202"){
+                        auto& r=m.returning.emplace();
+                        if(room!=2||gap.rowing||roaming||m.fed<1||m.fed>=5||
+                           !(in>>r.resume>>r.wait>>r.origin.x>>r.origin.y>>tag)||tag!="SC43"||
+                           r.resume< -1||r.resume>ScriptClock::cycles(2)||r.wait< -3||(r.wait==-3&&r.resume!=3&&r.resume!=6)||
+                           r.wait>ScriptClock::delay(70)/ScriptClock::cycles(1)||
+                           (r.resume<0?!valid(departure::jungle::scene,r.origin):!m.following||r.origin!=Point{}))return {};
+                    }
                     if(tag=="SC43"){
-                        if(room==12){
+                        if(room==21){
+                            if(!m.following||m.motion!=m.Follow||!m.ape.path.empty()||
+                               !departure::readFollower(in,m.ape,m.apeWalk,m.followTick,departure::grove::scene,true))return {};
+                        }else if(room==12){
                             auto& gate=atlas.gate;
                             if(!companion||gate.arrival||!departure::readFollower(in,gate.ape,gate.apeWalk,
                                     gate.followTick,departure::plaza::scene,true))return {};
-                        }else if(room!=monkey||gap.rowing||!m.following||
+                        }else if(room!=monkey||gap.rowing||(!m.following&&!m.returning)||
                                  !departure::readFollower(in,m.tiny,m.tinyWalk,m.followTick,*findRoom(room),false))return {};
+                        if(m.returning&&m.returning->resume>=0&&
+                           (m.followTick+m.returning->resume)%ScriptClock::cycles(2))return {};
                         if(!(in>>tag))return {};
                     }
                     if(tag=="BOTTLE"){
@@ -1049,6 +1071,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                 if((companion||m.followTick>=0)&&gate.latched)return {};
                                 if(room==12&&!companion)gate.ape.pos=nearest(atlas.terrain(Location::Plaza),{pos.x-18,pos.y}).point;
                                 in>>std::ws;
+                                if(!in.eof()&&in.peek()=='S'){
+                                    if(!gate.latched||!(in>>tag>>gate.swingTick)||tag!="SWING"||
+                                       gate.swingTick<=0||gate.swingTick>=gate.swingPeriod)return {};
+                                    in>>std::ws;
+                                }
                                 if(!in.eof()&&in.peek()=='P'){
                                     if(!(in>>tag>>gate.pinchos.first)||tag!="PINCHOS"||!gate.pinchos.accepts(gate.pinchos.first))return {};
                                     in>>std::ws;
@@ -1521,6 +1548,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     game->hero.pos=pos;
     if(room==38)game->resetLookoutPath();
     game->hero.facing=Direction(face);
+    if(room==12&&game->landing.atlas.gate.held)game->hero.pose=12;
     game->guard.facing=Direction(guard);
     game->location=Location(room);
     if(!townOrder.empty()&&!game->restoreTownOrder(townOrder))return {};
@@ -1536,7 +1564,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         else if(game->road.count&&(game->barTalk.memory.allTrials()||game->trail.room()))return {};
     }
     game->screen.camera=std::clamp(pos.x-160,0,here.background.width-320);
-    if(savedFollow>=0&&(!game->followsHero()||savedFollow>here.background.width-320))return {};
+    if(savedFollow>=0){
+        if(savedFollow>here.background.width-320)return {};
+        if(room==int(Location::Bar)){
+            if(game->followCamera.tracking||game->followCamera.moved)return {};
+        }else if(!game->followsHero())return {};
+    }
     if(game->followsHero())game->screen.camera=savedFollow<0?
         game->followCamera.initial(pos.x,here.background.width):savedFollow;
     if(room==int(Location::Dock)){
@@ -1560,7 +1593,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==19)game->screen.camera=game->stew.seen&&pos.x>=320?192:std::min(game->stew.cameraLimit(),game->screen.camera);
     if(room==29)game->screen.camera=v.inside?176:0;
     if(room==37)game->screen.camera=160;
-    if(room==28)game->screen.camera=pos.x<320?0:320;
+    if(room==28)game->screen.camera=savedFollow>=0?savedFollow:game->barCameraGoal();
     if(room==52){
         if(savedPan<0)game->clearingCamera=clearing::cameraTarget(pos.x,0);
         game->screen.camera=savedPan<0?game->clearingCamera:savedPan;

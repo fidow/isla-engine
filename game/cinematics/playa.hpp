@@ -191,38 +191,43 @@ struct Landing {
         if(where==Location::Grove){visit.click(p,secondary,hero,actions,text,pending);return;}
         if(mapRegion(where)){
             auto obj=atlas.hit(where,p,gap);
-            bool walking=where==Location::Jungle&&!gap.rowing;
-            bool monkey=walking&&visit.fed<5&&visit.onMap(p,hero);
-            // LF 2, LS 203 y SC 33. La grieta tiene la clase 138. El destino
-            // es el punto pulsado, ajustado al suelo a velocidad (4,4).
-            if(walking&&!monkey&&!obj)for(auto& hole:jungle::scene.objects){
-                if(hole.id!=32||!hole.contains(p))continue;
+            if(!gap.rowing){
+                // LS 203 intercepta el clic antes de que SC 33 busque el objeto.
+                if(where==Location::Jungle){
+                    if(visit.fed<5&&visit.onMap(p,hero))pending=2;
+                    else if(!obj)for(const auto& site:jungle::scene.objects)
+                        if((site.id==26||site.id==27||site.id==32)&&site.contains(p)){
+                            pending=site.id;break;
+                        }
+                }
+                if(!pending&&obj)pending=obj->id;
+                // En los cinco mapas SC 114 y SC 115 cambian el límite del
+                // próximo tramo. La clase 10 de 0O usa la posición pulsada.
+                bool approach=obj&&pending==obj->id&&!atlas.edge(pending)&&
+                    pending!=41&&pending!=59&&pending!=69&&pending!=77;
                 auto& motion=atlas.entryWalk;
-                if(!motion)motion.emplace().reset(hero,jungle::scene);
-                motion->speed={4,4};
-                motion->go(hero,atlas.terrain(where),p);
-                pending=32;
+                auto& map=atlas.terrain(where);
+                if(!motion){
+                    motion.emplace().reset(hero,*findRoom(int(where)));
+                    motion->trail.current=motion->trail.destination=nearest(map,hero.pos).area;
+                }
+                motion->speed=pending?Point{4,4}:Point{1,1};
+                motion->go(hero,map,approach?obj->approach:p,approach?int(obj->facing):-1);
+                // Las cajas 13–17 siguen visibles para el proyector de LF 2,
+                // pero no comunican con la orilla. B81C agota la orden en dos ciclos.
+                if(where==Location::Jungle&&pending&&motion->trail.destination>=13&&!motion->moving(hero))
+                    remoteTicks=isla::ScriptClock::cycles(2);
                 return;
             }
-            if(walking)atlas.cancelEntry(hero);
             if(obj||where!=Location::Jungle){
                 Point dest=obj&&!atlas.edge(obj->id)?obj->approach:p;
                 if(atlas.walk(hero,where,dest)&&obj)pending=obj->id;
                 return;
             }
-            if(gap.rowing){
-                for(auto& obj:jungle::scene.objects)if((obj.id==26||obj.id==27)&&obj.contains(p)){
-                    pending=obj.id;gap.row(hero,{156,168});return;
-                }
-                gap.row(hero,p);return;
+            for(auto& site:jungle::scene.objects)if((site.id==26||site.id==27)&&site.contains(p)){
+                pending=site.id;gap.row(hero,{156,168});return;
             }
-            if(monkey){
-                pending=2;GroveVisit::mapWalk(hero,p);return;
-            }
-            for(auto& obj:jungle::scene.objects)if((obj.id==26||obj.id==27)&&obj.contains(p)){
-                pending=obj.id;GroveVisit::mapWalk(hero,obj.approach);return;
-            }
-            GroveVisit::mapWalk(hero,p);return;
+            gap.row(hero,p);return;
         }
         if(int button=Actions::hit(p);button>=0){selectedItem=0;actions.selected=verbs[button].verb;return;}
         if(p.y>=144)return;
@@ -251,7 +256,7 @@ struct Landing {
             selectedItem=0;
             actions.selected=Verb::Walk;
             if(obj)pending=obj->id;
-            atlas.walkOnFoot(hero,where,obj?obj->approach:p);
+            atlas.walkOnFoot(hero,where,obj?obj->approach:p,obj&&obj->id==149?obj->facing:-1);
             return;
         }
         if(VillageVisit::here(where)){
@@ -378,7 +383,7 @@ struct Landing {
             if(id==804&&(order==Verb::Walk||order==Verb::Use))
                 FeatherPuzzle::enter(hero,where,Location::Bunks,{53,102},Right);
             else if(id==801&&atlas.ghosts.open&&order==Verb::Walk)
-                FeatherPuzzle::enter(hero,where,Location::CaptainRoom,{249,117},Left);
+                atlas.magnet.enterCabin(hero,where);
             else if(id==803){
                 auto& g=atlas.ghosts;
                 if(order==Verb::Use&&selectedItem==775&&atlas.magnet.grease){
@@ -472,12 +477,14 @@ struct Landing {
             selectedItem=0;return;
         }
         if(id==32){
+            visit.exitMap();
             where=Location::Crack;gap.enter(hero,mode4);
         }else if(id==2){
             where=Location::Grove;visit.enter(hero,atlas.caves.pick(2)!=0);
         }else if(id==279||id==280){
             where=Location::Jungle;visit.leave(hero);
         }else if(id==26||id==27){
+            visit.exitMap();
             where=Location::Beach;
             hero.pos=nearest(beach::scene.map,gap.rowing?beach::approach271:Point{(hero.pos.x-128)*10,72}).point;
             if(gap.rowing)atlas.dock=Location::Beach;
@@ -535,7 +542,7 @@ struct Landing {
             int x=hero.pos.x;
             if(where==Location::Beach&&stage!=Free)x=guest.pos.x;
             else if(page.pose==7&&HermanVisit::here(where))x=atlas.visitor.pos.x;
-            else if(page.voice==Voice::Other&&where==Location::Plaza&&atlas.gate.latched)x=plaza::approach149.x;
+            else if(page.voice==Voice::Other&&where==Location::Plaza&&atlas.gate.latched)x=PlazaGate::grip.x;
             center=std::clamp(x-camera,80,240);
         }
         text.wrapCurrent(prologue::smallFont,Screen::fixedSpeechWidth(center));
@@ -556,7 +563,12 @@ struct Landing {
         atlas.stepVultures(where,gap.rowing,hero.pos);
         atlas.stepLabels(where);
         auto& ghosts=atlas.ghosts;
-        ghosts.shimmer.step(where,atlas.navigatorTalk.worn&&(!ghosts.busy()||ghosts.patrolling())&&!ghosts.flash,!hero.path.empty());
+        // EN 72 lanza SC 73 antes de la marcha de OC 801. LS 201 y 202 lo
+        // congelan durante la alarma y durante la atracción de la llave.
+        if(where!=Location::CaptainRoom||!atlas.magnet.busy()){
+            bool walking=!hero.path.empty()&&(where!=Location::CaptainRoom||ghosts.shimmer.room==where);
+            ghosts.shimmer.step(where,atlas.navigatorTalk.worn&&(!ghosts.busy()||ghosts.patrolling())&&!ghosts.flash,walking);
+        }
     }
     void advanceScene(Actor& hero,Location& where,bool mode4=false){
         if(sunTurn&&!--sunTurn&&where==Location::River&&hero.path.empty()&&hero.facing==Left)
@@ -683,8 +695,8 @@ struct Landing {
                 else if(mapRegion(where)){
                     // SC 33, 114 y 115. La orden hacia un objeto se cancela al pulsar terreno libre.
                     const int speed=pending?4:1;
-                    if(where==Location::Jungle&&pending==32&&atlas.entryWalk){
-                        atlas.entryWalk->step(hero,jungle::scene,atlas.terrain(where));
+                    if(!gap.rowing&&atlas.entryWalk){
+                        atlas.entryWalk->step(hero,*findRoom(int(where)),atlas.terrain(where));
                         if(!atlas.entryWalk->moving(hero))atlas.cancelEntry(hero);
                     }else hero.stepGrid(speed);
                     if(tick%isla::ScriptClock::cycles(1)==0&&atlas.nearFort(where,hero.pos)){
@@ -704,9 +716,13 @@ struct Landing {
                     auto& motion=*atlas.entryWalk;
                     motion.step(hero,where==Location::Village?village::scene:plaza::scene,atlas.terrain(where));
                     if(!motion.moving(hero))atlas.cancelEntry(hero);
+                }else if(where==Location::CaptainRoom){
+                    atlas.magnet.cabinWalk.step(hero,captainRoom::scene);
+                    if(atlas.magnet.cabinWalk.approach.turnTicks)break;
                 }else hero.step(8,2);
                 if(atlas.magnet.interrupt(hero,where,text)){pending=selectedItem=0;break;}
-                if(pending&&hero.path.empty()){
+                if(pending&&hero.path.empty()&&!((mapRegion(where)||where==Location::Plaza)&&atlas.entryWalk)
+                    &&!(where==Location::Grove&&visit.heroWalk.moving(hero))){
                     if(remoteTicks&&--remoteTicks)break;
                     if(where==Location::Sanctuary&&atlas.gate.beginIdol(pending,order,hero))break;
                     if(Atlas::staircase(pending))atlas.peak.stairTicks=SummitScene::stairDuration;

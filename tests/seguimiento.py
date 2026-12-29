@@ -46,24 +46,32 @@ with sync_playwright() as pw:
     key('r')
     page.click('#load')
     tap(133,124)
-    page.wait_for_timeout(1300)
+    # El paseo a pie avanza un píxel por ciclo de tres pasos. Esperar a
+    # que la distancia entre Guybrush y el mono baje de cuatro.
+    page.wait_for_timeout(2400)
     near=snap('rastro-cerca',debug=True)
-    tap(134,124)
+    tap(133,124)
     page.wait_for_timeout(1200)
     close=snap('rastro-encuentro',debug=True)
     assert len(set(close.crop((0,153,148,190)).getdata()))>1
     page.click('#load')
     page.wait_for_timeout(450)
     tap(105,101)
-    page.wait_for_timeout(3900)
+    page.wait_for_timeout(7400)
     far=snap('rastro-lejos',debug=True)
     def home(image):
         return image.crop((143,115,157,129)).tobytes()
     assert home(initial)!=home(near)
     assert home(far)!=home(near)
     tap(151,126)
-    page.wait_for_timeout(2800)
+    page.wait_for_timeout(3300)
     grove=snap('rastro-regreso',debug=True)
+    # LS 200 sortea la posición alrededor del árbol. Si no acertamos en
+    # su franja, el primer clic nos acerca y el segundo cae sobre Guybrush.
+    if len(set(grove.crop((0,153,148,190)).getdata()))==1:
+        tap(151,126)
+        page.wait_for_timeout(1200)
+        grove=snap('rastro-reencuentro',debug=True)
     assert len(set(grove.crop((0,153,148,190)).getdata()))>1
     assert not errors,errors
     browser.close()

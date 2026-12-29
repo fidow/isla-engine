@@ -188,7 +188,10 @@ int main(int argc,char** argv){
     int pages=0,expected=0;
     for(auto& speech:opening)expected+=int(speech.size());
     std::u32string last;
-    int ticks=0,pose7=0,pose8=0,turn=0;
+    CHECK((scene.hero.pos==Point{312,73}&&scene.hero.facing==Front))
+    int ticks=0,pose7=0,pose8=0,turn=0,watchTurn=0,heroTurn=0,lastEnd=0;
+    constexpr Point downhill[]={{307,74},{302,76},{297,78},{292,79},{287,81},{282,83},
+                               {277,85},{272,86},{267,88},{261,90},{257,92}};
     bool walkingAfterPose=false;
     while(!scene.openingScene.done()&&ticks<5000){
         if(positions&&!scene.hero.path.empty()){
@@ -199,6 +202,10 @@ int main(int argc,char** argv){
         CHECK(scene.openingStarted==(ticks>=33))
         if(ticks<33)CHECK(scene.hero.path.empty())
         if(ticks==33)CHECK((scene.hero.path==std::deque<Point>{{257,92}}))
+        if(ticks>=36&&ticks<=66&&ticks%3==0)
+            CHECK(scene.hero.pos==downhill[(ticks-36)/3]&&scene.hero.facing==Front)
+        if(pages==20&&scene.guard.facing==Front)++watchTurn;
+        if(!scene.line.empty()&&scene.hero.pos.x==244&&scene.hero.facing==Front)++heroTurn;
         if(scene.hero.pose==7)++pose7;
         if(scene.hero.pose==8)++pose8;
         if(pose8&&!walkingAfterPose&&scene.hero.pose!=8){
@@ -209,6 +216,16 @@ int main(int argc,char** argv){
         if(pages==6&&scene.line.empty()&&scene.guard.facing==Right)++turn;
         if(scene.line!=last&&!scene.line.empty()){
             scene.draw();
+            if(pages){
+                int silence=0;
+                switch(pages){
+                case 2:case 4:case 8:case 10:case 13:case 15:case 19:case 22:case 23:silence=3;break;
+                case 6:silence=9;break;
+                case 20:silence=69;break;
+                }
+                CHECK(ticks-lastEnd==silence)
+            }
+            lastEnd=ticks+scene.remaining;
             ++pages;
             const auto rows=scene.openingLines();
             if(timings){
@@ -233,6 +250,7 @@ int main(int argc,char** argv){
     if(positions)std::cout<<ticks<<' '<<scene.hero.pos.x<<' '<<scene.hero.pos.y<<" 0 0\n";
     CHECK(pages==expected)
     CHECK(pose7==18&&pose8==18&&walkingAfterPose&&turn==6)
+    CHECK(watchTurn==3&&heroTurn==3)
     CHECK(scene.stairsReached)
     CHECK(scene.hero.pos==nearest(walkmap,approach494).point)
     Mirador fast;

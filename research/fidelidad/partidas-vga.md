@@ -128,3 +128,30 @@ python -B research/distancia_cuevas.py
 python -B research/detalles_laberinto.py --check
 python -B research/auditoria_comercio_puente.py build/auditoria_comercio_puente.exe
 ```
+
+## Tramos con cámara y movimiento
+
+### D001, D002, D020, D023 y D025 · Mirador, muelle y bar
+
+[La segunda ejecución del programa completo](../partida_web.md) usa un núcleo diferente con dos velocidades de CPU. Los dos perfiles coinciden con la sonda de Isla en las 74 configuraciones sucesivas de posición, orientación y cámara del mirador, las 189 del muelle y las 72 de la entrada al bar. La comparación incluye 25 páginas, 12 intervenciones y 17 carteles. Persisten diferencias de tiempo absoluto según la CPU. La comprobación de la composición de cada imagen queda separada de la comparación de posiciones.
+
+Al volver de la cocina tras recoger el pescado se cierra la zona 10 antes del segundo ajuste a la malla. La copia completa devuelve (592, 126) en la marca regreso. La posición (593, 127) de la proyección intermedia se utilizaba antes como posición definitiva. [La prueba de la escena](../../tests/pueblo.cpp) verifica la proyección al entrar, el barrido y la recarga de las fases intermedias.
+
+### D013, D014 y D015 · Movimiento por los mapas
+
+[El ensayo de rutas y del claro](../auditoria_mapa.py) ejecuta las rutinas de la copia sobre las áreas del mapa. Los 80 recorridos de siete sectores ofrecen 9.904 ciclos para verificar la primera orden, las cancelaciones y catorce cruces. Se midieron 64 salidas parciales del claro con 1.184 ciclos en el claro y 8.320 en el mapa. El ensayo activa SC 43 y LS 202 juntos, con 32 finales de SC 43. Se compararon además 18.432 clics con dos actores en la zona de OC 32. Se corrigieron la cadencia, las órdenes agotadas y la selección por banda de ocho píxeles. La prioridad de otros guiones, el estado del generador en una partida libre y las visitas que parten de otras condiciones se registran en R23.
+
+### D031 · Respuesta frente al ídolo
+
+[Las pruebas de LS 203 y 204](../auditoria_plaza.py) combinan ocho posiciones, cuatro orientaciones y cuatro movimientos del mono al soltar la nariz. El punto de agarre es (676, 111), con dos ciclos antes de detenerse y con balanceo del traje 74. Coinciden 128 salidas, 10.044 ciclos y 5.952 celdas, con recuperación de control entre los ciclos 46 y 99 según las condiciones. [El ensayo de guardado](../../tests/plaza_mono.hpp) conserva el reloj del balanceo. Estas muestras aún no incluyen la partida que llega desde el capítulo anterior en ambos programas.
+
+### D024 · Entrada en el camarote
+
+[El cotejo de OC 801](../auditoria_final_barco.py) sigue la entrada desde cubierta, los dos órdenes del imán y la llave, el regreso y la alarma. Se incluyen 50 rutas y 1.151 muestras de estado del camarote. Al entrar se camina desde (288, 111) hasta (249, 117) durante siete ciclos y se termina de frente. El regreso normal deja los pies en (93, 116). La alarma irrumpe en (177, 111). Se contrasta el momento de la recogida, sin sustituir el ensayo de continuidad del inventario de la partida real.
+
+```powershell
+foreach ($s in "auditoria_mapa","auditoria_plaza","auditoria_final_barco") {
+    cl /nologo /std:c++20 /utf-8 /EHsc /bigobj /I. "/I$recursos" "research/$s.cpp" "/Fobuild/$s.obj" "/Febuild/$s.exe" /link /STACK:8388608
+    python -B "research/$s.py" "build/$s.exe"
+}
+```
