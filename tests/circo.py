@@ -5,6 +5,7 @@ from time import monotonic
 import io,json
 from playwright.sync_api import sync_playwright
 from tipografia import speech_pattern
+from reloj_vga import comprobar_recarga, instalar_reloj
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0051.json').read_bytes())]
@@ -46,6 +47,7 @@ rows=[set(ink(text,0,145+8*i)) for i,text in enumerate(attention)]
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':1000,'height':800})
+    instalar_reloj(page)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:8138/')
@@ -146,16 +148,18 @@ with sync_playwright() as pw:
     # El salto de la opción no se conserva en la frase de Guybrush.
     visible('circus-helmet-voice',speech(first+second.lstrip(),243,135,15))
     press('Escape')
+    press('q')  # Mostrar las filas VGA en esta partida de pruebas sin @MELEELIST.
     snap('circus-give')
     # LS 200. La misma negativa debe salir de la boca del destinatario.
     for brother,x,color,edge in [('alfredo',212,13,(200,93)),('bill',283,10,(295,138))]:
         press('g')
-        click(175,155)
+        click(180,155)
         click(edge[0]-64,edge[1])
         visible('circus-coins-'+brother,speech(lines['invalid'][0],x,138,color))
         press('Escape')
-    press('u')
-    click(175,175)
+    press('g')
+    click(180,164)
+    click(148,105)
     visible('circus-pan',helmet,7)
     print(approval,flush=True)
     for i in range(32):
@@ -174,20 +178,28 @@ with sync_playwright() as pw:
     snap('circus-done')
     data=save(52).split()
     assert int(data[9])==coins+478 and data[pan]=='3',data
-    page.reload()
-    page.wait_for_function("!document.querySelector('#load').disabled")
-    page.click('#load')
-    page.wait_for_timeout(2200)
-    # Los dos banderines siguen avanzando durante la espera tras la carga.
+    comprobar_recarga(page,data)
+    # Desde la misma captura los 66 pasos deben producir exactamente el
+    # mismo avance de ambos banderines, la fase y los dos registros de SC 156.
+    def replay_flags():
+        page.evaluate("holdClock()")
+        page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(data)+'\n')
+        page.click('#load')
+        page.evaluate('gameCycles(22)')
+        advanced=save(52).split()
+        page.evaluate("releaseClock()")
+        return advanced
     def without_flags(record):
         i=record.index('@FLAGS')
         phase1,wait1,phase2,wait2,a,b=map(int,record[i+1:i+7])
         assert phase1 in range(4) and phase2 in range(4)
         assert 1<=wait1<=12 and 1<=wait2<=12 and 0<a<2**32 and 0<b<2**32
         return record[:i]+record[i+7:]
-    after=save(52).split()
+    after=replay_flags()
+    assert after==replay_flags() and after[150]!=data[150],(data[150],after[150])
     state=without_flags(data)
-    assert without_flags(after)==state and after!=data
+    baseline=without_flags(after)
+    assert baseline[:150]+baseline[151:]==state[:150]+state[151:] and after!=data
     load(35,413,131)
     press('t')
     click(164,93)
@@ -198,7 +210,8 @@ with sync_playwright() as pw:
     snap('seller-offer')
     press('2');press('Escape')
     assert int(save(35).split()[9])==coins+478-100
-    click(270,155)
+    press('l')
+    click(182,164)
     # El despliegue del mapa y el giro previo ocupan 60 o 63 pasos.
     page.wait_for_timeout(2250)
     press('Escape')

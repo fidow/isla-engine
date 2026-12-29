@@ -67,10 +67,12 @@ with sync_playwright() as pw:
         raise AssertionError((description,list(map(len,listing)),errors))
 
     def restore(expected):
-        # Cambiar a páginas borra el desplazamiento y evita que una carga fallida pase.
+        # Cambiar la primera fila permite detectar una carga sin efecto.
         page.click('#save')
         click(20,193)
-        expect('Páginas',lambda r:not any(r))
+        expect('Conservar las seis filas',lambda r:r==expected)
+        key('q')
+        expect('Una fila antes de restaurar',lambda r:r[1:]==expected[:-1] and r!=expected)
         page.click('#load')
         canvas.hover(position={'x':40,'y':90})
         expect('Lista recuperada',lambda r:r==expected)

@@ -29,13 +29,13 @@ static void rutaOtis(Recorrido& r){
     if(!g.service.open)go(285,91,true);
     go(285,91);
     r.check(g.location==L::Kitchen&&g.showMugs,"Entrar en la cocina con las jarras");
-    r.click(171,155);go(17,124);
+    r.item(373,'u');go(17,124);
     r.check(mugs.active()==373&&mugs.warned,"Llenar la primera jarra");
     r.click(4,135); // Avanzar el aviso de que la jarra se funde.
     go(37,100);go(4,64);go(51,85);
     r.check(g.location==L::Dock,"Salir al muelle con el grog");
     auto pour=[&](int row){
-        r.click(170,155+9*row);r.click(170,164+9*row);
+        r.item(373+row,'u');r.item(374+row);
         r.check(mugs.active()==374+row,"Trasvasar el grog a una jarra vacía");
     };
     pour(0);
@@ -50,7 +50,7 @@ static void rutaOtis(Recorrido& r){
     for(int i=0;i<5&&g.screen.camera>455;++i)go(18,115);
     go(462-g.screen.camera,66);
     r.check(g.location==L::Jail,"Entrar en la cárcel con el grog");
-    r.click(170,173);go(77,95);
+    r.item(375,'u');go(77,95);
     r.check(mugs.otisFree&&!mugs.ratFree,"Disolver la cerradura de Otis");
     r.check(mugs.state(376)==lookout::grog::State::Empty&&mugs.state(377)==lookout::grog::State::Empty,
             "Conservar las dos últimas jarras tras los dos trasvases de la ruta VGA");

@@ -45,8 +45,7 @@ static void rutaMeathook(Recorrido& r){
     r.check(g.location==L::Shore,"Llegar a la costa de Meathook");
 
     auto cross=[&](int x,int y){
-        for(int i=0;i<3&&g.estateState.showLoot;++i)r.click(87,193);
-        r.click(17,192);
+        r.item(391,'u');
         r.check(g.food.selected==391,"Seleccionar el pollo de goma");
         walk(x,y,false,360);
     };

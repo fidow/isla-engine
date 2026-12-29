@@ -71,7 +71,9 @@ with sync_playwright() as pw:
     def restore(expected):
         page.click('#save')
         click(20,193)
-        expect('Páginas',lambda r:not any(r))
+        expect('La lista se mantiene',lambda r:r==expected)
+        key('q')
+        expect('Desplazar antes de cargar',lambda r:r[1:]==expected[:-1] and r!=expected)
         page.click('#load')
         # La fila bajo el cursor lleva tinta 13. Medir sin resaltar objetos.
         canvas.hover(position={'x':40,'y':60})

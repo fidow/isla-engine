@@ -127,8 +127,8 @@ with sync_playwright() as pw:
     # hasta la campanilla varía entre navegadores y puede cambiar la frase.
     cues=('sale','hurry','steal','faster','buy','museum','time','comeOn',
           'think','shelter','asleep','help','bargain')
-    def browse():
-        record=save()
+    def browse(record=None):
+        if record is None:record=save()
         assert record and record[2]=='30' and '@BROWSE' in record and '@AFTERBELL' in record,record
         begin=record.index('@BROWSE')+1
         return record[begin:begin+6]
@@ -141,19 +141,27 @@ with sync_playwright() as pw:
     assert 1<=int(first[3])<=len(cues) and first[3]!='3',first
     cue=cues[int(first[3])-1]
     remark=counter|label(cue,289,135)
-    visible(cue,remark,2)
-    # Guardar a mitad de frase permite detectar un reinicio de su duración.
-    page.wait_for_timeout(550)
+    # Guardar durante la frase antes de esperar a la captura de Chromium.
+    page.wait_for_timeout(200)
     before=browse()
     assert before[2:5]==['0',first[3],str(len(lines[cue]))] and 0<int(before[5])<int(first[5]),before
+    visible(cue,remark,2)
     page.reload()
     page.wait_for_selector('#load:enabled',timeout=60000)
-    page.click('#load')
+    # Pulsar ambos botones en el mismo turno del navegador. Los cuadros
+    # de espera de la captura no se descuentan del reloj restaurado.
+    restored=browse(page.evaluate("""()=>{
+        document.querySelector('#load').click();
+        localStorage.removeItem('isla.coast.save');
+        document.querySelector('#save').click();
+        return localStorage.getItem('isla.coast.save')||'';
+    }""").split())
+    assert restored==before,(before,restored)
+    page.wait_for_timeout(120)
+    later=browse()
+    assert later[2:5]==before[2:5] and 0<int(later[5])<int(restored[5]),(before,later)
+    assert int(before[1])-int(later[1])==int(before[5])-int(later[5]),(before,later)
     visible(cue+'-restored',remark,2)
-    restored=browse()
-    assert restored[0]==before[0] and restored[2:5]==before[2:5],(before,restored)
-    assert 0<int(restored[5])<=int(before[5]),(before,restored)
-    assert int(before[1])-int(restored[1])==int(before[5])-int(restored[5]),(before,restored)
     print('Comentario guardado y recuperado',before,restored,flush=True)
     assert not errors,errors
     browser.close()

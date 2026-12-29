@@ -11,20 +11,14 @@ inline void rutaFantasma(Recorrido& r){
             "Llegar al acantilado con la cabeza guardada");
     r.check(atlas.tribe.guide&&g.yard.compass&&!nav.worn,"Cabeza de navegante y brújula");
 
-    auto use=[&](int page,int row){
-        r.page(page);
-        r.key('u');
-        r.click(166,156+row*9);
-    };
+    auto use=[&](int id){r.item(id,'u');};
     auto world=[&](int x,int y,L destination){
         r.world(x,y);
         r.wait();
         r.check(g.location==destination,"Destino en el barco fantasma");
     };
     // Preguntar por el collar y agotar la serie de ruegos.
-    r.page(3);
-    r.key('t');
-    r.click(166,193);
+    r.item(311,'t');
     for(int answer=0;answer<5;++answer){
         for(int i=0;i<1200&&!g.landing.text.empty();++i)r.run(1);
         r.check(nav.active&&g.landing.text.empty()&&nav.options().size()==4,
@@ -33,7 +27,7 @@ inline void rutaFantasma(Recorrido& r){
     }
     r.wait();
     r.check(nav.allowed()&&!nav.active&&!nav.worn,"Obtener permiso para llevar el collar");
-    use(4,0);
+    use(312);
     r.wait();
     r.check(nav.worn,"Ponerse el collar");
     r.go(211,77,77);
@@ -46,7 +40,7 @@ inline void rutaFantasma(Recorrido& r){
     r.check(cargo.feather,"Recoger la pluma");
     world(67,77,L::Bunks);
     for(int n=1;n<=2;++n){
-        use(4,1);
+        use(780);
         r.go(135,55,73);
         r.check(cargo.tickles==n,"Hacer cosquillas al fantasma");
     }
@@ -60,18 +54,18 @@ inline void rutaFantasma(Recorrido& r){
     r.key('o');
     world(70,80,L::GhostDeck);
     world(70,80,L::CaptainRoom);
-    use(0,1);
+    use(800);
     r.go(149,63,72);
     r.check(magnet.key,"Atraer la llave con la brújula");
     r.go(280,80,77);
     world(273,115,L::GhostDeck);
     world(360,124,L::Bunks);
     r.go(270,72,75);
-    use(4,3);
+    use(759);
     world(226,99,L::Hull);
     r.check(magnet.unlocked&&magnet.hatch,"Abrir la escotilla");
     world(226,99,L::Cellar);
-    use(4,2);
+    use(762);
     r.go(114,131,74);
     r.check(magnet.fed,"Dar grog a la rata");
     r.key('p');
@@ -82,7 +76,7 @@ inline void rutaFantasma(Recorrido& r){
     r.go(35,60,77);
 
     // Engrasar la puerta antes de entrar a por las herramientas.
-    use(4,4);
+    use(775);
     world(430,86,L::GhostDeck);
     r.check(atlas.ghosts.oiled,"Engrasar la puerta");
     r.key('o');
@@ -94,7 +88,7 @@ inline void rutaFantasma(Recorrido& r){
     r.go(230,81,77);
     world(360,124,L::Bunks);
     r.go(270,72,75);
-    use(5,0);
+    use(749);
     world(312,88,L::Hull);
     r.check(cargo.crate&&!cargo.fanfare,"Abrir la caja de la raíz");
     r.key('l');

@@ -86,16 +86,22 @@ with sync_playwright() as pw:
         body=sprite(38,0,x,128,facing_left)
         rope=sprite(39,pose-1,128,129,x<128)
         # B83E–B8B4 ordena los pies del actor 11 en Y=144, por delante del
-        # traje 38 en Y=128. Se cotejan todos los píxeles de la cuerda.
-        exposed=len(rope.keys()-body.keys())
+        # traje 38 en Y=128. La clase 149 asignada por EN 42 respeta
+        # el plano 1. Comprobar el nudo detrás del ídolo y el tramo visible.
+        with Image.open(assets/'masks/0042-1.png') as mask, Image.open(assets/'backgrounds/0042.png') as bg:
+            knot={p:palette[bg.getpixel(p)] for p in rope if mask.getpixel(p)}
+        visible_rope={p:rgb for p,rgb in rope.items() if p not in knot}
+        exposed=len(visible_rope.keys()-body.keys())
         assert exposed>30,(pose,exposed)
-        visible_body={p:rgb for p,rgb in body.items() if p not in rope}
+        visible_body={p:rgb for p,rgb in body.items() if p not in visible_rope}
+        foreground={p:rgb for p,rgb in knot.items() if p not in body}
+        assert foreground,pose
         # Desde (150,130) hasta (74,128) hay 19 ciclos solo de marcha.
         # Esperar al destino y comprobar que la pose se mantiene 250 ms.
         until=monotonic()+10
         while monotonic()<until:
             frame=capture()
-            scores=score(frame,visible_body),score(frame,rope)
+            scores=score(frame,visible_body),score(frame,visible_rope),score(frame,foreground)
             if min(scores)>.98:break
             page.wait_for_timeout(100)
         else:raise AssertionError((target,x,pose,scores,errors))
@@ -103,7 +109,7 @@ with sync_playwright() as pw:
             if sample:
                 page.wait_for_timeout(250)
                 frame=capture()
-                scores=score(frame,visible_body),score(frame,rope)
+                scores=score(frame,visible_body),score(frame,visible_rope),score(frame,foreground)
             print('Objetivo',target,'posición',x,'pose',pose,'coincidencias',scores,flush=True)
             assert min(scores)>.98,(target,x,pose,scores,errors)
 

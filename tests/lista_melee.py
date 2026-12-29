@@ -78,7 +78,7 @@ with sync_playwright() as pw:
     click(130,193)
     listing(0)
     click(85,193)
-    pages()
+    listing(0)
     key('q')
     listing(0)
     # La pala recorre las primeras cinco teclas al desplazar la lista.
@@ -99,7 +99,8 @@ with sync_playwright() as pw:
     listing(4)
     page.click('#save')
     click(85,193)
-    key('q')
+    listing(4)
+    for _ in range(4):key('q')
     listing(0)
     page.click('#load')
     # Dejar el cursor fuera de las filas para medir solo la selección guardada.

@@ -51,7 +51,8 @@ static void crossing(){
             // del reloj de la conversación posterior del cocinero.
             auto drawGuest=[&]{
                 if(seated)guest.render(s,0,255,0,false,nullptr,7);
-                else guest.render(s,0,255,0);
+                // La máscara 1 recorta las piernas de los tres piratas tras la mesa.
+                else guest.render(s,0,255,1,false,nullptr,1,0,Actor::OverlayTime::script(0));
             };
             s.pixels.fill(0);
             g.drawTownActors(bar::scene,false,drawHero);

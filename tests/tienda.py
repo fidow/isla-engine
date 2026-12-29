@@ -34,9 +34,9 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
-    def click(x,y):
+    def click(x,y,button='left'):
         box=canvas.bounding_box()
-        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200},button=button)
     def record():
         page.evaluate("localStorage.removeItem('isla.coast.save')")
         page.click('#save')
@@ -93,10 +93,27 @@ with sync_playwright() as pw:
     press('o');click(188,111)
     wait(34,lambda d:d[163]=='1')
     click(188,111)
-    wait(30)
+    entry=wait(30)
     snap('shop-entry')
-    # LS 212 con semilla 30 elige el quinto comentario, sin abrir el menú.
-    visible('shop-idle',label('buy',289,135,13),26)
+    if entry[64]=='1':
+        click(268,117,'right')
+        visible('shop-bell',label('browse',0,145,2),30)
+        press('Escape')
+    # EN 30 y LS 212 comparten el sorteo con SC 156. Comprobar la
+    # frase elegida sin abrir el menú, incluso si hubo que llamar.
+    cues=('sale','hurry','steal','faster','buy','museum','time','comeOn',
+          'think','shelter','asleep','help','bargain')
+    def comment(data):
+        return '@BROWSE' in data and 1<=int(data[data.index('@BROWSE')+4])<=len(cues)
+    start=monotonic()
+    while monotonic()-start<27:
+        page.wait_for_timeout(250)
+        first=record()
+        if comment(first):break
+    assert first and first[2]=='30' and comment(first),first
+    cue=cues[int(first[first.index('@BROWSE')+4])-1]
+    assert cue!='steal',first
+    visible('shop-idle',label(cue,289,135,13),2)
     assert save(30)[9]=='378'
     press('p');click(143,60)
     taken=wait(30,lambda d:d[164]=='1')

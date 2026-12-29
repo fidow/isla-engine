@@ -114,7 +114,7 @@ def align(path, events):
     crew = start["order"]
     seq = out["postcirco"]["seq"]
 
-    def mark(name, room, action=None, *, mask=None, world=False, verb=None):
+    def mark(name, room, action=None, *, mask=None, world=False, verb=None, occurrence=1):
         nonlocal seq
         for e in events[seq + 1 :]:
             before = e["before"]
@@ -126,6 +126,9 @@ def align(path, events):
                 continue
             actual = e.get("key") if e["type"] == "key" else (e["world_x" if world else "x"], e["y"])
             if action is None or actual == action:
+                if occurrence > 1:
+                    occurrence -= 1
+                    continue
                 seq = e["seq"]
                 ensure(name not in out, name)
                 out[name] = e
@@ -133,17 +136,20 @@ def align(path, events):
         raise ValueError((path, seq, name, room, action))
 
     def treasure():
-        mark("antes_excavar", 64, (300, 110))
+        # La marcha al claro ya ha acabado. La siguiente orden es usar la pala.
+        mark("antes_excavar", 64, "u")
         mark("tesoro", 64, (32, 120))
         mark("fin_tesoro_mapa", 85)
 
     mark("compras", 85, (70, 87))
     if start["route"] == "herman":
-        mark("fin_esgrima", 85, (70, 87))
+        # En las 24 rutas la primera pulsación coincide con un encuentro
+        # automático. Solo se viaja tras la disculpa y el segundo clic.
+        mark("fin_esgrima", 85, (70, 87), occurrence=2)
         treasure()
     else:
         treasure()
-        mark("fin_esgrima", 85, (66, 124))
+        mark("fin_esgrima", 85, (66, 124), occurrence=2)
     mark("despacho", 53, "p")
     mark("otis_primera_visita", 31)
     mark("despacho_lima", 53)
@@ -159,16 +165,18 @@ def align(path, events):
     mark("fin_consulta", 85, (66, 124))
     mark("credito_tienda", 30)
     mark("fin_credito", 85, (204, 142))
-    mark("stan_negociar", 59, "4")
+    # La concesión del crédito precede al menú de opciones del barco.
+    mark("stan_negociar", 59, "1")
     mark("stan_dos_tarjetas", 85, (204, 142))
-    mark("stan_oferta_final", 59)
+    mark("stan_oferta_final", 59, "4", occurrence=2)
     mark("stan_mapa", 85, (70, 126))
     mark("camarote", 7, "o")
     mark("cubierta", 19)
     mark("mastil", 17, "w")
     # La marca original sigue a la recogida de vino, cuerda y pólvora.
     mark("bodega", 8, "w")
-    mark("antes_sopa", 14, (85, 193))
+    modern = bool(out["bodega"]["before"]["list"][2])
+    mark("antes_sopa", 14, "u" if modern else (85, 193))
     mark("llegada_isla", 20, (160, 100))
     mark("isla_playa", 20, (116, 50))
     mark("isla_fuerte", 80)
@@ -180,9 +188,9 @@ def align(path, events):
     mark("isla_primer_menu", 25, "3")
     mark("isla_encierro", 27, (95, 128))
     mark("isla_fuga", 6)
-    mark("isla_claro", 21)
-    mark("_inicio_entrega", 21, "g")
-    del out["_inicio_entrega"]
+    # La orden de Dar es también la primera acción si los plátanos
+    # ya se ven en la lista. Cada marca se toma antes de la orden.
+    mark("isla_claro", 21, "g")
     for i in range(1, 5):
         mark("isla_entrega" + str(i), 21, "g")
     mark("isla_entrega5", 21, (25, 94))
@@ -193,17 +201,18 @@ def align(path, events):
     mark("isla_segundo_menu", 25, "1")
     mark("isla_cabeza", 25, (8, 137))
     mark("isla_llave", 25, (230, 90))
-    mark("isla_setas", 65)
+    mark("isla_setas", 65, (310, 118), occurrence=2)
     mark("laberinto", 39)
     mark("acantilado", 70, "t")
     for n in range(1, 6):
         mark("navegante_" + str(n), 70, "2")
-    mark("permiso", 70, (85, 193))
+    mark("permiso", 70, "u" if modern else (85, 193))
     mark("collar", 70, (211, 77))
     mark("cubierta_fantasma", 77)
     mark("literas", 73)
     mark("pluma", 75, (67, 77), world=True)
-    mark("cosquillas_1", 73, "u")
+    # El original ya hizo la primera cosquilla y va a repetirla.
+    mark("cosquillas_1", 73, "u", occurrence=2)
     mark("cosquillas_2", 73, "p")
     mark("jarra", 73, (39, 70))
     mark("camarote_fantasma", 72, "u")
@@ -214,7 +223,7 @@ def align(path, events):
     mark("engrasada", 77, "o")
     mark("herramientas", 71, (230, 81))
     mark("caja", 75, "l")
-    mark("raiz", 75, (67, 77), world=True)
+    mark("raiz", 75, (146, 103), world=True)
     mark("con_raiz", 77, (110, 78))
     mark("desembarco", 70, (8, 90))
     mark("entrega", 25, "1")

@@ -26,7 +26,6 @@ inline bool visible(const Screen& frame,const Screen& model,int rows,int xmin=0,
 
 inline Point buscarCueva(Recorrido& r,bool volver=false){
     auto& g=r.g;
-    r.page(3);
     const auto& frame=g.screen;
     auto model=std::make_unique<Screen>(frame.palette,frame.mask,frame.font,frame.voiceFont,frame.voiceHeight);
     const auto& suit=lookout::departure::navigator;
@@ -115,7 +114,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         bool consult=!r.alterna||result<0;
         if(consult){
             // El botón secundario consulta la cabeza. Ir a deja intacto el inventario.
-            r.click(166,193,true);
+            r.item(311,0,true);
             r.dibujar();
             const auto& lines=lookout::departure::lines.at("mazeDirections");
             int message=-1;
@@ -157,7 +156,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
             for(int row=12;row<144;row+=24){
                 r.cursor(x,row);
                 r.dibujar();
-                if(std::equal(model->pixels.begin()+144*320,model->pixels.begin()+153*320,
+                if(std::equal(model->pixels.begin()+144*320,model->pixels.begin()+152*320,
                               frame.pixels.begin()+144*320))return {x,row};
             }
         }
@@ -173,7 +172,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         auto atEdge=[&](int x){
             r.cursor(x,y);
             r.dibujar();
-            return std::equal(model->pixels.begin()+144*320,model->pixels.begin()+153*320,
+            return std::equal(model->pixels.begin()+144*320,model->pixels.begin()+152*320,
                               frame.pixels.begin()+144*320);
         };
         int x=side==Left?3:316;
@@ -214,7 +213,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     model->pixels.fill(0xff000000);
     constexpr auto label=U"Ir a cueva";
     model->label(label,{(320-model->textWidth(label))/2,144},4);
-    auto begin=model->pixels.begin()+144*320,end=model->pixels.begin()+153*320;
+    auto begin=model->pixels.begin()+144*320,end=model->pixels.begin()+152*320;
     r.check(std::any_of(begin,end,[](Color pixel){return pixel!=0xff000000;}),"Rótulo de cueva legible");
     // Tras el paso inferior, comprobar si hay una cueva cercana a la derecha
     // del personaje antes de mirar al fondo de la sala.

@@ -38,7 +38,7 @@ static void rutaEsgrima(Recorrido& r){
     forest();
     travel(8,110,85);
     travel(271,104,int(L::Bridge));
-    r.key('g');r.click(170,181);r.click(135,99);r.run(750);
+    r.item(378,'g');r.click(135,99);r.run(750);
     r.check(g.toll.paid&&g.food.place[Kitchen::Fish]==Kitchen::Consumed&&g.location==L::Island,
             "Pagar el peaje del puente con el pescado");
     travel(271,104,int(L::Gym));

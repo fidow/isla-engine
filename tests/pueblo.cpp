@@ -148,7 +148,7 @@ static void checkTownList(){
     g.key('q');
     CHECK(g.townScroll==0);
     g.click({85,193});
-    CHECK(!g.townList);
+    CHECK(g.townList&&!g.townScroll);
     g.click({130,193});
     CHECK(g.townList&&!g.townScroll);
     g.key('a');
@@ -216,7 +216,12 @@ static void checkPanAndCoins(const std::string& saved){
         const int balance=g.purse.balance;
         CHECK(balance>0&&g.food.place[Kitchen::Pan]==Kitchen::Bag);
         g.draw();
-        if(!list)g.click({85,193});
+        if(!list){
+            // Comprobar la compatibilidad con las partidas sin @MELEELIST.
+            g.townList=false;
+            auto legacy=loadGame(saveGame(g));
+            CHECK(legacy&&!legacy->townList);
+        }
         CHECK(g.townList==list);
         auto select=[&](int id){
             if(!list){
@@ -7035,6 +7040,11 @@ int main(int argc,char** argv){
         stairs->skip();stairs->draw();
         CHECK(stairs->voyage.options().size()==4);
         stairs->skip();CHECK(stairs->voyage.options().size()==4);
+        // Este segundo recorrido usa el guardado por páginas anterior a las seis
+        // filas. El recorrido completo de ruta_barco ejerce la lista de VGA.
+        sold->townList=false;
+        sold=loadGame(saveGame(*sold));
+        CHECK(sold&&!sold->townList);
         sold->location=Island;sold->hero.pos=island::approach872;
         sold->enterRoad();
         sold->click({70,126});
@@ -7372,7 +7382,14 @@ int main(int argc,char** argv){
         for(int id=373;id<=377;++id)CHECK(mugs.state(id)==grog::State::Empty);
         if(!run.service.open)go(285,91,true);
         checkKitchenCrossing(run,true);
-        run.click({171,155});go(17,124);
+        auto useMug=[](Coast& game,int id,bool first=true){
+            CHECK(game.townList);
+            int row=findTownRow(game,id);
+            CHECK(row>=0&&row<6);
+            if(first)game.key('u');
+            game.click({183,156+8*row});
+        };
+        useMug(run,373);go(17,124);
         CHECK(mugs.active()==373&&mugs.warned);
         CHECK(run.effects.playing(sounds::effect0067)&&!run.effects.playing(sounds::effect0048));
         run.skip();
@@ -7383,7 +7400,7 @@ int main(int argc,char** argv){
         go(4,64);go(51,85);
         CHECK(run.location==Dock);
         auto pour=[&](int row){
-            run.click({170,155+9*row});run.click({170,164+9*row});
+            useMug(run,373+row);useMug(run,374+row,false);
             CHECK(mugs.active()==374+row);
         };
         pour(0);
@@ -7473,7 +7490,7 @@ int main(int argc,char** argv){
         }
         auto branch=loadGame(saveGame(run));
         CHECK(branch);
-        branch->click({85,192});branch->click({85,192});branch->click({170,182});branch->click({178,94});
+        useMug(*branch,376);branch->click({178,94});
         using Flight=jail::Prison::Flight;
         int pourSteps=0,hiss=0,melt=0,turn=0,look=0,outSteps=0,runSteps=0,reaction=0;
         bool opened=false,closed=false;
@@ -7519,7 +7536,7 @@ int main(int argc,char** argv){
         CHECK(branch->prison.hit({178,94})->id==417);
         CHECK(branch->prison.mugs.ratFree&&!branch->prison.mugs.otisFree);
         CHECK(loadGame(saveGame(*branch)));
-        run.click({170,182});go(77,95);
+        useMug(run,376);go(77,95);
         CHECK(mugs.otisFree&&!mugs.ratFree&&saveGame(run).empty());
         for(int i=0;i<5000&&run.prison.active();++i){run.step();if(i%10==0)run.draw();}
         CHECK(!run.prison.active()&&loadGame(saveGame(run)));
@@ -8012,7 +8029,9 @@ int main(int argc,char** argv){
             run.draw();
         };
         if(direct){
-            run.click({87,192});run.key('g');run.click({167,165});
+            int row=findTownRow(run,940);
+            CHECK(row>=0&&row<6);
+            run.key('g');run.click({183,156+8*row});
             CHECK(run.food.selected==940);
         }
         move({240,66},10);

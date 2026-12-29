@@ -1,5 +1,6 @@
 """Visita al camarote, llave y sala de las ratas."""
 from color_vga import vga_image
+from lienzo_320 import preserve_canvas, snapshot
 from pathlib import Path
 from PIL import Image
 import json
@@ -11,6 +12,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled', timeout=60000)
     canvas = page.locator('canvas')
@@ -24,12 +26,11 @@ with sync_playwright() as pw:
     def snap(name, menu=False, debug=False):
         page.wait_for_timeout(300)
         path = root/'build'/f'debug-{name}.png'
-        canvas.screenshot(path=path)
-        with Image.open(path) as raw:
-            frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
-            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
-            return frame
+        frame = snapshot(canvas)
+        frame.save(path)
+        assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+        assert (frame.getpixel((271,3))==(16,24,48))==debug, name
+        return frame
     def jump(n):
         key('F8')
         tap(291,32)
@@ -86,29 +87,51 @@ with sync_playwright() as pw:
     tap(194,99)
     page.wait_for_timeout(800)
     snap('iman-escotilla',debug=True)
-    tap(159,99)
+    # La cámara sigue en 32 tras abrir la escotilla (226,99).
+    tap(194,99)
     page.wait_for_timeout(850)
     cellar=snap('iman-rata',debug=True)
     key('u')
     tap(166,174)
     tap(114,131)
-    page.wait_for_timeout(6500)
-    fed=snap('iman-plato',debug=True)
+    # La animación de beber comienza tras acercarse al plato.
+    page.wait_for_timeout(5100)
+    for _ in range(20):
+        fed=snap('iman-plato',debug=True)
+        if len(set(fed.crop((0,153,146,189)).getdata()))>1:break
+    else:raise AssertionError("El panel no volvió tras beber")
     assert crop(cellar,(153,102,192,132))!=crop(fed,(153,102,192,132))
     key('p')
     tap(270,114)
-    page.wait_for_timeout(1500)
-    key('Escape')
-    grease=snap('iman-manteca',debug=True)
+    for _ in range(18):
+        grease=snap('iman-manteca',debug=True)
+        if len(set(grease.crop((157,189,291,198)).getdata()))>1:break
     assert len(set(grease.crop((157,189,291,198)).getdata()))>1
     def cross(x,y,ms=1750):
         tap(x,y)
         page.wait_for_timeout(ms)
-    cross(54,80,2050)
-    cross(10,65)
-    cross(35,60,2200)
+    def enter(x,y,room):
+        tap(x,y)
+        return camera(room)
+
+    def camera(room):
+        # Tras un desplazamiento, localizar el borde antes de enviar
+        # la orden siguiente. En la marcha se puede seguir pulsando.
+        with Image.open(root/f'assets/backgrounds/{room:04}.png') as image:
+            bg=vga_image(image.convert('RGB'))
+        puntos=[(col,fila) for col in range(0,320,8) for fila in range(16,144,6)]
+        for _ in range(28):
+            frame=snap('iman-paso-'+str(room),debug=True)
+            if len(set(frame.crop((0,153,146,189)).getdata()))==1:continue
+            for edge in range(0,bg.width-319,8):
+                if sum(frame.getpixel(p)==bg.getpixel((p[0]+edge,p[1])) for p in puntos)>0.8*len(puntos):
+                    return edge
+        raise AssertionError(('entrada en sala',room))
+    left=enter(54,80,75)
+    enter(78-left,65,73)
+    left=enter(35,60,77)
     key('o')
-    cross(270,86,900)
+    cross(430-left,86,900)
     # OC 803. La hoja se retira al paso 186. Los verbos vuelven al acabar la ronda.
     with Image.open(root/'assets/objects/0077-0802.png') as image:
         ajar=vga_image(image.convert('RGB')).getpixel((28,26))
@@ -144,19 +167,20 @@ with sync_playwright() as pw:
         return sum(b>100 for r,g,b in frame.crop((104,56,144,104)).getdata())
     assert blue(guard)>blue(tools)
     assert len(set(tools.crop((157,153,291,162)).getdata()))>1
-    cross(230,81,1200)
-    cross(200,124,1200)
-    cross(270,72,1800)
+    left=enter(230,81,77)
+    enter(360-left,124,73)
+    left=enter(270,72,75)
     key('u')
     tap(166,157)
-    cross(312,88,2100)
-    key('Escape')
-    # OC 781 espera la pieza AD 53 tras los golpes y la apertura.
-    page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso'",timeout=9000)
+    tap(312-left,88)
+    # La marcha, el texto y los golpes preceden a la apertura del cajón.
+    # OC 781 espera la pieza AD 53 tras la apertura.
+    page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso'",timeout=21000)
     page.wait_for_function("document.querySelector('#audio').textContent==='Sin música en esta escena'",timeout=4500)
     snap('iman-cajon',debug=True)
+    left=camera(75)
     key('l')
-    cross(233,88,700)
+    cross(312-left,88,700)
     key('Escape')
     rootItem=snap('iman-raiz',debug=True)
     assert len(set(rootItem.crop((157,162,291,171)).getdata()))>1

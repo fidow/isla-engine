@@ -47,11 +47,10 @@ inline void rutaMono(Recorrido& r){
     r.check(r.g.location==L::Jungle,"Regresar a la selva");
     r.run(60);
     r.go(monkey.tiny.pos.x,monkey.tiny.pos.y,21);
-    r.page(0);
     for(int i=1;i<=5;++i){
         for(int t=0;t<Visit::climbTicks&&monkey.motion==Visit::Climb;++t)r.run(1);
-        r.key('g');
-        r.click(166,156);
+        constexpr int fruit[5]={273,274,275,298,299};
+        r.item(fruit[i-1],'g');
         r.click(monkey.ape.pos.x,monkey.ape.pos.y-9-monkey.elevation());
         r.wait();
         r.check(monkey.fed==i&&state.fruit()==5-i,"Entregar un plátano al mono");

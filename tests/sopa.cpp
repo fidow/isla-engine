@@ -437,7 +437,7 @@ static int checkCargo(){
     g.click({153,157});
     CHECK(g.cargoScroll==0);
     g.click({20,193});
-    CHECK(!g.cargoList);
+    CHECK(g.cargoList&&!g.cargoScroll);
     g.key('q');
     CHECK(g.cargoList&&g.cargoScroll==0);
     const auto first=g.inventorySlots();
@@ -458,7 +458,7 @@ static int checkCargo(){
     g.click({153,157});
     CHECK(g.cargoScroll==0);
     g.click({20,193});
-    CHECK(!g.cargoList);
+    CHECK(g.cargoList&&!g.cargoScroll);
     g.click({20,193});
     CHECK(g.cargoList);
     int cereal=-1;
@@ -545,7 +545,9 @@ static int checkCargoSave(){
     auto copy=loadGame(saved);
     CHECK(copy&&copy->cargoList&&copy->cargoScroll==g.cargoScroll&&ordered(copy->inventorySlots()));
     copy->click({20,193});
-    CHECK(!copy->cargoList);
+    CHECK(copy->cargoList&&copy->cargoScroll==g.cargoScroll);
+    // Conservar la lectura de los guardados por páginas.
+    copy->cargoList=false;
     auto paged=saveGame(*copy);
     CHECK(paged.ends_with(" @CARGO -1 3 81 88 80\n"));
     copy=loadGame(paged);
@@ -745,7 +747,7 @@ static int checkPotObjects(){
     struct Cargo {int id,page,row;};
     auto put=[&](Cargo item){
         auto& g=*ship;
-        if(g.cargoList)g.click({20,193});
+        g.cargoList=false; // Ejercitar las coordenadas del formato anterior.
         for(int i=0;i<6&&g.cabin.page!=item.page;++i)g.click({85,193});
         g.draw();
         g.key('u');g.click({196-g.screen.camera,94});

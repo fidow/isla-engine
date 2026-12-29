@@ -780,7 +780,15 @@ int main(int argc,char** argv){
     auto begin=[&](Point point,Guest guest){
         auto prior=world.training.record.scriptRandom;
         world.click(point,true);
-        for(int i=0;i<200&&!session.active();++i)world.step();
+        // SC 156 hace un sorteo antes del paso de cada ciclo de marcha.
+        // Después se escogen las 90 franjas del retrato al entrar.
+        int phase=std::max(0,world.scriptPhase);
+        for(int i=0;i<200&&!session.active();++i){
+            if(!phase)prior(233);
+            phase=(phase+1)%ScriptClock::cycles(1);
+            world.step();
+        }
+        CHECK(world.scriptPhase==phase);
         CHECK(session.guest==guest&&saveGame(world).empty());
         int portrait=guest==Guest::Mancomb?79:guest==Guest::Estevan?81:guest==Guest::Vendor?82:0;
         CHECK(world.activePortrait==portrait&&world.portraitReveal.active()==bool(portrait));

@@ -31,7 +31,20 @@ static void rutaCirco(Recorrido& r){
     menu(Phase::Helmet);r.key('2');
     menu(Phase::Give);
     r.check(show.agreed&&show.inventory(),"Aceptar la prueba del hombre bala");
-    r.key('g');r.click(170,175);r.click(148,105);
+    auto slots=g.inventorySlots();
+    r.check(g.townList&&slots.size()==3,"Inventario en la carpa");
+    // Coordenadas observadas al entregar el casco, incluidos ambos extremos.
+    constexpr int ends[]={253,219,217};
+    for(int i=0;i<3;++i){
+        const auto& row=slots[i];
+        int top=152+8*i;
+        r.check(row.id==i&&row.contains({176,top})&&row.contains({ends[i]-1,top+7})
+                &&!row.contains({175,top})&&!row.contains({ends[i],top})
+                &&!row.contains({176,top-1})&&!row.contains({176,top+8}),
+                "Límites de carne, cacerola y pescado");
+    }
+    r.check(g.pointedRow({170,175})<0&&g.pointedRow({176,160})==1,"Zona de selección del casco");
+    r.item(333,'g');r.click(148,105);
     menu(Phase::Answer);
     r.check(g.hero.pos==isla::Point{317,122}&&g.hero.facing==isla::Front&&g.hero.pose==9,
             "Conservar la posición del cañón mientras el actor 11 representa la caída");

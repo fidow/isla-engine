@@ -49,7 +49,7 @@
     },
     "R200": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "R201": {
       "estado": "I",
@@ -72,7 +72,7 @@
     },
     "L51": {
       "estado": "I",
-      "nota": "research/fidelidad/ampliacion-duelos.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "L52": {
       "estado": "I",
@@ -84,7 +84,7 @@
     },
     "H-OMC-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "L32": {
       "estado": "I",
@@ -104,7 +104,7 @@
     },
     "R39": {
       "estado": "I",
-      "nota": "research/auditoria_comercio.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "R109": {
       "estado": "I",
@@ -227,11 +227,11 @@
     },
     "H-COM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-OMC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "R69": {
       "estado": "V",
@@ -329,15 +329,15 @@
     },
     "H-MCO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-CMO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-MOC-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "R147": {
       "estado": "C",
@@ -397,31 +397,31 @@
     },
     "H-CMO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "H-COM-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "H-MOC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "H-OCM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-CMO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-MCO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-OCM-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "L212": {
       "estado": "I",
@@ -557,47 +557,47 @@
     },
     "H-CMO-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "H-MCO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "H-MOC-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "H-OCM-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "H-OMC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-COM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-COM-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-MCO-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-MOC-recargas": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-OCM-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "T-OMC-continua": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1313"
+      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1315"
     },
     "L78": {
       "estado": "I",
@@ -828,8 +828,10 @@
         "L51",
         "R39"
       ],
-      "estado": "D",
-      "observacion": "Dar la cacerola funciona en (170, 175) en la prueba del motor. El original exige señalar la fila del objeto."
+      "estado": "C",
+      "observacion": "Dar la cacerola funciona en (170, 175) en la prueba del motor. El original exige señalar la fila del objeto.",
+      "comparacion": "research/filas_vga.py",
+      "regresion": "tests/ruta_circo.hpp"
     },
     "D019": {
       "casos": [
@@ -1426,8 +1428,10 @@
         "R33",
         "L33"
       ],
-      "estado": "D",
-      "observacion": "En la llegada al muelle el botón Lista añade 53 píxeles al panel. La marca completa incluye también 23 o 24 píxeles de puntero en la escena."
+      "estado": "C",
+      "observacion": "El botón Lista añadía 53 píxeles al panel del muelle. Las 24 entradas a la sala 33 ya presentan el panel VGA completo.",
+      "comparacion": "research/imagenes_parejas_vga.py",
+      "regresion": "tests/recorrido.cpp"
     },
     "D079": {
       "casos": [
@@ -1827,6 +1831,105 @@
       "observacion": "Al entrar en la medición del centro de la calle en H-CMO continua ya hay un segundo paseante en marcha. La sonda inicial solo reproduce el próximo y difiere en 50 ciclos.",
       "comparacion": "research/partida_web_calle.py",
       "regresion": "research/partida_web_calle.cpp"
+    },
+    "D121": {
+      "casos": [
+        "R33",
+        "L33",
+        "L41",
+        "L51"
+      ],
+      "estado": "D",
+      "observacion": "La copia dibuja una cruz intermitente con 24 posiciones en blanco o en dos grises. La versión de escritorio usa el cursor del sistema y la captura nativa lo omite."
+    },
+    "D122": {
+      "casos": [
+        "L30",
+        "R113"
+      ],
+      "estado": "D",
+      "observacion": "Acceder por 401 coloca al jugador en (80,126) en la copia. La primera orden de crédito empieza en otra posición en el motor."
+    },
+    "D123": {
+      "casos": [
+        "L59",
+        "R113"
+      ],
+      "estado": "D",
+      "observacion": "El primer menú de Stan aparece con los pies en (370,104) y la cámara en 296. Al negociar se debe llegar a (428,42) de espaldas con cámara 296 o 264 según la visita."
+    },
+    "D124": {
+      "casos": [
+        "L53"
+      ],
+      "estado": "D",
+      "observacion": "Al entrar al despacho por 473 o 633 el original deja al héroe en (91,97) de frente. El motor lo hace caminar a (114,108)."
+    },
+    "D125": {
+      "casos": [
+        "L7"
+      ],
+      "estado": "D",
+      "observacion": "La entrada al camarote mantiene el control desde el inicio de la marcha hasta que termina la frase. La orientación final, el reloj y las órdenes durante el trayecto difieren."
+    },
+    "D126": {
+      "casos": [
+        "L33",
+        "R163"
+      ],
+      "estado": "D",
+      "observacion": "F5 admite guardar durante la conversación bajo el agua, recupera posiciones, aire, voces y azar. El motor impide guardar durante toda la inmersión."
+    },
+    "D127": {
+      "casos": [
+        "R200",
+        "L33"
+      ],
+      "estado": "D",
+      "observacion": "F5 ofrece nueve puestos en la copia y el motor presenta uno solo. La diferencia es relevante para conservar un estado anterior a un desenlace irreversible."
+    },
+    "D128": {
+      "casos": [
+        "R73"
+      ],
+      "estado": "D",
+      "observacion": "Entre las cartelas 8 y 9 del prólogo se borran 4.288 posiciones de tinta dos muestras antes de que el original sustituya el texto."
+    },
+    "D129": {
+      "casos": [
+        "L38",
+        "L96",
+        "R199"
+      ],
+      "estado": "D",
+      "observacion": "En el saludo la entrada individual de teclado o ratón adelanta una página. El original espera. Ambos botones juntos saltan la secuencia del mirador o el capítulo."
+    },
+    "D130": {
+      "casos": [
+        "L65"
+      ],
+      "estado": "D",
+      "observacion": "La cámara no conserva el centro del ciclo anterior al activar la iluminación del pasillo. Recargar en (791,122) cambia hasta 47 píxeles del navegante."
+    },
+    "D131": {
+      "casos": [
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L18"
+      ],
+      "estado": "D",
+      "observacion": "Las órdenes de la barca pierden el último ciclo de SC 33. Al detenerse la estela y al llegar a la grieta difieren el reloj o la posición."
+    },
+    "D132": {
+      "casos": [
+        "L204",
+        "L215"
+      ],
+      "estado": "D",
+      "observacion": "En el bosque el aviso de cambio de disco y la vuelta a la bifurcación tras caminar sin mapa difieren de la copia."
     }
   },
   "internas": {}

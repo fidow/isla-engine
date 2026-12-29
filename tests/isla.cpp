@@ -355,9 +355,13 @@ static void checkIslandList(){
     copy->key('q');
     CHECK(copy->islandScroll==0&&copy->inventorySlots().front().id==273);
     copy->click({20,193});
-    CHECK(!copy->islandList);
+    CHECK(copy->islandList&&copy->islandScroll==0);
+    // Las partidas anteriores podían guardarse sin la lista.
+    copy->islandList=false;
     auto paged=saveGame(*copy);
     CHECK(!paged.empty()&&paged.find(" @ISLANDLIST ")==std::string::npos);
+    copy=loadGame(paged);
+    CHECK(copy&&!copy->islandList);
     copy->click({20,193});
     CHECK(copy->islandList);
     // OC 163. Encender la presa con la brújula aunque la roca ya no se vea.
@@ -437,6 +441,8 @@ static void checkIslandOrder(){
     auto copy=loadGame(saved);
     CHECK(copy&&copy->islandList&&copy->islandScroll==g.islandScroll&&ordered(*copy));
     copy->click({20,193});
+    CHECK(copy->islandList&&copy->islandScroll==g.islandScroll&&ordered(*copy));
+    copy->islandList=false;
     auto paged=saveGame(*copy);
     CHECK(paged.find(" @ISLANDLIST ")==std::string::npos&&paged.find(order+" MONO ")!=std::string::npos);
     copy=loadGame(paged);

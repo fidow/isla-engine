@@ -27,7 +27,7 @@ static void rutaBarco(Recorrido& r){
     };
     settle();
     act('o',118,104);act('l',118,104);
-    r.page(0);r.click(166,182);settle();
+    r.item(80,'l');settle();
     act('p',157,74);act('p',149,86);
     r.check(g.cabin.bookmark&&g.cabin.ink,"Leer el diario y recoger la tinta");
     through(14,130,L::Deck);
@@ -42,31 +42,30 @@ static void rutaBarco(Recorrido& r){
     through(201,56,L::Passage);
     through(235,78,L::Galley);
     act('p',96,99);act('o',59,64);act('p',78,75);
-    r.key('o');r.click(166,156);settle();
+    r.item(182,'o');settle();
     r.check(stock.pan&&stock.prize,"Cacerola y premio del cereal");
     through(25,92,L::Passage);
     through(271,55,L::Deck);
     through(109,60,L::Cabin);
-    r.page(3);r.key('l');r.click(175,165);settle();
-    r.key('u');r.click(175,165);r.world(272,92);settle();
+    r.item(175,'l');settle();
+    r.item(175,'u');r.world(272,92);settle();
     act('p',287,110);act('o',150,121);act('l',150,121);
     r.check(stock.identified&&stock.cupboard&&stock.paper,"Abrir el armario y registrar el baúl");
-    r.click(165,174);
+    r.item(91,'l');
     r.check(stock.reading,"Leer la receta");
     r.click(160,100);
     through(14,130,L::Deck);
     through(158,71,L::Passage);
     through(235,78,L::Galley);
 
-    auto mix=[&](int page,int row){
+    auto mix=[&](int id){
         auto count=g.stew.added.count();
-        r.page(page);r.key('u');r.click(176,156+9*row);r.world(196,94);
+        r.item(id,'u');r.world(196,94);
         for(int i=0;i<200&&!g.crossing.busy()&&g.stew.added.count()==count;++i)r.step();
         r.check(g.stew.added.count()==count+1,"Añadir un ingrediente al caldero");
         if(!g.crossing.busy())settle();
     };
-    mix(1,1);mix(4,3);mix(4,1);mix(3,0);
-    mix(4,2);mix(3,4);mix(2,0);mix(3,3);
+    for(int id:{88,105,251,182,108,409,391,904})mix(id);
     r.check(g.crossing.stage==Trip::Vapour&&!g.stew.portion,"Vapores de la receta completa");
     bool woke=false;
     for(int i=0;i<1400&&g.crossing.busy();++i){
@@ -76,14 +75,13 @@ static void rutaBarco(Recorrido& r){
         }
     }
     r.check(woke&&!g.crossing.busy()&&!g.stew.seen,"Despertar antes de avistar la isla");
-    r.page(1);r.key('u');r.click(165,156);
+    r.item(81,'u');
     r.check(g.food.selected==81,"Seleccionar la pluma");
     r.world(192,116);settle();
     r.check(stock.flame&&g.cabin.page==5,"Prender la pluma en el fuego de la cocina");
-    r.key('u');r.click(165,165);
-    r.check(g.food.selected==951,"Masa en llamas en la segunda fila");
+    r.item(951,'u');
+    r.check(g.food.selected==951,"Seleccionar la masa en llamas");
     r.key('w');
-    r.page(4);
     through(25,92,L::Passage);
     through(205,124,L::Hold);
     act('p',102,105);
@@ -98,8 +96,8 @@ static void rutaBarco(Recorrido& r){
     }
     r.dibujar();
     r.check(sighted&&g.stew.seen&&!g.crossing.busy()&&g.location==L::Deck,"Avistar Isla Mono");
-    r.check(stock.holdRope&&g.stew.portion&&stock.pan&&stock.flame&&g.cabin.page==4,"Material para el disparo");
-    r.key('u');r.click(165,193);r.world(272,85);
+    r.check(stock.holdRope&&g.stew.portion&&stock.pan&&stock.flame&&g.cargoList,"Material para el disparo");
+    r.item(95,'u');r.world(272,85);
     for(int t=0;t<150&&!stock.rigging;++t)r.step();
     r.check(r.guardar().empty(),"No guardar a mitad del corte de mecha");
     r.key('w');r.world(158,71);
@@ -110,7 +108,7 @@ static void rutaBarco(Recorrido& r){
         r.step();
     }
     r.check(!stock.rigging&&!g.hero.pose&&stock.fuse&&stock.cuts==1,"Terminar de colocar la mecha");
-    r.key('u');r.click(165,183);r.world(303,63);
+    r.item(105,'u');r.world(303,63);
     for(int t=0;t<150&&!stock.loading;++t)r.step();
     r.check(r.guardar().empty(),"No guardar mientras se carga la boquilla");
     for(int left=9;left>0;--left){
@@ -126,7 +124,7 @@ static void rutaBarco(Recorrido& r){
     const auto& hiss=lookout::sounds::effect0030;
     const auto& shot=lookout::sounds::effect0029;
     auto ignite=[&](Recorrido& test){
-        test.page(5);test.key('u');test.click(165,165);test.world(242,76);
+        test.item(951,'u');test.world(242,76);
         for(int i=0;i<200&&!test.g.supplies.burning;++i)test.step();
         test.check(test.g.supplies.burning==1&&test.g.effects.playing(hiss)&&test.guardar().empty(),
                    "Encender la mecha");
@@ -167,7 +165,7 @@ static void rutaBarco(Recorrido& r){
         miss.check(copy->supplies.blast==21,"Último cuadro de humo del cañón");
         miss.run(1);
         miss.check(!copy->supplies.blast&&copy->location==L::Deck,"Fin de la humareda");
-        miss.page(4);miss.key('u');miss.click(165,193);miss.world(272,85);miss.run(130);
+        miss.item(95,'u');miss.world(272,85);miss.run(130);
         miss.check(copy->supplies.cuts==2&&copy->supplies.fuse,"Reponer la mecha");
         ignite(miss);
         miss.key('u');miss.world(303,63);miss.run(85);
@@ -177,7 +175,7 @@ static void rutaBarco(Recorrido& r){
     {
         auto shortcut=lookout::loadGame(saved);
         Recorrido pan{*shortcut};
-        pan.page(4);pan.key('u');pan.click(165,156);
+        pan.item(183,'u');
         pan.run(170);
         pan.check(shortcut->location==L::Beach,"Encender y disparar al usar la cacerola");
     }

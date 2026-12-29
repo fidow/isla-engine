@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         page.click('#save')
         return page.evaluate("localStorage.getItem('isla.coast.save')").split()
     def fields(data):
-        return data[:next((i for i,v in enumerate(data) if v in ('GULL','@MELEEORDER')),len(data))]
+        return data[:next((i for i,v in enumerate(data) if v in ('@BUBBLE','GULL','@MELEELIST','@MELEEORDER')),len(data))]
     def frame():
         return snapshot(canvas)
     def load(data):
@@ -87,7 +87,8 @@ with sync_playwright() as pw:
     page.wait_for_timeout(10000)
     frame().save(root/'build'/'gaviota-salida.png')
     result=save()
-    assert result[-3:]==['@MELEEORDER','1','378'],result
+    order=result.index('@MELEEORDER')
+    assert result[order:order+3]==['@MELEEORDER','1','378'],result
     assert fields(result)[-10]=='1' and fields(result)[-5]=='2',(result[-12:],errors)
     # Los pies quedan en (294,131). A309 limita el centro a 240 y
     # calcula la altura de voz restando 80 a la posición del actor.

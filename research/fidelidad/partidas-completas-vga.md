@@ -127,3 +127,36 @@ La [segunda matriz completa](parejas-1.3.13.csv) reutiliza las mismas 6.360 capt
 Para esta serie, añadir `inventario` a la lista de `--exigir` del comando anterior. Las trazas 1.3.12 y 1.3.13 tienen distinto itinerario. El verificador de cada revisión compara la secuencia completa de salas de su piloto.
 
 El [detalle por sala de esta revisión](imagenes-1.3.13.csv) registra 45 imágenes de pantalla completa idénticas, 116 escenas y 828 paneles iguales en seis bits. En 660 tomas con la cámara igual, los cambios de escena se limitan al entorno del ratón, incluidos los cuadros sin diferencias. La mediana es de 285 píxeles de escena y 968 de panel. El subconjunto con pie, orientación, sala y cámara coincidentes tiene medianas de 108 y 619. En el muelle y la carpa la comparación conjunta delata la disposición de la mochila incluso con un estado de pertenencia idéntico. Se mantiene la comprobación específica de los controles y las filas.
+
+## Cruce de 1.3.15
+
+El [resultado por partida](parejas-1.3.15.csv) procede de las 24 rutas de la copia local. Se conservaron las 6.360 capturas originales. Las 59.976 entradas del motor incluyen ahora el desplazamiento del inventario con Q y A. Se verificó la reproducción de las 24 trazas completas, incluidas 36 recargas en las doce que las llevan. Coinciden la ubicación lógica, los reclutas, el saldo y el orden de los objetos en las 3.132 marcas. Coinciden pie, orientación y cámara en 2.388. Los dos registros globales de azar difieren en las 3.132. El tiempo total del motor respecto a la copia va de −541,75 a +336,36 segundos. El número de combates, la ruta del mapa, el tiempo de respuesta del piloto y la cadencia de la copia intervienen en esa diferencia.
+
+El [desglose visual](imagenes-1.3.15.csv) reúne 44 ubicaciones. A seis bits por canal, sin borrar el cursor, coinciden 122 escenas superiores, 1.624 paneles inferiores y 86 cuadros completos. El panel del muelle al llegar, el de la cocina tras recoger la cacerola y el de la carpa al aceptar el reto son idénticos en las 24 rutas. En el muelle quedan 23 o 24 diferencias en la escena superior, todas en los trazos de la cruz del ratón.
+
+### Ajustes de los puntos de comparación
+
+La [selección de acciones](../parejas_vga.py) usa el orden de las entradas. El final de la esgrima se toma tras el encuentro automático del mapa. La excavación empieza ante la orden de Usar, después de caminar. La primera cosquilla y la recogida de la raíz se miden antes de la orden siguiente a cada interacción. Esas cuatro correcciones explican las 96 coincidencias de posición adicionales respecto a la primera medición de esta misma versión. En el pasillo se toma la segunda orden de marcha. Las dos ofertas de Stan se miden en el menú de opciones y en la repetición de la oferta final. Persisten diferencias de posición y cámara en el astillero.
+
+### R39 y D018. Selección de la cacerola
+
+La [sonda de la carpa](../filas_vga.py) vuelve al mismo estado después de pulsar Dar. Se da un clic real, se aparta el puntero y se leen las variables 108 y 110. El objeto señalado puede figurar en 108 aunque el clic se haya rechazado. Solo el valor 132 de la segunda variable identifica la espera de un destinatario.
+
+| Objeto | Identificador | X inclusiva | Y inclusiva |
+|---|---:|---|---|
+| Cacho de carne | 331 | 176–252 | 152–159 |
+| Cacerola | 333 | 176–218 | 160–167 |
+| Pescado | 378 | 176–216 | 168–175 |
+
+Las [294 medidas de la copia](filas-1.3.15.json) coinciden con las cajas exportadas por cada una de las 24 trazas. La malla contiene 94 abscisas por fila y cuatro puntos adicionales por fila para ambos bordes verticales. Incluye la columna contigua al último píxel con tinta. Los 28 puntos auxiliares de la cocina, circo, bodega y playa comprueban únicamente la copia. Los clics en (85,193), (28,191) y (130,193) mantienen el inventario. La orden anterior en (170,175) queda fuera de las tres cajas.
+
+[El recorrido](../../tests/ruta_circo.hpp) verifica los extremos y da el objeto al actor. La partida nueva conserva la lista de seis filas al embarcar y al llegar a la isla. Los guardados antiguos por páginas mantienen su lectura y permiten entrar a la lista. [El ensayo web](../../tests/circo.py) verifica las negativas de los dos hermanos, la entrega, el pago y la recarga. Compara los dos banderines y el reloj de SC 156 tras reproducir dos veces los mismos 66 pasos. Los ensayos de [Mêlée](../../tests/lista_melee.py), [barco](../../tests/lista_barco.py) e [isla](../../tests/lista_isla.py) comprueban el desplazamiento y la selección persistente en Chromium.
+
+Para repetir la medición se necesitan los estados de inicio y una partida que haya pasado por la bodega y la playa. El segundo comando reutiliza los valores publicados. El [comparador de imágenes](../imagenes_parejas_vga.py) y el resumen se generan con los comandos de la sección de repetición, añadiendo `inventario` a `--exigir`.
+
+```powershell
+python -B -X utf8 research/filas_vga.py build/trazas/H-CMO-continua.jsonl --inicio build/partidas/inicio --partida build/partidas/H-CMO-continua
+python -B -X utf8 research/filas_vga.py build/trazas/H-CMO-continua.jsonl --releer --muestras research/fidelidad/filas-1.3.15.json
+```
+
+[El contraste interno de Windows y WebAssembly](tripulaciones-1.3.15.json) compara 3.036 cambios de sala en los seis órdenes de reclutamiento con dos finales, 179 conexiones distintas y 36 recargas. Es una medición de reproducibilidad entre plataformas. Los 24 recorridos frente al original siguen abiertos hasta resolver las diferencias visuales, temporales y de estado.

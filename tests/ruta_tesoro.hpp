@@ -19,7 +19,7 @@ static void rutaCompras(Recorrido& r){
     r.check(g.vendor.options(g.purse).size()==3,"Esperar el precio del mapa");
     r.key('2');r.run(1100);
     r.check(g.vendor.owns&&g.purse.balance==378,"Comprar el mapa");
-    r.click(270,155);r.run(1000);
+    r.item(449,'l');r.run(1000);
     r.check(g.vendor.viewing,"Consultar las instrucciones del mapa");
     r.click(180,45);r.run(15);
     walk(25,132);
@@ -107,7 +107,7 @@ static void rutaTesoro(Recorrido& r){
         trail(668,201);trail(666,64);
     }
     walk(300,110);
-    r.click(270,175);r.world(392,110);r.run(3500);
+    r.item(410,'u');r.world(392,110);r.run(3500);
     r.check(g.barTalk.memory.trials[2]==lookout::tavern::Progress::Acquired,"Desenterrar el tesoro");
     for(int i=0;i<5&&g.screen.camera>90;++i)walk(32,120);
     r.world(119,50);

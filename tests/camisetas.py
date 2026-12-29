@@ -100,7 +100,8 @@ with sync_playwright() as pw:
         canvas.hover(position=point(40,32))
         box=(176,152,320,200)
         inventory=before.crop(box).tobytes()
-        expect(('Volver de',title),label('Páginas',2,189,yellow),
+        old=label('Páginas',2,189,yellow)
+        expect(('Volver de',title),lambda im:not old(im),
                lambda im:im.crop(box).tobytes()==inventory)
 
     for room in ('3','2'):

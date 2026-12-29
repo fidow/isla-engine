@@ -1,4 +1,4 @@
-"""Cocina. Alternar páginas y lista, desplazarla y usar las seis teclas de objeto."""
+"""Cocina. Cargar páginas antiguas, desplazar la lista y usar las seis teclas de objeto."""
 from color_vga import vga_bytes
 import json
 from pathlib import Path
@@ -62,7 +62,8 @@ with sync_playwright() as pw:
         rows=[label(name,176,152+8*i,13 if i==selected else 5)
               for i,name in enumerate(items[offset:offset+6])]
         if selected is not None:rows.append(command('Usar mapa con'))
-        expect(label('Páginas',2,189,14),*rows)
+        _,old=label('Páginas',2,189,14)
+        expect(('Sin mando de páginas',lambda im:not old(im)),*rows)
 
     key('F8')
     click(100,32)
@@ -105,19 +106,19 @@ with sync_playwright() as pw:
     key('q')
     listing(5,0)
     click(20,193)
-    expect(normal,label('mapa',157,189,14),label('Lista',2,189,14))
+    listing(5,0)
     key('w')
-    key('q')
+    for _ in range(5):key('q')
     listing(0)
     click(20,193)
-    expect(normal)
+    listing(0)
     key('a')
     listing(1)
     key('u')
     click(185,187)
     listing(1,4)
     click(20,193)
-    expect(normal,label('mapa',157,189,14))
+    listing(1,4)
     assert not errors,errors
     browser.close()
-    print('OK guardado de cocina, lista compacta, Q/A, teclas 1–6 y regreso a páginas')
+    print('OK guardado de cocina, lista compacta, Q/A, teclas 1–6 y selección persistente')

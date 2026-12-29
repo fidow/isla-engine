@@ -33,9 +33,9 @@ static void rutaIdolo(Recorrido& r){
         r.check(g.location==L::Mansion,"Llegar a la mansión");
     };
     mansion();
-    r.click(267,165);r.click(166,165);
+    r.item(670,'u');r.item(331);
     r.check(estate.seasoned&&!g.forest.petal,"Condimentar la carne con el pétalo");
-    r.click(166,165);walk(70,128);
+    r.item(331,'u');walk(70,128);
     r.check(estate.asleep,"Dormir a los perros");
     r.key('o');walk(110,90);
     r.check(estate.open,"Abrir la puerta de la mansión");
@@ -81,7 +81,7 @@ static void rutaIdolo(Recorrido& r){
     if(!g.shop.open)walk(75,109,true);
     walk(75,109);
     jail();
-    r.click(82,192);r.click(170,192);walk(53,92);
+    r.item(409,'g');walk(53,92);
     auto answer=[&](const char* topic){
         until([&]{return !prison.options(true).empty();},"Esperar la respuesta de Otis");
         auto choices=prison.options(true);
@@ -92,13 +92,12 @@ static void rutaIdolo(Recorrido& r){
     answer("askFile"); // 13BB vuelve directamente a 19E9.
     until([&]{return !prison.active();},"Terminar la conversación con Otis");
     r.check(prison.fresh&&prison.asked,"Preguntar a Otis por la lima");
-    r.click(170,184);walk(53,92);
+    r.item(889,'g');walk(53,92);
     until([&]{return !prison.active();},"Entregar el repelente");
     r.check(prison.exchanged&&!prison.file,"Recibir el pastel de Otis");
-    r.key('o');r.click(170,184);
+    r.item(893,'o');
     until([&]{return g.talk.pages.empty();},"Abrir el pastel");
     r.check(prison.file,"Encontrar la lima");
-    r.click(82,192);
     walk(265,95);
     mansion();
     walk(110,90);

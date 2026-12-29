@@ -122,7 +122,9 @@ with sync_playwright() as pw:
     expect('Desplazamiento acotado al final',lambda im:rows(im)==arrival)
     page.click('#save')
     click(20,193)
-    expect('Páginas',lambda im:not any(rows(im)))
+    expect('La lista sigue en la última fila',lambda im:rows(im)==arrival)
+    key('q')
+    expect('Cambiar la fila antes de cargar',lambda im:rows(im)[1:]==arrival[:-1] and rows(im)!=arrival)
     page.click('#load')
     # Al salir hacia Cargar puede quedar resaltada la última fila.
     canvas.hover(position={'x':4,'y':4})

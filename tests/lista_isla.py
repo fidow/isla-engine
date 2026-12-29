@@ -87,10 +87,12 @@ with sync_playwright() as pw:
     listing(2)
     key('q')
     listing(1)
-    # Guardado temporal de F8. Cambiar a páginas antes de cargar la lista.
+    # La antigua zona de cambio de páginas deja intacta la lista.
     page.click('#save')
     click(20,193)
-    expect('Vista por páginas',label('Lista',2,189,14))
+    listing(1)
+    key('q')
+    listing(0)
     page.click('#load')
     # Dejar el cursor fuera de las filas para medir solo la selección guardada.
     canvas.hover(position={'x':40,'y':60})

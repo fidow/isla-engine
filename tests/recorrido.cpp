@@ -118,9 +118,40 @@ struct Recorrido {
         }
         check(g.location!=L::Island||g.voyage.active(),"Alcanzar el destino en Mêlée");
     }
-    void page(int target){
-        for(int i=0;i<8&&g.cabin.page!=target;++i)click(85,193);
-        check(g.cabin.page==target,"Página de inventario inaccesible");
+    // Buscar siempre por el identificador de la copia. Se desplaza la lista
+    // con Q y A y se pulsa la fila que ve el jugador. No se asigna el estado.
+    void item(int id,char verb=0,bool secondary=false){
+        auto local=[&]{
+            if(!g.townList)return id;
+            if(id==331)return 0;
+            if(id==333)return 1;
+            if(id==378)return 2;
+            if(id==472)return -3;
+            return id;
+        };
+        auto select=[&](){
+            for(const auto& row:g.inventorySlots())if(row.id==local()){
+                check(row.origin.x==176&&row.origin.y>=152&&row.height==8&&row.end>176,
+                      "Fila de inventario VGA");
+                if(verb)key(verb);
+                click((row.origin.x+row.end-1)/2,row.origin.y+4,secondary);
+                return true;
+            }
+            return false;
+        };
+        if(select())return;
+        for(char scroll:{'q','a'}){
+            for(int i=0;i<64;++i){
+                int previous=g.townScroll+g.cargoScroll+g.islandScroll;
+                key(scroll);
+                if(select())return;
+                if(previous==g.townScroll+g.cargoScroll+g.islandScroll)break;
+            }
+        }
+        std::fprintf(stderr,"No se ve el objeto %d en la sala %d, filas",id,int(g.location));
+        for(auto& row:g.inventorySlots())std::fprintf(stderr," %d",row.id);
+        std::fprintf(stderr,"\n");
+        check(false,"Objeto ausente del inventario");
     }
 };
 
@@ -155,9 +186,10 @@ static void rutaPlaya(Recorrido& r){
     r.go(315,120,3);r.go(316,123,4);r.go(116,131,15);
     r.key('p');r.world(118,124);r.wait();
     r.check(a.notes&16,"Piedra de mechero");
-    r.page(6);r.key('u');r.click(170,165);r.world(200,114);r.wait();
+    r.item(845,'u');r.world(200,114);r.wait();
     r.check(a.water.primed&&!a.powder,"Carga de la presa");
-    r.page(2);r.key('u');r.click(170,193);r.page(6);r.go(170,174,4);
+    r.item(163,'u');r.item(846);r.wait();
+    r.check(int(g.location)==4,"Volar la presa");
     r.check(a.water.flowing,"Apertura del cauce");
     r.go(221,157,40);r.key('p');r.go(178,132,40);
     r.check(gap.held==3,"Dos cuerdas");
@@ -181,9 +213,9 @@ static void rutaPlaya(Recorrido& r){
     r.world(90,139);r.wait();r.world(245,134);r.wait();
     r.world(164,139);r.wait();
     r.go(132,196,2);r.go(148,100,18);
-    r.page(2);r.key('u');r.click(170,166);r.go(106,100,18);
+    r.item(842,'u');r.go(106,100,18);
     r.go(132,85,18);
-    r.page(2);r.key('u');r.click(170,157);r.go(139,71,18);
+    r.item(582,'u');r.go(139,71,18);
     r.key('p');r.go(180,54,18);
     r.check(gap.oars&&gap.first&&gap.second,"Recuperar los remos");
     r.go(16,137,2);r.go(151,148,20);
@@ -236,7 +268,7 @@ static void rutaGuia(Recorrido& r){
     r.key('1');
     for(int i=0;i<1800&&!t.offering();++i)r.step();
     r.check(t.offering(),"Esperar la petición de regalo");
-    r.page(3);r.key('g');r.click(165,174);r.world(445,116);r.wait();
+    r.item(738,'g');r.world(445,116);r.wait();
     r.check(t.accepted&&!t.idol&&!t.key,"Entregar el ídolo antes de hablar con Herman");
 
     // Volver a la aldea para conseguir la cabeza antes que la llave.
@@ -255,7 +287,7 @@ static void rutaGuia(Recorrido& r){
     }
     r.wait();
     r.check(t.hostsPresent(),"Prometer ayuda a los aldeanos");
-    r.page(1);r.key('g');r.click(166,165);r.world(355,116);r.wait();
+    r.item(860,'g');r.world(355,116);r.wait();
     r.check(t.guide&&!t.key&&!a.gate.opened,"Recibir la cabeza antes de la llave");
     auto restored=r.cargar(r.guardar());
     r.check(restored&&restored->landing.atlas.tribe.guide&&!restored->landing.atlas.tribe.key,
@@ -274,7 +306,7 @@ static void rutaCuevas(Recorrido& r){
     r.check(t.picker,"Recoger el recoge-plátanos");
     r.go(230,110,25);
     for(int n=0;n<5&&g.screen.camera+319<521;++n)r.go(307,136,25);
-    r.page(3);r.key('g');r.click(166,165);r.world(521,110);r.wait();
+    r.item(321,'g');r.world(521,110);r.wait();
     r.check(t.key&&!t.picker&&t.guide,"Intercambiar el recoge-plátanos por la llave");
     r.world(550,90);r.wait();
     r.check(g.location==L::North,"Regreso al mapa norte");
@@ -286,14 +318,14 @@ static void rutaCuevas(Recorrido& r){
     r.world(810,52);r.wait();
     r.check(g.location==L::Sanctuary,"Entrar en el santuario");
     r.go(310,133,69);
-    r.page(3);r.key('u');r.click(166,182);r.world(366,58);r.wait();
+    r.item(277,'u');r.world(366,58);r.wait();
     r.check(a.gate.opened&&g.location==L::Plaza,"Abrir la boca con la llave");
     r.world(810,51);r.wait();
     r.check(g.location==L::HellHall,"Descender al vestíbulo");
     r.go(310,118,65);
     r.check(a.gate.mushrooms,"Inspeccionar las setas");
     for(int i=0;i<8&&g.screen.camera<620;++i)r.go(310,118,65);
-    r.page(3);r.key('u');r.click(166,193);r.wait();
+    r.item(311,'u');r.wait();
     r.check(a.caves.equipped,"Usar la cabeza del navegante");
     if(r.alterna)probarEntradas(r);
     r.world(944,85);r.wait();
@@ -302,10 +334,10 @@ static void rutaCuevas(Recorrido& r){
         auto entrada=pistas::buscarCueva(r,true);
         // Al entrar por la puerta fija, el navegante puede indicar esa misma
         // salida. Guardarlo antes de volver evita avanzar al siguiente tramo.
-        r.key('u');r.click(166,193);r.wait();
+        r.item(311,'u');r.wait();
         r.check(!a.caves.equipped,"Guardar al navegante para desandar el camino");
         r.go(entrada.x,entrada.y,65);
-        r.key('u');r.click(166,193);r.wait();
+        r.item(311,'u');r.wait();
         r.check(a.caves.equipped,"Volver a usar la cabeza del navegante");
         r.world(944,85);r.wait();
         r.check(g.location==L::Maze,"Volver al laberinto tras desandar el camino");

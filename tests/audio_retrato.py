@@ -74,7 +74,9 @@ with sync_playwright() as pw:
     def wait_text(name,menu=False):
         pixels=letters(name,menu)
         colors=((0,170,0),(255,255,85)) if menu else ((255,85,255),)
-        until=monotonic()+50
+        # Desde la cerveza todavía se muestran el disparo, el mapa, el cielo
+        # y el reencuentro. Con varios Chromium la escena puede superar 50 s.
+        until=monotonic()+(120 if name=='end00AA' else 50)
         while monotonic()<until:
             with Image.open(BytesIO(canvas.screenshot())) as raw:
                 frame=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
