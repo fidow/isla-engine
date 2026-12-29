@@ -2,10 +2,15 @@
 #include "game/debug.hpp"
 #include <iostream>
 #include <fstream>
+#include <string_view>
 
 int main(int argc,char** argv){
-    if(argc!=2)return 3;
-    std::ofstream out(argv[1],std::ios::binary);
+    if(argc!=2&&argc!=3)return 3;
+    std::string_view mode=argv[1];
+    bool check=mode=="early"||mode=="late"||mode=="none";
+    std::ofstream out;
+    if(check!=(argc==3))return 3;
+    if(!check)out.open(argv[1],std::ios::binary);
     using namespace lookout;
     using namespace lookout::debug;
     using W=departure::Wedding;
@@ -16,6 +21,24 @@ int main(int argc,char** argv){
     g->click({160-g->screen.camera,76});
     for(int t=0;t<600&&w.phase!=W::Arch;++t)g->step();
     if(w.phase!=W::Arch)return 1;
+    if(check){
+        for(int i=0;i<120&&g->location==Location::ReturnStreet;++i)g->step();
+        if(g->location!=Location::ReturnHigh||actor.pos!=isla::Point{762,129})return 5;
+        g->draw();
+        std::string_view x=argv[2];
+        if(x=="757")for(int i=0;i<3;++i)g->step();
+        else if(x!="762")return 6;
+        if(actor.pos.x!=(x=="757"?757:762))return 7;
+        if(mode=="late")for(int i=0;i<19;++i)g->step();
+        if(mode!="none")g->key('o');
+        for(int i=0;i<18;++i)g->step();
+        g->draw();
+        g->click({544-g->screen.camera,95});
+        for(int i=0;i<308;++i)g->step();
+        std::cout<<int(g->location)<<' '<<actor.pos.x<<' '<<actor.pos.y<<' '
+                 <<int(actor.facing)<<' '<<w.door<<'\n';
+        return 0;
+    }
     for(int i=0;i<40;++i){
         g->draw();
         out.write(reinterpret_cast<const char*>(g->screen.pixels.data()),320*144*4);

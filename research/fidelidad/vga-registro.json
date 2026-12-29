@@ -2372,7 +2372,8 @@
         "R29"
       ],
       "estado": "D",
-      "observacion": "En dos de las 24 entradas a LF 34, DS 3235h sigue a cero en la primera imagen completa y el motor ya acepta órdenes. Falta medir la respuesta efectiva."
+      "observacion": "DS 3235h sigue a cero en dos entradas a LF 34 en la primera imagen completa. Los 12 resultados de Abrir coinciden, incluida la fase (0,1) durante la carga. Quedan el clic y la fase visible.",
+      "comparacion": "research/auditoria_control_iglesia.py"
     }
   },
   "internas": {}

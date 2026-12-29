@@ -125,3 +125,15 @@ Compilar la sonda como prueba_debug. Para las demás partidas sustituir el direc
 python -B -X utf8 research/auditoria_escalera.py build/st50c.exe build/partidas/H-CMO-continua-f --salida build/privado/H-CMO-continua-f-gate
 python -B -X utf8 research/auditoria_escalera.py build/st50c.exe build/partidas/H-MCO-continua-k --salida build/privado/H-MCO-continua-k-gate
 ```
+
+## D154. Recepción de Abrir en la entrada a LF 34
+
+La [prueba de entrada](auditoria_control_iglesia.py) tomó dos instantes por partida. En (762,129) aún no había imagen y el par de control era (0,1). En (757,128) ya se veía la calle y el par era (1,1). Se usó una instantánea en memoria sin el refresco adicional de Partida.restore y se verificaron reloj, posición e indicadores al recuperar cada muestra.
+
+En los [12 ensayos](fidelidad/control-iglesia-1.3.21.json) se pulsó O durante un refresco al inicio, se omitió o se pulsó tras 45 refrescos. Después se hizo clic en (544,95). El motor se inició en la misma coordenada de marcha. Ambos terminaron en (544,101), de espaldas. La puerta se abrió en los ocho casos con tecla y quedó cerrada en los cuatro sin tecla. Por tanto, el cero de 3235h no prueba por sí solo que se pierda la pulsación. Sigue sin aislarse la duración de esa fase cuando ya se ve el primer cuadro. Tampoco se ha probado el clic directo durante el cambio.
+
+Compilar [la sonda](auditoria_escalera.cpp) y ejecutar desde la raíz del proyecto.
+
+```sh
+python -B -X utf8 research/auditoria_control_iglesia.py build/st51b.exe build/partidas --salida build/privado/control51d
+```
