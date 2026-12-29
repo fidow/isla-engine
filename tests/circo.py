@@ -1,3 +1,4 @@
+from color_vga import vga_bytes
 from pathlib import Path
 from PIL import Image
 from time import monotonic
@@ -6,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from tipografia import speech_pattern
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0051.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0051.json').read_bytes())]
 stunt=json.loads((assets/'animations/0040.json').read_bytes())
 def sprite(action,x,y):
     cell=stunt['frames'][stunt['actions'][str(action)]['0']['frames'][-1]]

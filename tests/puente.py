@@ -1,3 +1,4 @@
+from color_vga import vga_bytes
 from pathlib import Path
 from io import BytesIO
 import json
@@ -13,7 +14,7 @@ lines=json.loads((root/'game/dialogues/gimnasio.json').read_bytes())
 
 def title_card(key):
     image=Image.new('RGB',(320,144),'black')
-    ink={1:tuple(bytes.fromhex(palette[15])),2:(0,0,0)}
+    ink={1:tuple(vga_bytes(palette[15])),2:(0,0,0)}
     x=10
     with Image.open(assets/'fonts/4.png') as sheet:
         for letter in lines[key][0]:
@@ -121,7 +122,7 @@ with sync_playwright() as pw:
 
     def fish(room,held):
         colors=json.loads((assets/f'palettes/{room:04}.json').read_bytes())
-        cyan=tuple(bytes.fromhex(colors[11]))
+        cyan=tuple(vga_bytes(colors[11]))
         image=capture()
         # Comprobar el saldo evita aceptar como inventario vacío un panel oculto.
         assert all(image.getpixel(p)==cyan for p in text_pixels('203 doblones',157,153)),room
@@ -132,7 +133,7 @@ with sync_playwright() as pw:
         text=json.loads((root/'game/dialogues/puente.json').read_bytes())['none'][0]
         # EN 57 fija Pos(160,40) para los diálogos de toda la sala.
         points=speech_pixels(text,160,40)
-        green=tuple(bytes.fromhex(json.loads((assets/'palettes/0057.json').read_bytes())[2]))
+        green=tuple(vga_bytes(json.loads((assets/'palettes/0057.json').read_bytes())[2]))
         def matches():
             image=capture()
             return sum(image.getpixel(p)==green for p in points)

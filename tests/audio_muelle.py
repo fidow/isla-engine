@@ -1,4 +1,5 @@
 """SC 140. Mide el inicio de la reunión, el regreso al muelle y la salida al mirador."""
+from color_vga import vga_bytes
 from io import BytesIO
 from pathlib import Path
 from time import monotonic
@@ -12,7 +13,7 @@ book=json.loads((root/'game/dialogues/muelle.json').read_bytes())
 # LS 201, 040C. El protagonista se sitúa a 250 píxeles de Elaine, en X=290.
 ink=speech_pixels(book['ohGovernor'][0],240,41)
 reply=speech_pixels(book['cared'][0],80,41)
-pink=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0083.json').read_bytes())[13]))
+pink=tuple(vga_bytes(json.loads((root/'assets/palettes/0083.json').read_bytes())[13]))
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()

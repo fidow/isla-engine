@@ -1,4 +1,5 @@
 """Visita del tendero. Reconoce las salas 61 y 44 antes de salir con Escape."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ assets=root/'assets'
 
 def background(room,offset=0):
     colors=json.loads((assets/f'palettes/{room:04}.json').read_bytes())
-    palette=[tuple(bytes.fromhex(c)) for c in colors]
+    palette=[tuple(vga_bytes(c)) for c in colors]
     with Image.open(assets/f'backgrounds/{room:04}.png') as art:
         return {(x,y):palette[art.getpixel((x+offset,y))]
                 for y in range(20,144,4) for x in range(0,320,4)}

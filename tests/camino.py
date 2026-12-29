@@ -1,3 +1,4 @@
+from color_vga import vga_bytes
 from pathlib import Path
 from PIL import Image
 import io
@@ -6,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from tipografia import speech_pixels
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
-ink=tuple(bytes.fromhex(json.loads((assets/'palettes/0085.json').read_bytes())[15]))
+ink=tuple(vga_bytes(json.loads((assets/'palettes/0085.json').read_bytes())[15]))
 
 def caption(x,y):
     # SC 24 empieza en la Y elegida y limita el centro a 40–280.
@@ -49,7 +50,7 @@ with sync_playwright() as pw:
         phrases=json.loads((root/'game/dialogues/esgrima.json').read_bytes())
         rivals=json.loads((root/'game/rivales.json').read_bytes())
         palette=json.loads((assets/'palettes/0049.json').read_bytes())
-        colors={tuple(bytes.fromhex(palette[p['ink']])) for p in rivals.values()}
+        colors={tuple(vga_bytes(palette[p['ink']])) for p in rivals.values()}
         for name in ('gutter','risk','leaveRoad','important'):
             points=speech_pixels(phrases[name][0],184,41)
             pixels={image.getpixel(p) for p in points}

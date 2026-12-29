@@ -34,6 +34,23 @@ static void checkSave(Coast& game){
     CHECK(restored&&saveGame(*restored)==encoded);
     restored->draw();
 }
+static void checkMapEntries(bool trace){
+    struct Entry {island::Landmark door;Point pos;Direction face;int area;};
+    const Entry expected[]={
+        {island::Coast,{219,21},Left,0}, {island::Fork,{71,86},Front,18},
+        {island::Circus,{132,87},Left,22}, {island::Lookout,{77,119},Right,16},
+        {island::Lights,{206,146},Front,35}, {island::House,{274,107},Front,42}
+    };
+    for(auto e:expected)for(Direction before:{Left,Right,Front,Back}){
+        Actor actor{guybrush,{124,83},before};
+        island::HousePath path;
+        path.enter(actor,e.door);
+        CHECK(actor.pos==e.pos&&actor.facing==e.face);
+        CHECK(!path.path.moving(actor)&&path.path.trail.current==e.area&&path.path.trail.destination==e.area);
+        if(trace)std::cout<<e.door<<' '<<before<<' '<<actor.pos.x<<' '<<actor.pos.y
+                          <<' '<<actor.facing<<' '<<path.path.trail.current<<'\n';
+    }
+}
 static void checkClearingFlags(Coast& game){
     auto saved=saveGame(game);
     auto flags=saved.find(" @FLAGS "),camera=saved.find(" @CLEARING ");
@@ -2155,6 +2172,8 @@ static void cuartoActo(){
     for(int roomId:{59,43,32,83})std::cout<<Finale::venue(roomId).camera()<<'\n';
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--entradas-melee"){checkMapEntries(true);return 0;}
+    checkMapEntries(false);
     if(argc==2&&std::string_view(argv[1])=="--camino-grieta"){crackApproach(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--voces-isla"){islandSpeechTiming();islandSpeechSamples();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--mapa-mono"){checkTinySave();monkeyMapSave();checkMonkeyRoutes(true);return 0;}
@@ -2360,7 +2379,7 @@ int main(int argc,char** argv){
     for(int i=0;i<2;++i)old.erase(old.rfind(' '));
     CHECK(loadGame(old));
     walk(game,{300,72},Island);
-    CHECK(game.hero.pos==island::approach868);
+    CHECK(game.hero.pos==island::approach868&&game.hero.facing==Right);
     {
         auto map=loadGame(saveGame(game));
         CHECK(map);
@@ -2483,6 +2502,7 @@ int main(int argc,char** argv){
         walk(*resumed,{310,94},Clearing);
         CHECK(resumed->hero.pos.x>228&&resumed->screen.camera==176);
         walk(*resumed,{300,115},Island);
+        CHECK((resumed->hero.pos==Point{132,87}&&resumed->hero.facing==Left));
         CHECK(saveGame(*resumed).find(" @FLAGS ")==std::string::npos);
         resumed->click({135,86});
         for(int i=0;i<560&&resumed->location==Island;++i)resumed->step();
@@ -2507,6 +2527,7 @@ int main(int argc,char** argv){
     walk(game,{310,94},Clearing);
     CHECK(game.screen.camera==176);
     walk(game,{300,115},Island);
+    CHECK((game.hero.pos==Point{132,87}&&game.hero.facing==Left));
     CHECK(game.circusDiscovered);
     checkSave(game);
     walk(game,{230,14},Shore);
@@ -2521,7 +2542,7 @@ int main(int argc,char** argv){
     walk(game,{264,122},Shore);
     CHECK(game.pole.phase==shore::Pole::Phase::Ground);
     walk(game,{8,138},Island);
-    CHECK(game.hero.pos==island::approach865);
+    CHECK(game.hero.pos==island::approach865&&game.hero.facing==Left);
     walk(game,{75,118},Lookout);
     checkSave(game);
     walk(game,{300,72},Island);

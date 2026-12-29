@@ -1,4 +1,5 @@
 """Comprueba el diálogo de la tripulación desde la cocina del barco en Chromium."""
+from color_vga import vga_bytes
 import json
 from pathlib import Path
 from time import monotonic
@@ -39,7 +40,7 @@ with sync_playwright() as pw:
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200},button=button)
     def wait_room(room):
-        colors=[bytes.fromhex(c) for c in json.loads((root/f'assets/palettes/{room}.json').read_bytes())]
+        colors=[vga_bytes(c) for c in json.loads((root/f'assets/palettes/{room}.json').read_bytes())]
         with Image.open(root/f'assets/backgrounds/{room}.png') as bg:
             # La cámara de cubierta puede desplazarse 32 píxeles antes del avistamiento.
             strips={b''.join(colors[p] for p in bg.crop((x,14,x+110,24)).getdata())
@@ -56,7 +57,7 @@ with sync_playwright() as pw:
         else:
             center,y=(199,39) if color==14 else (114,45)
             speech=speech_pattern(lines[key][0],center,y)
-        rgb=tuple(bytes.fromhex(palette[color]))
+        rgb=tuple(vga_bytes(palette[color]))
         until=monotonic()+6
         while monotonic()<until:
             frame=snapshot(canvas)
@@ -66,8 +67,8 @@ with sync_playwright() as pw:
                     frame.save(root/'build'/f'motin-{key}.png')
                     return y
                 continue
-            for y in range(90,191):
-                if all(pixels[13+i,y+j]==rgb for i,j in ink):
+            for y in range(145,192,8):
+                if all(pixels[i,y+j]==rgb for i,j in ink):
                     frame.save(root/'build'/f'motin-{key}.png')
                     return y
         frame.save(root/'build'/f'motin-{key}-error.png')
@@ -84,7 +85,7 @@ with sync_playwright() as pw:
     click(271,55)
     wait_room('0019')
     click(201,118,'right')
-    first=expect('crewGuys',11,True)
+    first=expect('crewGuys',2,True)
     click(45,first+3)
     expect('crewGuys',15)
     click(90,38)
@@ -92,13 +93,13 @@ with sync_playwright() as pw:
     click(90,38)
     page.keyboard.press('t')
     click(201,118)
-    expect('crewHelp',11,True)
-    back=expect('crewBack',11,True)
+    expect('crewHelp',2,True)
+    back=expect('crewBack',2,True)
     click(44,back+3)
     expect('crewBack',15)
     click(90,38)
     click(201,118,'right')
-    expect('crewHelp',11,True)
+    expect('crewHelp',2,True)
     assert not errors,errors
     browser.close()
     print('OK cocina, pasillo, cubierta, diálogo de la tripulación y segunda visita')

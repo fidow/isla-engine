@@ -1,4 +1,5 @@
 """Parte II. Embarque, título sin saltar, bandera y narración de la travesía."""
+from color_vga import vga_bytes
 import json
 from pathlib import Path
 from time import monotonic
@@ -14,7 +15,7 @@ def data(name):
 
 
 def background(room):
-    palette = [bytes.fromhex(c) for c in data(f'palettes/{room}.json')]
+    palette = [vga_bytes(c) for c in data(f'palettes/{room}.json')]
     with Image.open(assets / f'backgrounds/{room}.png') as art:
         return Image.frombytes('RGB', art.size, b''.join(palette[p] for p in art.tobytes()))
 
@@ -27,7 +28,7 @@ def signature(image):
 
 
 sea = background('0087')
-colors = [tuple(bytes.fromhex(c)) for c in data('palettes/0087.json')]
+colors = [tuple(vga_bytes(c)) for c in data('palettes/0087.json')]
 # Fin de AD 105 medido por research/partituras_ad.py en el controlador.
 duration = 1000 * 405037 / 44100
 

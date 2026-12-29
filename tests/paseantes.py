@@ -1,4 +1,5 @@
 """LS 209 y 208. Espera real de los paseantes y recogida del ídolo durante la charla."""
+from color_vga import vga_bytes
 from io import BytesIO
 from pathlib import Path
 from time import monotonic
@@ -9,7 +10,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 
 assets=root/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0042.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0042.json').read_bytes())]
 
 # Comparar sólo los píxeles que cambian al retirar el ídolo.
 with Image.open(assets/'backgrounds/0042.png') as bg, Image.open(assets/'objects/0042-0586.png') as cover:

@@ -1,4 +1,5 @@
 """Sala 59. LS 202 solo al activar las luces desde el inventario de F8."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 assets=Path(__file__).resolve().parents[1]/'assets'
-palette=[bytes.fromhex(c) for c in json.loads((assets/'palettes/0059.json').read_bytes())]
+palette=[vga_bytes(c) for c in json.loads((assets/'palettes/0059.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 
 def tile(number):
@@ -64,7 +65,7 @@ with sync_playwright() as pw:
         deadline=monotonic()+(8 if active else 1)
         while monotonic()<deadline:
             image=frame()
-            assert image.getpixel((271,3))==(18,25,49)
+            assert image.getpixel((271,3))==(16,24,48)
             pixels=image.crop((192,40,232,56)).tobytes()
             assert pixels in frames,('Fotograma desconocido',errors)
             if not active:assert pixels==door,frames[pixels]
@@ -105,7 +106,7 @@ with sync_playwright() as pw:
     lights(False)
     check(False)
     key('F9')
-    assert frame().getpixel((271,3))!=(18,25,49)
+    assert frame().getpixel((271,3))!=(16,24,48)
     assert page.evaluate("localStorage.getItem('isla.coast.save')")==original
     page.click('#save')
     assert page.evaluate("localStorage.getItem('isla.coast.save')").split()[2:5]==original.split()[2:5]

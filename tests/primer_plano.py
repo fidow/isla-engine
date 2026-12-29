@@ -1,4 +1,5 @@
 """SC 57. Comprueba en Chromium el primer plano y la vuelta a la puerta del gimnasio."""
+from color_vga import vga_bytes
 from pathlib import Path
 import io,json
 from PIL import Image
@@ -8,7 +9,7 @@ from tipografia import speech_pattern
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/gimnasio.json').read_bytes())
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0076.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0076.json').read_bytes())]
 def tile(image,box):
     with Image.open(assets/image) as source:
         return [palette[index] for index in source.crop(box).getdata()]

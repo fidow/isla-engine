@@ -1,4 +1,5 @@
 """OC 182. El premio aparece junto al cereal sin desplazar la lista de la cocina."""
+from color_vga import vga_bytes
 import json
 from pathlib import Path
 from time import monotonic
@@ -9,7 +10,7 @@ from lienzo_320 import preserve_canvas, snapshot
 from tipografia import speech_pattern
 
 assets=Path(__file__).resolve().parents[1]/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0014.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0014.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
 

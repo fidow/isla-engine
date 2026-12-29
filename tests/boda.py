@@ -1,4 +1,5 @@
 """Recorrido de la cuarta parte desde el muelle hasta el altar."""
+from color_vga import vga_image
 import json
 from pathlib import Path
 from tipografia import speech_pattern
@@ -55,8 +56,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
             return frame
     def crop(im,rect):return im.crop(rect).tobytes()
 
@@ -128,7 +129,7 @@ with sync_playwright() as pw:
     view('puerta',5000)
     tap(160,94)
     church=view('iglesia',2600)
-    spoken(church, 'church004A', 159, 40, (0,171,0))
+    spoken(church, 'church004A', 159, 40, (0,170,0))
     page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso' && window.peak()>0.001",timeout=6000)
     key('Escape')
     prompt('votos')
@@ -145,15 +146,15 @@ with sync_playwright() as pw:
     for y in (145,153,161):
         assert len(set(governor.crop((0,y,224,y+8)).getdata()))>1, y
     murmuring=view("balbuceo",1450)
-    first_line=spoken(governor, 'altar0573', 178, 52, (87,255,255))
-    assert first_line!=spoken(murmuring, 'altar0573', 178, 52, (87,255,255))
+    first_line=spoken(governor, 'altar0573', 178, 52, (85,255,255))
+    assert first_line!=spoken(murmuring, 'altar0573', 178, 52, (85,255,255))
     assert crop(governor,(0,145,240,169))==crop(murmuring,(0,145,240,169))
     key('1')
     key('Escape')
     quiet=view('sin-balbuceo')
     assert crop(governor,(0,153,240,169))==crop(quiet,(0,145,240,161))
     with Image.open(root/'assets/backgrounds/0045.png') as altar:
-        assert crop(quiet,(140,52,216,62))==crop(altar.convert('RGB'),(140,52,216,62))
+        assert crop(quiet,(140,52,216,62))==crop(vga_image(altar.convert('RGB')),(140,52,216,62))
     for k in "11":
         key(k)
         key("Escape")
@@ -169,7 +170,7 @@ with sync_playwright() as pw:
         assert crop(restored,rect)==crop(done,rect),rect
     for label,key in [('alta','0034'),('iglesia','0078'),('altar','0045')]:
         with Image.open(root/'assets/backgrounds'/f'{key}.png') as im, Image.open(root/'build'/f'debug-boda-{label}.png') as raw:
-            reference=im.convert('RGB').crop((im.width-320,0,im.width,144))
+            reference=vga_image(im.convert('RGB')).crop((im.width-320,0,im.width,144))
             actual=raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
             # El texto de LS 201 empieza en y=40. Contrastar el fondo superior.
             rect=(5,12,100,38) if label=="iglesia" else (5,18,55,67)

@@ -25,8 +25,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
             return frame
     def jump(n):
         key('F8')

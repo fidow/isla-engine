@@ -1,11 +1,12 @@
 """Sala 29. Paletas de LS 207 y 208 y restauración al interrumpir la visión."""
+from color_vga import vga_int
 import json
 from pathlib import Path
 from time import monotonic
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
-palette=[int(c,16) for c in json.loads((root/'assets/palettes/0029.json').read_bytes())]
+palette=[vga_int(c) for c in json.loads((root/'assets/palettes/0029.json').read_bytes())]
 # LS 209 asigna un color a todos los índices salvo el cero, que recibe otro.
 def pairs(indices):
     return [sorted((palette[a],palette[b])) for a,b in indices]

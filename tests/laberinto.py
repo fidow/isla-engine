@@ -26,8 +26,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert any(frame.getpixel((271,y))==(18,25,49) for y in (3,192))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert any(frame.getpixel((271,y))==(16,24,48) for y in (3,192))==debug, name
             return frame
     def jump(n):
         key('F8')
@@ -79,15 +79,15 @@ with sync_playwright() as pw:
         entrance=snap('lava-entrada',debug=True)
         if len(set(entrance.crop((0,153,146,189)).getdata()))==1:break
     else:raise AssertionError('Falta la primera indicación')
-    assert entrance.getpixel((271,192))==(18,25,49)
-    assert entrance.getpixel((271,3))!=(18,25,49)
+    assert entrance.getpixel((271,192))==(16,24,48)
+    assert entrance.getpixel((271,3))!=(16,24,48)
     key('Escape')
     ready=snap('navegante-listo',debug=True)
-    assert (171,0,0) in set(ready.crop((0,153,146,189)).getdata())
+    assert (170,0,0) in set(ready.crop((0,153,146,189)).getdata())
     jump(4)
     left=snap('lava-oeste',debug=True)
-    assert (171,0,0) in set(left.crop((0,153,147,189)).getdata())
-    assert (171,0,0) in set(left.crop((157,153,320,198)).getdata())
+    assert (170,0,0) in set(left.crop((0,153,147,189)).getdata())
+    assert (170,0,0) in set(left.crop((157,153,320,198)).getdata())
     key('l')
     tap(316,53)
     page.wait_for_timeout(2000)

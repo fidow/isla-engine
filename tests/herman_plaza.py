@@ -1,4 +1,5 @@
 """Sala 12, LS 208/209. Visita de Herman junto a la cabeza, salvo si sigue el mono."""
+from color_vga import vga_int
 import json
 from io import BytesIO
 from pathlib import Path
@@ -9,7 +10,7 @@ from tipografia import speech_pattern
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/herman.json').read_bytes())
-palette=[int(c,16) for c in json.loads((assets/'palettes/0012.json').read_bytes())]
+palette=[vga_int(c) for c in json.loads((assets/'palettes/0012.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 atlas=Image.open(assets/'fonts/1.png')
 

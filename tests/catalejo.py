@@ -1,4 +1,5 @@
 """Catalejo del fuerte y vistas del barco intacto y hundido desde la terraza."""
+from color_vga import vga_image, vga_bytes
 import json
 from pathlib import Path
 from time import monotonic
@@ -10,7 +11,7 @@ from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0080.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0080.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 atlas=Image.open(assets/'fonts/1.png')
 lines=json.loads((root/'game/dialogues/playa.json').read_bytes())
@@ -26,7 +27,7 @@ assert present!=removed
 def sprite(number,room,cell,x,y):
     suit=json.loads((assets/f'animations/{number:04}.json').read_bytes())
     colors=json.loads((assets/f'palettes/{room:04}.json').read_bytes())
-    rgb=[tuple(bytes.fromhex(colors[i])) for i in suit['palette']]
+    rgb=[tuple(vga_bytes(colors[i])) for i in suit['palette']]
     c=suit['frames'][cell]
     with Image.open(assets/f'sprites/{number:04}.png') as sheet:
         points=[(x+c['x']+i,y+c['y']+j,rgb[p])
@@ -36,7 +37,7 @@ def sprite(number,room,cell,x,y):
 
 def background(room,offset=0):
     with Image.open(assets/f'backgrounds/{room:04}.png') as data:
-        bg=data.convert('RGB')
+        bg=vga_image(data.convert('RGB'))
         points=[(x,y,bg.getpixel((x+offset,y))) for x in range(5,266,11) for y in range(12,104,9)]
     return lambda im:sum(im.getpixel((x,y))==color for x,y,color in points)>.78*len(points)
 

@@ -1,4 +1,5 @@
 """F8, iluminación del muelle y texto visible con la escena apagada."""
+from color_vga import vga_bytes
 from io import BytesIO
 from pathlib import Path
 import json
@@ -7,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0033.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((root/'assets/palettes/0033.json').read_bytes())]
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -66,7 +67,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1750)
     frame=image()
     phrase=json.loads((root/'game/dialogues/playa.json').read_bytes())['crackFirst'][0]
-    white=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0018.json').read_bytes())[15]))
+    white=tuple(vga_bytes(json.loads((root/'assets/palettes/0018.json').read_bytes())[15]))
     # La entrada 252 se proyecta en (28,136), centro limitado a 80.
     points=speech_pixels(phrase,80,56)
     def caption(pic):

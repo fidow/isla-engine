@@ -1,4 +1,5 @@
 """Comparar la franja del mirador con las huellas obtenidas en research/velocidad.py."""
+from color_vga import vga_bytes
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -10,7 +11,7 @@ from PIL import Image
 root = Path(__file__).resolve().parents[1]
 digests = json.loads((root/'research/fidelidad/avisos.json').read_bytes())
 palette = json.loads((root/'assets/palettes/0038.json').read_bytes())
-inks = {tuple(bytes.fromhex(palette[n])):n for n in (0,9)}
+inks = {tuple(vga_bytes(palette[n])):n for n in (0,9)}
 
 
 def frame(canvas):

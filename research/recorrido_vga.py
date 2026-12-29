@@ -55,7 +55,21 @@ def ensure(ok, data):
         raise ValueError(data)
 
 
-def verify(path):
+def normalize_duels(visits):
+    """Individualiza las visitas consecutivas a Carla tras los duelos del mapa."""
+    rooms = [r for t, r in visits]
+    for i in range(len(rooms)-4):
+        if rooms[i:i+5] != [43, 60, 43, 85, 61]:
+            continue
+        j = i + 5
+        while rooms[j:j+2] == [85, 61]:
+            j += 2
+        if rooms[j:j+1] == [85]:
+            return visits[:i+5]+visits[j:], (j-i-3)//2
+    return visits, 0
+
+
+def verify(path, *, measure=False):
     """Contrasta las dos rutas y los órdenes con las transiciones archivadas."""
     path = Path(path)
     transitions, loads, crew = [], [], ''
@@ -121,9 +135,16 @@ def verify(path):
     if not default:
         reference = reference['orders'][order]
     expected = reference['routes'][ROUTES[route]]
-    ensure([r for t, r in expected] == [r for t, r in transitions], (path, 'salas distintas del archivo'))
-    changes = [[i, r, a, b] for i, ((a, r), (b, _)) in enumerate(zip(expected, transitions)) if a != b]
-    ensure(not changes, (path, 'diferencia de paso', changes[:3]))
+    archived, old_visits = normalize_duels(expected)
+    aligned, visits = normalize_duels(transitions)
+    if not measure or old_visits == visits:
+        archived, aligned = expected, transitions
+    else:
+        ensure(old_visits and visits, (path, 'falta el duelo con Carla'))
+    ensure([r for t, r in archived] == [r for t, r in aligned], (path, 'salas distintas del archivo'))
+    changes = [[i, r, a, b] for i, ((a, r), (b, _)) in enumerate(zip(archived, aligned)) if a != b]
+    if not measure:
+        ensure(not changes, (path, 'diferencia de paso', changes[:3]))
     with path.open('rb') as raw:
         digest = hashlib.sha256()
         for chunk in iter(lambda: raw.read(1024*1024), b''):
@@ -131,7 +152,8 @@ def verify(path):
     return dict(file=path.name, sha256=digest.hexdigest(), route=route, order=order, reloads=reloads,
                 load_points=loads, ticks=tick,
                 locations=len(transitions), inputs=sum(counts[c] for c in CONTROLS), events=dict(counts),
-                draws=draws, archive=archive.name, changed_ticks=changes)
+                draws=draws, archive=archive.name, changed_ticks=changes,
+                archive_duels=old_visits, duels=visits, room_ticks=transitions)
 
 
 def validate_frames(folder, requested, indexed):
@@ -184,6 +206,8 @@ def main():
     parser.add_argument('--sin-recargas', action='store_true')
     parser.add_argument('--dir', type=Path, default=ROOT/'build/recorrido-vga')
     parser.add_argument('--resumen', type=Path)
+    parser.add_argument('--medir', action='store_true',
+                        help='Medir desfases y reintentos de Carla respecto a 1.3.3')
     parser.add_argument('--entrada', type=Path, help='Reproducir y comparar un JSONL existente')
     parser.add_argument('--validar-matriz', action='store_true',
                         help='Reproducir los 24 archivos ya grabados en --dir')
@@ -217,13 +241,13 @@ def main():
             for order in ORDERS:
                 for suffix in ('continua', 'recargas'):
                     path = args.dir/f'{route}-{order}-{suffix}.jsonl'
-                    result = verify(path)
+                    result = verify(path, measure=args.medir)
                     ensure((result['route'], result['order'], result['reloads']) ==
                            (route, order, suffix == 'recargas'), (path, 'nombre incorrecto'))
                     replay(args.executable, path, [])
                     results.append(dict(result, identical_replay=True))
     elif args.entrada:
-        result = verify(args.entrada)
+        result = verify(args.entrada, measure=args.medir)
         replay(args.executable, args.entrada, extra)
         results.append(dict(result, identical_replay=True))
     else:
@@ -236,7 +260,7 @@ def main():
                 path = args.dir/f'{route}-{chosen}-{suffix}.jsonl'
                 log = run(args.executable, route, chosen, reloads, path, extra)
                 path.with_suffix('.log').write_text(log, encoding='utf-8')
-                result = verify(path)
+                result = verify(path, measure=args.medir)
                 results.append(result)
                 print(path.name, result['inputs'], 'entradas,', result['locations'], 'ubicaciones,',
                       len(result['changed_ticks']), 'diferencias de paso', flush=True)

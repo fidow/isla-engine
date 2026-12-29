@@ -1,4 +1,5 @@
 """Orden de recogida en la playa y retirada de una cuerda en la grieta."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -65,7 +66,7 @@ with sync_playwright() as pw:
         click(130,32)
         key(number)
         key('q')
-        return tuple(bytes.fromhex(json.loads((assets/f'palettes/{room:04}.json').read_bytes())[5]))
+        return tuple(vga_bytes(json.loads((assets/f'palettes/{room:04}.json').read_bytes())[5]))
 
     def restore(expected):
         page.click('#save')
@@ -111,7 +112,7 @@ with sync_playwright() as pw:
         key('7')
         panel=frame()
         label=letters('Apagar' if active else 'Encender')
-        ink=(87,255,255) if active else (255,255,87)
+        ink=(85,255,255) if active else (255,255,85)
         assert all(panel.getpixel((242+x,157+y))==ink for x,y in label)
         key('F8')
 

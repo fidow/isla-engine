@@ -1,4 +1,5 @@
 """F8. Probar las órdenes de la pluma y la llave en la isla."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -66,7 +67,7 @@ with sync_playwright() as pw:
         ((258,162),'pluma',73,name(75,780),162,'con',name(73,764),(135,55)),
         ((258,32),'llave',69,name(20,277),180,'en',name(69,744),(278,58)),
     ]:
-        palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
+        palette=[tuple(vga_bytes(c)) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
         key('F8')
         canvas.click(position=point(*menu))
         page.wait_for_timeout(250)

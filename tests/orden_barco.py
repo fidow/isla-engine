@@ -1,4 +1,5 @@
 """Camarote. La lista conserva el orden de recogida y la posición al cargar."""
+from color_vga import vga_bytes
 import json
 from pathlib import Path
 from time import monotonic
@@ -9,7 +10,7 @@ from tipografia import speech_pattern
 from lienzo_320 import preserve_canvas, snapshot
 
 assets=Path(__file__).resolve().parents[1]/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0007.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0007.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
 

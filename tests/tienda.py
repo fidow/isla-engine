@@ -1,3 +1,4 @@
+from color_vga import vga_bytes
 from pathlib import Path
 from PIL import Image
 from tipografia import speech_pattern
@@ -6,7 +7,7 @@ from time import monotonic
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 lines=json.loads((root/'game/dialogues/tienda.json').read_bytes())
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0030.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((root/'assets/palettes/0030.json').read_bytes())]
 glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
 
 def label(key,x,y,color):

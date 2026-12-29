@@ -1,4 +1,5 @@
 """Prueba la fruta, las respuestas y la fuga del poblado en la compilación web con un perfil desechable."""
+from color_vga import vga_bytes
 from pathlib import Path
 from PIL import Image
 from tipografia import speech_pattern
@@ -27,8 +28,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
             return frame
     key('F8')
     tap(194,32)
@@ -54,10 +55,10 @@ with sync_playwright() as pw:
     # píxeles del texto antes de saltar su retirada y actuar en la choza.
     assets=root/'assets'
     phrase=json.loads((root/'game/dialogues/playa.json').read_bytes())['villageLocked'][0]
-    ink=tuple(bytes.fromhex(json.loads((assets/'palettes/0025.json').read_bytes())[12]))
+    ink=tuple(vga_bytes(json.loads((assets/'palettes/0025.json').read_bytes())[12]))
     # EN de la aldea sustituye la altura del actor por la línea 14.
     points=speech_pattern(phrase,206,14)
-    outline=tuple(bytes.fromhex(json.loads((assets/'palettes/0025.json').read_bytes())[0]))
+    outline=tuple(vga_bytes(json.loads((assets/'palettes/0025.json').read_bytes())[0]))
     for _ in range(24):
         locked=snap('aldea-cerrojo',debug=True)
         if all(locked.getpixel(p)==(ink if v==1 else outline) for p,v in points.items()):break

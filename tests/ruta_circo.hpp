@@ -45,4 +45,6 @@ static void rutaCirco(Recorrido& r){
     r.click(300,115);r.run(500);
     r.check(g.location==L::Island&&g.food.place[K::Meat]==K::Bag&&g.food.place[K::Fish]==K::Bag,
             "Volver al mapa conservando la carne y el pescado");
+    r.check(g.hero.pos==isla::Point{132,87}&&g.hero.facing==isla::Left,
+            "Orientarse hacia el camino al volver del circo por la entrada 867");
 }

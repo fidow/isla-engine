@@ -1,4 +1,5 @@
 """Vuelve desde la casa de Carla al mirador y habla dos veces con el vigía."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -41,7 +42,7 @@ with sync_playwright() as pw:
         with Image.open(BytesIO(canvas.screenshot())) as raw:
             return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
     def wait_room(room):
-        colors=[bytes.fromhex(c) for c in json.loads((root/f'assets/palettes/{room}.json').read_bytes())]
+        colors=[vga_bytes(c) for c in json.loads((root/f'assets/palettes/{room}.json').read_bytes())]
         strip=(0,14,100,24)
         with Image.open(root/f'assets/backgrounds/{room}.png') as bg:
             expected=b''.join(colors[p] for p in bg.crop(strip).getdata())
@@ -54,7 +55,7 @@ with sync_playwright() as pw:
     def expect(key,index,color,exact=None):
         text=exact if exact is not None else lines[key][index]
         ink=speech_pattern(text,154 if color==15 else 107,26)
-        rgb=tuple(bytes.fromhex(palette[color]))
+        rgb=tuple(vga_bytes(palette[color]))
         until=monotonic()+8
         while monotonic()<until:
             frame=snapshot()
@@ -80,7 +81,7 @@ with sync_playwright() as pw:
     box=canvas.bounding_box()
     canvas.hover(position={'x':76.5*box['width']/320,'y':115.5*box['height']/200})
     ink=speech_pixels('puesto de vigía',76,115)
-    white=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0085.json').read_bytes())[15]))
+    white=tuple(vga_bytes(json.loads((root/'assets/palettes/0085.json').read_bytes())[15]))
     until=monotonic()+15
     while monotonic()<until:
         frame=snapshot()
@@ -114,7 +115,7 @@ with sync_playwright() as pw:
     until=monotonic()+8
     while monotonic()<until:
         frame=snapshot()
-        if all(frame.getpixel((13+x,154+y))==tuple(bytes.fromhex(palette[11])) for x,y in ink):
+        if all(frame.getpixel((13+x,154+y))==tuple(vga_bytes(palette[11])) for x,y in ink):
             break
     else:
         raise AssertionError('No apareció la primera opción del vigía')

@@ -74,7 +74,7 @@ with sync_playwright() as pw:
             frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB')
             frame=frame.resize((320,200),Image.Resampling.NEAREST)
             colors=frame.crop((0,157,150,199)).getcolors(9999)
-            if sum(n for n,c in colors if c==(87,255,255))>450:
+            if sum(n for n,c in colors if c==(85,255,255))>450:
                 snap(name)
                 return
             page.wait_for_timeout(250)
@@ -89,9 +89,9 @@ with sync_playwright() as pw:
     choose('5') # dejar la tienda
     page.wait_for_timeout(5500)
     state=save(85).split()
-    assert state[-149]=='1' and state[-164:-161]==['1']*3,state
+    assert state[62]=='1' and state[47:50]==['1']*3,state
     # Fijar la combinación para que los clics sean reproducibles.
-    state[-144:-140]=['1','2','3','1']
+    state[67:71]=['1','2','3','1']
     load(30,232,135)
     press('t');click(290,110)
     page.wait_for_timeout(400)
@@ -106,7 +106,7 @@ with sync_playwright() as pw:
         frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB')
         frame=frame.resize((320,200),Image.Resampling.NEAREST)
         for side,x in [('left',185),('right',196)]:
-            if side not in visible and frame.getpixel((x,64))==(39,27,31):
+            if side not in visible and frame.getpixel((x,64))==(36,24,28):
                 visible.add(side)
                 snap('stan-safe-'+side)
         if len(visible)==2:break
@@ -166,6 +166,6 @@ with sync_playwright() as pw:
     compass=Image.open(root/'build/stan-compass.png').convert('RGB')
     compass=compass.resize((320,200),Image.Resampling.NEAREST)
     for y in (153,162):
-        assert sum(n for n,c in compass.crop((157,y,320,y+9)).getcolors(9999) if c==(87,255,255))>100
+        assert sum(n for n,c in compass.crop((157,y,320,y+9)).getcolors(9999) if c==(85,255,255))>100
     assert save(59).split()==state and not errors,errors
     browser.close()

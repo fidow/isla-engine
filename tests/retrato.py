@@ -1,4 +1,5 @@
 """Sala 89. Colores del traje 113, respuestas de Elaine y corte al muelle."""
+from color_vga import vga_bytes, vga_int
 from io import BytesIO
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ from tipografia import speech_pixels
 
 assets=Path(__file__).resolve().parents[1]/'assets'
 
-palette=[int(c,16) for c in json.loads((assets/'palettes/0089.json').read_bytes())]
+palette=[vga_int(c) for c in json.loads((assets/'palettes/0089.json').read_bytes())]
 costume=json.loads((assets/'animations/0113.json').read_bytes())
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 lines=json.loads((assets.parent/'game/dialogues/desenlace.json').read_bytes())
@@ -31,7 +32,7 @@ def label(key,x,y):
 def panel(room):
     colors=json.loads((assets/f'palettes/{room:04}.json').read_bytes())
     with Image.open(assets/f'backgrounds/{room:04}.png') as art:
-        return b''.join(bytes.fromhex(colors[p]) for p in art.crop(box).tobytes())
+        return b''.join(vga_bytes(colors[p]) for p in art.crop(box).tobytes())
 
 box=(5,104,75,136)
 portrait,pier=panel(89),panel(83)
@@ -86,7 +87,7 @@ with sync_playwright() as pw:
         with Image.open(BytesIO(canvas.screenshot())) as raw:
             return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
     def menu(frame):
-        return all(frame.getpixel(p) in ((0,171,0),(255,255,87)) for p in choices)
+        return all(frame.getpixel(p) in ((0,170,0),(255,255,85)) for p in choices)
 
     # Bajo carga, el paso por el mapa, el cielo y el reencuentro puede
     # superar 50 s de reloj de pared antes de llegar al menú.

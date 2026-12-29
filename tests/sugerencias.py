@@ -1,4 +1,5 @@
 """Sala 30. La sugerencia del clic derecho respeta el verbo seleccionado."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 room=json.loads((root/'game/rooms/0030.json').read_bytes())
 objects={obj['id']:obj['name'] for obj in room['objects']}
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0030.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0030.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 verbs=['Abrir','Cerrar','Empujar','Tirar','Ir a','Coger','Hablar a','Dar','Usar','Mirar','Encender','Apagar']
 

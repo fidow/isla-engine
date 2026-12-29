@@ -1,4 +1,5 @@
 """Cárcel. Encuentro de Otis con el sheriff y persistencia de la primera visita."""
+from color_vga import vga_bytes
 from io import BytesIO
 from pathlib import Path
 from time import monotonic
@@ -32,12 +33,12 @@ def menu(image):
     result={}
     for top in range(109,199,9):
         ink={(x,y) for x in range(12) for y in range(9)
-             if pixels[x,top+y] in ((87,255,255),(255,255,87))}
+             if pixels[x,top+y] in ((85,255,255),(255,255,85))}
         for digit in '12345':
             if ink==patterns[digit]:
                 result[digit]=None
                 for key in ('askSheriff','festerWhat','smellsOtis'):
-                    if all(pixels[x,top+y]==(87,255,255) for x,y in patterns[key]):
+                    if all(pixels[x,top+y]==(85,255,255) for x,y in patterns[key]):
                         result[digit]=key
                         break
     return result
@@ -107,7 +108,7 @@ with sync_playwright() as pw:
     press('1')
     # LS 202 interrumpe a Otis cuando Fester llega a (262,120).
     speech=speech_pattern(lines['enoughOtis'][0],240,40)
-    palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0031.json').read_bytes())]
+    palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0031.json').read_bytes())]
     until=monotonic()+15
     while monotonic()<until:
         shown=frame()

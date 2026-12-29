@@ -1,4 +1,5 @@
 """Comprueba la llegada, los cinco vuelos, la captura y el tablón en Chromium."""
+from color_vga import vga_bytes
 import json
 from pathlib import Path
 from time import monotonic
@@ -7,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
-white=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0041.json').read_bytes())[15]))
+white=tuple(vga_bytes(json.loads((root/'assets/palettes/0041.json').read_bytes())[15]))
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()

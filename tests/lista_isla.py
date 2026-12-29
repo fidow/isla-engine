@@ -1,4 +1,5 @@
 """Sala 21. Cinco plátanos independientes, selección y posición guardada de la lista."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 assets=Path(__file__).resolve().parents[1]/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0021.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0021.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
 items=['plátano (playa)']*3+['plátano (aldea)']*2+['brújula magnética','tarjeta de visita','camiseta']

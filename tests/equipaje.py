@@ -27,7 +27,7 @@ def letters(text):
 def rows(im):
     pixels=im.load()
     return [{(x,y) for y in range(8) for x in range(144)
-             if pixels[176+x,152+row*8+y]==(171,0,171)} for row in range(6)]
+             if pixels[176+x,152+row*8+y]==(170,0,170)} for row in range(6)]
 
 pan=letters('cacerola')
 front=[letters('folleto de Stan '+number) for number in ('I','II','III')]

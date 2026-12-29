@@ -1,4 +1,5 @@
 """Sala 28. Animaciones de las mesas de LS 208, 209 y 210 en Chromium."""
+from color_vga import vga_int
 import json
 from pathlib import Path
 from time import monotonic
@@ -6,7 +7,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
-palette=[int(c,16) for c in json.loads((root/'assets/palettes/0028.json').read_bytes())]
+palette=[vga_int(c) for c in json.loads((root/'assets/palettes/0028.json').read_bytes())]
 objects=json.loads((root/'game/rooms/0028.json').read_bytes())['objects']
 tables=range(341,368,3)
 alternating={344,350,356,365}  # Clase 134, LS 209.

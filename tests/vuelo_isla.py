@@ -1,4 +1,5 @@
 """Parte III. Vuelo sobre el mar, título musical y llegada a la playa."""
+from color_vga import vga_int
 import json
 from pathlib import Path
 from PIL import Image
@@ -11,7 +12,7 @@ altitudes=[95,95,95,94,93,91,89,86,83,79,75,70,65,59,53,46,39,31,23,14]
 scales=[4,8,13,19,26,34,43,53,64,76,89,103,118,134,151,169,188,208,229,251]
 
 def colors(room):
-    return [int(c,16) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
+    return [vga_int(c) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
 
 def signature(pixels):
     value=2166136261

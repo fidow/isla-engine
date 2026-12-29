@@ -1,4 +1,5 @@
 """Visita al camarote, llave y sala de las ratas."""
+from color_vga import vga_image
 from pathlib import Path
 from PIL import Image
 import json
@@ -26,8 +27,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
             return frame
     def jump(n):
         key('F8')
@@ -64,7 +65,7 @@ with sync_playwright() as pw:
     assert len(set(picked.crop((157,180,291,189)).getdata()))>1
     rect=(144,56,160,72)
     with Image.open(root/'assets/objects/0072-0759.png') as image:
-        wall=image.convert('RGB').tobytes()
+        wall=vga_image(image.convert('RGB')).tobytes()
     assert crop(cabin,rect)!=wall and crop(picked,rect)==wall
     page.click('#save')
     key('r')
@@ -110,9 +111,9 @@ with sync_playwright() as pw:
     cross(270,86,900)
     # OC 803. La hoja se retira al paso 186. Los verbos vuelven al acabar la ronda.
     with Image.open(root/'assets/objects/0077-0802.png') as image:
-        ajar=image.convert('RGB').getpixel((28,26))
+        ajar=vga_image(image.convert('RGB')).getpixel((28,26))
     with Image.open(root/'assets/backgrounds/0077.png') as image:
-        closed=image.convert('RGB').getpixel((444,90))
+        closed=vga_image(image.convert('RGB')).getpixel((444,90))
     assert ajar!=closed
     saw_ajar=saw_closed=False
     for _ in range(40):

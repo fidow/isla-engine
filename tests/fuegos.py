@@ -1,4 +1,5 @@
 """Sala 10. Figuras de SC 134 y continuación variable de SC 159 y 160."""
+from color_vga import vga_int
 import json
 from pathlib import Path
 from time import monotonic
@@ -6,7 +7,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 assets=Path(__file__).resolve().parents[1]/'assets'
-palette=[int(c,16) for c in json.loads((assets/'palettes/0010.json').read_bytes())]
+palette=[vga_int(c) for c in json.loads((assets/'palettes/0010.json').read_bytes())]
 costume=json.loads((assets/'animations/0113.json').read_bytes())
 with Image.open(assets/'backgrounds/0010.png') as sky:
     # El horizonte identifica la sala incluso durante las pausas sin fuegos.

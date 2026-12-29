@@ -1,4 +1,5 @@
 """Salas 78 y 45. Salida del invitado, giro del novio y marcha al altar."""
+from color_vga import vga_int
 import json
 from pathlib import Path
 from PIL import Image
@@ -8,7 +9,7 @@ from escala_trajes import pixels
 assets=Path(__file__).resolve().parents[1]/'assets'
 costume=json.loads((assets/'animations/0105.json').read_bytes())
 palette=json.loads((assets/'palettes/0078.json').read_bytes())
-colors=[int(palette[i],16) for i in costume['palette']]
+colors=[vga_int(palette[i]) for i in costume['palette']]
 with Image.open(assets/'masks/0078-1.png') as mask:
     hidden=list(mask.crop((0,125,320,144)).convert('L').tobytes())
 
@@ -24,7 +25,7 @@ def models():
             yield n,[(x,y,color) for (x,y),color in model.items()]
 
 def scene(room):
-    palette=[int(c,16) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
+    palette=[vga_int(c) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
     with Image.open(assets/f'backgrounds/{room:04}.png') as art:
         wall=palette[art.getpixel((17,62))]
     # Colores exclusivos de cada traje en estas dos salas.

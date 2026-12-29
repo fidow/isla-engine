@@ -1,3 +1,4 @@
+from color_vga import vga_image
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -33,7 +34,7 @@ with sync_playwright() as pw:
         if name in ('viaje-otis','viaje-carla'):
             for y in range(164,200,9):
                 assert frame.crop((0,y,320,y+8)).getcolors(9999) and any(
-                    count>65 and color==(87,255,255)
+                    count>65 and color==(85,255,255)
                     for count,color in frame.crop((0,y,320,y+8)).getcolors(9999)),(name,y)
         if name in ('sopa-nube','sopa-despertar','sopa-levantarse'):
             ink=sum(n for n,c in frame.crop((0,155,145,188)).getcolors(9999) if max(c)>100)
@@ -183,15 +184,15 @@ with sync_playwright() as pw:
         with Image.open(root/f'build/{name}.png') as image:
             frame=image.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
         with Image.open(root/'assets/backgrounds/0007.png') as image:
-            room=image.convert('RGB')
+            room=vga_image(image.convert('RGB'))
         corner=(8,8,16,16)
         if inside:
             assert frame.crop(corner).tobytes()==room.crop(corner).tobytes(),name
         else:
-            assert frame.crop(corner).getcolors()==[(64,(19,7,0))],name
+            assert frame.crop(corner).getcolors()==[(64,(16,4,0))],name
         def tile(number):
             with Image.open(root/f'assets/objects/0007-{number:04}.png') as resource:
-                return resource.convert('RGB')
+                return vga_image(resource.convert('RGB'))
         # La derecha del armario queda fuera de la silueta de Guybrush.
         expected=tile(86 if inside else 87)
         top=80 if inside else 96

@@ -1,4 +1,5 @@
 """Sala 80. Visita de Herman con el catalejo en el inventario de Guybrush."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 fort=json.loads((root/'game/dialogues/playa.json').read_bytes())
 talk=json.loads((root/'game/dialogues/herman.json').read_bytes())
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0080.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0080.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 atlas=Image.open(assets/'fonts/1.png')
 

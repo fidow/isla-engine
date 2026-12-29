@@ -1,4 +1,5 @@
 """Cima, sala 11. Hundir el barco con el ángulo inicial y reponer la roca."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
-palette=[bytes.fromhex(c) for c in json.loads((assets/'palettes/0011.json').read_bytes())]
+palette=[vga_bytes(c) for c in json.loads((assets/'palettes/0011.json').read_bytes())]
 objects={o['id']:o for o in json.loads((root/'game/rooms/0011.json').read_bytes())['objects']}
 
 def colors(image):

@@ -1,4 +1,5 @@
 """Lee el cartel de la cubierta fantasma y el póster del muelle después de la carta."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ from playwright.sync_api import sync_playwright
 from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
-white=bytes.fromhex(json.loads((root/'assets/palettes/0077.json').read_bytes())[15])
+white=vga_bytes(json.loads((root/'assets/palettes/0077.json').read_bytes())[15])
 
 first=speech_pixels('Pone: "HERRAMIENTAS Y MAZMORRAS"',240,0)
 second=speech_pixels('"PROHIBIDO EL PASO"',240,0)
@@ -62,7 +63,7 @@ with sync_playwright() as pw:
     print('OK cartel 995, clic derecho, dos páginas y cierre')
 
     def wait_room(room):
-        colors=[bytes.fromhex(c) for c in json.loads((root/f'assets/palettes/{room}.json').read_bytes())]
+        colors=[vga_bytes(c) for c in json.loads((root/f'assets/palettes/{room}.json').read_bytes())]
         strip=(0,14,100,24)
         with Image.open(root/f'assets/backgrounds/{room}.png') as bg:
             expected=b''.join(colors[p] for p in bg.crop(strip).getdata())

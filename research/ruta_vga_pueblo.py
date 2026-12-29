@@ -110,6 +110,13 @@ def compras(g, callejón=True):
     if g.room == 34:
         g.click(14, 157, hold=12, after=22).world(670, 107, hold=12, after=355)
         g.world(670, 107, hold=12, after=502)
+    # Un transeúnte puede interceptar el primer clic sobre la puerta 446.
+    for _ in range(4):
+        if g.room != 34:
+            break
+        g.world(670, 107, True, hold=10, after=334)
+        if g.room == 34:
+            g.world(670, 107, hold=10, after=334)
     _sala(g, 30)
     for x, y, objeto, saldo in ((143, 60, 410, 303), (226, 95, 402, 203)):
         g.key('p', after=25).click(x, y, after=550)
@@ -141,6 +148,8 @@ def compras(g, callejón=True):
     if g.camera < 145:
         g.click(313, 132, after=385)
     g.world(437, 85, after=440)
+    if g.room == 35 and not g.control[1]:
+        g.wait(lambda: g.room == 33 and g.control[1], 2300, 5).step(60)
     _sala(g, 33)
     for _ in range(6):
         if g.camera == 0:

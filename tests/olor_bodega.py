@@ -1,4 +1,5 @@
 """Sala 8. La entrada normal deja el control y la prueba de F8 activa cuatro páginas."""
+from color_vga import vga_bytes
 import json
 from pathlib import Path
 from time import monotonic
@@ -10,7 +11,7 @@ from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
-palette=[bytes.fromhex(c) for c in json.loads((assets/'palettes/0008.json').read_bytes())]
+palette=[vga_bytes(c) for c in json.loads((assets/'palettes/0008.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
 lines=json.loads((root/'game/dialogues/camarote.json').read_bytes())['holdSmell']

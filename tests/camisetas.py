@@ -12,9 +12,9 @@ root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
-cyan,yellow,white=(87,255,255),(255,255,87),(255,255,255)
+cyan,yellow,white=(85,255,255),(255,255,85),(255,255,255)
 # SC 4 deja la frase en color 3 antes de enviar la orden.
-title_ink=(0,171,171)
+title_ink=(0,170,170)
 
 def lines(file,key):
     return json.loads((root/f'game/dialogues/{file}.json').read_bytes())[key]
@@ -85,7 +85,7 @@ with sync_playwright() as pw:
         for _ in range(24):
             key('a')
             before=frame()
-            row=next((i for i in range(6) if label(item,176,152+8*i,(171,0,171))(before)),None)
+            row=next((i for i in range(6) if label(item,176,152+8*i,(170,0,170))(before)),None)
             if row is not None:break
         else:raise AssertionError(('Falta en la lista',item,errors))
         key('l')
@@ -118,7 +118,7 @@ with sync_playwright() as pw:
             click(165,y+3)
             if room=='3':
                 if pages is None:
-                    expect('Mapa',label(lines('vendedor','dance0')[0],53,35,(171,87,0)))
+                    expect('Mapa',label(lines('vendedor','dance0')[0],53,35,(170,85,0)))
                     click(30,40)
                     page.wait_for_timeout(530)
                 else:
@@ -147,7 +147,7 @@ with sync_playwright() as pw:
     key('q')
     heights=(35,51,59,67,83,91,99,115,123,131)
     read_document('Mapa','mapa',[
-        label(lines('vendedor',f'dance{i}')[0],53,h,(171,87,0))
+        label(lines('vendedor',f'dance{i}')[0],53,h,(170,85,0))
         for i,h in enumerate(heights)])
     read_document('Receta','trozo de papel',[
         label(text,74 if 4<=i<=16 else (320-width(text))//2,25+8*i,(0,0,0))

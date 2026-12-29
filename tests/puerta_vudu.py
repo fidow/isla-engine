@@ -1,4 +1,5 @@
 """Salas 35 y 29. Entrada, cierre de 381, apertura manual y regreso por 452."""
+from color_vga import vga_int
 from pathlib import Path
 import json
 
@@ -8,7 +9,7 @@ from playwright.sync_api import sync_playwright
 assets=Path(__file__).resolve().parents[1]/'assets'
 
 def palette(room):
-    return [int(rgb,16) for rgb in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
+    return [vga_int(rgb) for rgb in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
 
 def door(room,number,x,y,w,h,camera):
     colors=palette(room)

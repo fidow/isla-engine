@@ -7,12 +7,14 @@
 #include "engine/savegames/storage.hpp"
 #include "engine/platform/audio.hpp"
 #include "engine/graphics/notice.hpp"
+#include "engine/graphics/video_vga.hpp"
 #include <memory>
 
 struct Application {
     SDL_Window* window=nullptr;
     SDL_Renderer* renderer=nullptr;
     SDL_Texture* frame=nullptr;
+    isla::VideoVga video;
     std::unique_ptr<lookout::Coast> scene=std::make_unique<lookout::Coast>();
     Uint64 last=0;
     Uint64 elapsed=0;
@@ -353,7 +355,7 @@ SDL_AppResult SDL_AppIterate(void* state){
     app.band.draw(app.scene->screen);
     if(!app.presenting()&&!app.preview.active()&&(app.debug.open||app.debug.active()))app.debug.draw(*app.scene);
     auto& screen=app.intro.active()?app.introFrame:app.preview.active()?app.preview.screen:app.scene->screen;
-    if(!SDL_UpdateTexture(app.frame,nullptr,screen.pixels.data(),isla::Screen::width*int(sizeof(isla::Color)))||
+    if(!SDL_UpdateTexture(app.frame,nullptr,app.video.present(screen.pixels),isla::Screen::width*int(sizeof(isla::Color)))||
        !SDL_RenderClear(app.renderer)||
        !SDL_RenderTexture(app.renderer,app.frame,nullptr,nullptr)||
        !SDL_RenderPresent(app.renderer))return SDL_APP_FAILURE;

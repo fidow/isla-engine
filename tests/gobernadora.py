@@ -1,4 +1,5 @@
 """Sala 23. Cinco excusas, parpadeo de Elaine y regreso al vestíbulo."""
+from color_vga import vga_int
 from pathlib import Path
 from time import monotonic
 import io
@@ -11,7 +12,7 @@ assets=root/'assets'
 lines=json.loads((root/'game/dialogues/gobernadora.json').read_bytes())
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
-palette=[int(c,16) for c in json.loads((assets/'palettes/0023.json').read_bytes())]
+palette=[vga_int(c) for c in json.loads((assets/'palettes/0023.json').read_bytes())]
 echoes=['giftEcho','loanEcho','museumEcho','leadersEcho','walkEcho']
 
 def letters(text,x,y):
@@ -89,7 +90,7 @@ with sync_playwright() as pw:
         until=monotonic()+18
         while monotonic()<until:
             im=image()
-            if all(all(im.getpixel(p) in ((87,255,255),(255,255,87)) for p in row) for row in labels):
+            if all(all(im.getpixel(p) in ((85,255,255),(255,255,85)) for p in row) for row in labels):
                 return
             click(100,50)
             page.wait_for_timeout(125)

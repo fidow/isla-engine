@@ -1,4 +1,5 @@
 """Compara el lienzo de la cámara con tests/camara_laberinto.cpp sobre los recursos del juego."""
+from color_vga import vga_bytes
 import subprocess
 import sys
 import threading
@@ -72,7 +73,7 @@ with server(0) as http,sync_playwright() as pw:
             fast=[[4,4,12],[12,4,4],[4,12,4]]
             for i,sample in enumerate(samples):
                 ids=slow[i//6]+fast[(i//3)%3] if i<18 else [3,2,10,1,9,11]
-                assert sample==[list(bytes.fromhex(palette[n])) for n in ids]
+                assert sample==[list(vga_bytes(palette[n])) for n in ids]
             page.uncheck('#caveLight')
             assert page.locator('#lightSwatches i').first.get_attribute('title').endswith('#'+palette[3])
             page.check('#caveLight')

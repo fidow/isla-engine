@@ -1,4 +1,5 @@
 """Reintentos del final. Vencimiento mientras se mira al rival y segunda caída por clic."""
+from color_vga import vga_int
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -13,7 +14,7 @@ def message(key,center,y):
     return sorted(speech_pixels(line,center,y))
 
 def scene(room,x,y,camera=0):
-    palette=[int(c,16) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
+    palette=[vga_int(c) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
     with Image.open(assets/f'backgrounds/{room:04}.png') as art:
         sky=[[u,v,palette[art.getpixel((u+camera,v))]] for u,v in
              [(15,26),(45,24),(254,23),(302,61)]]
@@ -160,7 +161,7 @@ with sync_playwright() as pw:
                 const i=4*(y*320+x);
                 return rgb[i]*65536+rgb[i+1]*256+rgb[i+2]===color;
             });
-        }""",arg=[message(key,x,y),int(palette[ink],16)],timeout=16000)
+        }""",arg=[message(key,x,y),vga_int(palette[ink])],timeout=16000)
         print('Rótulo de la persecución',key,flush=True)
     assert not errors,errors
     browser.close()

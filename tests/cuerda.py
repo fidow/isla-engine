@@ -1,4 +1,5 @@
 """Sala 42. Verifica los extremos del recorrido y las poses de la cuerda en reposo."""
+from color_vga import vga_bytes
 from io import BytesIO
 from pathlib import Path
 from time import monotonic
@@ -10,7 +11,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 
 assets=root/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0042.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0042.json').read_bytes())]
 
 def sprite(costume,index,x,y,left):
     info=json.loads((assets/f'animations/{costume:04}.json').read_bytes())

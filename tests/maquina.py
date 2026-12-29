@@ -1,4 +1,5 @@
 """Sala 59 antes de Stan. Banderines de LS 205 y saldo al usar la máquina 671."""
+from color_vga import vga_bytes
 from io import BytesIO
 from pathlib import Path
 from time import monotonic
@@ -9,7 +10,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 
 assets=root/'assets'
-palette=[bytes.fromhex(c) for c in json.loads((assets/'palettes/0059.json').read_bytes())]
+palette=[vga_bytes(c) for c in json.loads((assets/'palettes/0059.json').read_bytes())]
 
 objects=json.loads((root/'game/rooms/0059.json').read_bytes())['objects']
 flags={}

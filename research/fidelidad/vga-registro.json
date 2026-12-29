@@ -75,7 +75,7 @@
     },
     "L85": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md"
+      "nota": "research/fidelidad/comparacion-vga.md#d029-y-d038-en-1310"
     },
     "H-OMC-continua": {
       "estado": "I",
@@ -218,11 +218,11 @@
     },
     "H-COM-continua": {
       "estado": "I",
-      "nota": "research/recorrido_vga.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md"
     },
     "T-OMC-recargas": {
       "estado": "I",
-      "nota": "research/recorrido_vga.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md"
     },
     "R69": {
       "estado": "I",
@@ -306,6 +306,22 @@
       "motor": "tests/pueblo.cpp",
       "medida": "Dos objetos de tiendas con 3, 6, 3 y 6 pasos de gesto y sonido, apertura en el 9 y cierre en el 6.",
       "nota": "research/fidelidad/ciclos-vga.md#inmersión-aves-y-puertas"
+    },
+    "R33": {
+      "estado": "I",
+      "nota": "research/fidelidad/comparacion-vga.md#d029-y-d038-en-1310"
+    },
+    "H-MCO-recargas": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md"
+    },
+    "T-CMO-continua": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md"
+    },
+    "T-MOC-continua": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-completas-vga.md"
     }
   },
   "fallos": {
@@ -597,8 +613,10 @@
       "casos": [
         "R33"
       ],
-      "estado": "D",
-      "observacion": "La presentación conserva ocho bits de las paletas. Los puertos de la copia transmiten seis por canal, con 64 niveles observados en el vídeo."
+      "estado": "C",
+      "observacion": "La presentación conserva ocho bits de las paletas. Los puertos de la copia transmiten seis por canal, con 64 niveles observados en el vídeo.",
+      "comparacion": "research/auditoria_dac.py",
+      "regresion": "research/auditoria_dac.cpp"
     },
     "D030": {
       "casos": [
@@ -674,8 +692,10 @@
         "L85",
         "R23"
       ],
-      "estado": "D",
-      "observacion": "En la vuelta del circo el protagonista mira a otra dirección al recuperar el mapa. Faltan contrastes por fase de entrada."
+      "estado": "C",
+      "observacion": "En la vuelta del circo el protagonista mira a otra dirección al recuperar el mapa. Faltan contrastes por fase de entrada.",
+      "comparacion": "research/recorrido_vga_mapa.py",
+      "regresion": "tests/isla.cpp"
     },
     "D039": {
       "casos": [
@@ -862,8 +882,10 @@
         "L85",
         "R143"
       ],
-      "estado": "D",
-      "observacion": "El objeto 866 realiza otra proyección al cargar el mapa desde el bosque. El destino es (71,86)."
+      "estado": "C",
+      "observacion": "El objeto 866 realiza otra proyección al cargar el mapa desde el bosque. El destino es (71,86).",
+      "comparacion": "research/recorrido_vga_mapa.py",
+      "regresion": "tests/isla.cpp"
     },
     "D061": {
       "casos": [
@@ -893,6 +915,109 @@
       ],
       "estado": "D",
       "observacion": "En 42 de las 192 combinaciones de fase del sonido de vapor, la espera acaba tres pasos antes de la única duración del motor."
+    },
+    "D064": {
+      "casos": [
+        "L41",
+        "R171"
+      ],
+      "estado": "D",
+      "observacion": "El vuelo de la gaviota junto a (280,120) se separa un píxel de la trayectoria observada."
+    },
+    "D065": {
+      "casos": [
+        "L159",
+        "R95",
+        "R27"
+      ],
+      "estado": "D",
+      "observacion": "En el desenlace queda la botella de seltz 783 cuando ya se ha retirado. Tras recoger la cerveza de raíz, se presenta esa botella en lugar del objeto 907. El clic derecho sin seleccionar la bebida también activa el ataque."
+    },
+    "D066": {
+      "casos": [
+        "L25",
+        "R75"
+      ],
+      "estado": "D",
+      "observacion": "La cuarta respuesta de los anfitriones de la aldea no restablece los gestos en la fase observada."
+    },
+    "D067": {
+      "casos": [
+        "R47"
+      ],
+      "estado": "D",
+      "observacion": "El verbo activo conserva otro color y la selección se extiende por los huecos sin texto. La copia usa el índice 2 y los límites de cada rótulo."
+    },
+    "D068": {
+      "casos": [
+        "R103",
+        "L51"
+      ],
+      "estado": "D",
+      "observacion": "En la carpa la respuesta al combinar objetos con los dos hermanos difiere según la orden y la posición."
+    },
+    "D069": {
+      "casos": [
+        "R121",
+        "L51"
+      ],
+      "estado": "D",
+      "observacion": "LS 207 espera la lectura de todas las frases y tarda unos 63,8 s hasta la oferta frente a 45,2 s. LS 208 también acorta los saltos."
+    },
+    "D070": {
+      "casos": [
+        "R65",
+        "L70",
+        "R173"
+      ],
+      "estado": "D",
+      "observacion": "El uso del collar y de la tinta durante SC 138 deja seleccionar antes de lo observado y se recupera el control en otro instante."
+    },
+    "D071": {
+      "casos": [
+        "R133",
+        "R165"
+      ],
+      "estado": "D",
+      "observacion": "Se observan diferencias en la orden de detener la música al llegar al muelle y al iniciar los créditos."
+    },
+    "D072": {
+      "casos": [
+        "R163"
+      ],
+      "estado": "D",
+      "observacion": "La posición y la variable 11 influyen en la entrada de los paseantes. La secuencia de la copia difiere de la generada en Isla."
+    },
+    "D073": {
+      "casos": [
+        "L38",
+        "R29"
+      ],
+      "estado": "D",
+      "observacion": "La hoguera del mirador usa la orientación de frente y recorre cuatro imágenes, una por ciclo. Isla la dibuja hacia la derecha y espera cinco pasos."
+    },
+    "D074": {
+      "casos": [
+        "L21"
+      ],
+      "estado": "D",
+      "observacion": "Al guardar justo al recuperar el control después de una entrega de plátanos, el lector exige un guion que aún no ha arrancado y rechaza el estado."
+    },
+    "D075": {
+      "casos": [
+        "L20"
+      ],
+      "estado": "D",
+      "observacion": "La retirada de Herman impide andar mientras que en la copia se recupera el control cuando el personaje aún se marcha."
+    },
+    "D076": {
+      "casos": [
+        "R165",
+        "R133",
+        "R201"
+      ],
+      "estado": "D",
+      "observacion": "Al cargar desde el menú de usuario se conserva la posición del tema. La copia lo reinicia en cuatro escenas comprobadas, entre ellas la carta y el epílogo."
     }
   },
   "internas": {}

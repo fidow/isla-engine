@@ -8,7 +8,7 @@ Seguir la [preparación de la copia local](partidas-vga.md) y compilar `build/re
 
 ```powershell
 python -B -X utf8 research/captura_vga.py --estados
-python -B -X utf8 research/recorrido_vga.py build/registro/traza.exe --ruta herman
+python -B -X utf8 research/recorrido_vga.py build/registro/traza.exe --ruta herman --medir
 python -B -X utf8 research/comparar_vga.py build/partidas/inicio build/recorrido-vga/herman-COM-continua.jsonl build/registro/rgb build/registro/inicio --extraer build/registro/traza.exe --exigir bar regreso opcion1 caida
 ```
 
@@ -41,3 +41,15 @@ El [programa de contraste](../auditoria_comercio_ventas.cpp) verifica la colocac
 ## D026
 
 En los [cuatro menús de duelo](../recorrido_vga.md#prueba-directa-de-los-menús-de-esgrima) se comprobaron 152 acciones físicas y diez paneles de 320 × 56. Se usa la lista de opciones de cada partida. Q, A y las flechas desplazan la lista. Las teclas 7 y 8 no eligen frases de otra página. Se comparan selección y desplazamiento, incluido el área inactiva fuera del texto.
+
+## D029 y D038 en 1.3.10
+
+La [medición de color](../auditoria_dac.py) lee las 42 capturas RGB del arranque hasta el mapa del circo. Las intensidades observadas cubren los 64 niveles del convertidor VGA. El [control de presentación](../auditoria_dac.cpp) recorre las 256 entradas de cada canal, conserva el alfa y comprueba que la textura no modifica la memoria de composición. Los 64 niveles de referencia se guardan en [el control de color de las pruebas web](../../tests/color_vga.py). Se comparan los colores de salida con los valores que deben tener en el navegador, sin tocar las paletas almacenadas en los recursos.
+
+[El acceso al mapa](ampliacion-duelos.md) ya devuelve (132, 87) y la dirección 0. En [el tercer cotejo](inicio-1.3.10.csv) coinciden los seis campos en las 33 marcas. Las diferencias RGB por zona dan los mismos recuentos con y sin recorte a seis bits en los 33 pares. En el primer muelle quedan 24 píxeles de escena y 83 de interfaz. Al volver del circo quedan 24 y 0. Las dos zonas incluyen el cursor del original. Los recuentos de animaciones sin igualar la fase se mantienen visibles en el informe. Ninguna de estas medidas por sí sola cierra toda una sala.
+
+```powershell
+cl /nologo /std:c++20 /utf-8 /EHsc /I. research/auditoria_dac.cpp /Fobuild/dac.obj /Febuild/dac.exe /link /STACK:8388608
+python -B research/auditoria_dac.py build/partidas/inicio build/dac.exe
+python -B research/recorrido_vga_mapa.py build/mapa-vga.json build/partidas/inicio --motor build/isla-windows-x64/Release/prueba_isla.exe
+```

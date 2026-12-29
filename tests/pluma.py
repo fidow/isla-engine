@@ -1,4 +1,5 @@
 """Escotilla, pluma, dos cosquillas, partida y jarra de grog."""
+from color_vga import vga_bytes
 from pathlib import Path
 from time import monotonic
 from PIL import Image
@@ -27,8 +28,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
             return frame
     def jump(n):
         key('F8')
@@ -53,7 +54,7 @@ with sync_playwright() as pw:
         box=canvas.bounding_box()
         canvas.hover(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
     def title(name,text):
-        ink=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0073.json').read_bytes())[3]))
+        ink=tuple(vga_bytes(json.loads((root/'assets/palettes/0073.json').read_bytes())[3]))
         glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
         x=(320-sum(glyphs[ch]['w'] for ch in text))//2
         expected=set()

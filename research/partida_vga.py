@@ -149,6 +149,12 @@ class Partida:
     def rng(self):
         return self.d(0x544C), self.d(0x5564)
 
+    def owned(self):
+        """Bolsa completa en orden de adquisición, incluidos duplicados."""
+        who = self.var(1)
+        directory = struct.unpack("<80H", self.read(0x34C4, 160))
+        return [v for v in directory if v and self.b(0x456A + v) & 15 == who]
+
     def slots(self):
         v = self.read(0x6000, 0x100)
         return [

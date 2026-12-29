@@ -1,4 +1,5 @@
 """Sala 82, SC 90 y LS 202. Comprueba el anuncio del vendedor tras pulsar Escape."""
+from color_vga import vga_bytes
 import json
 from pathlib import Path
 from time import monotonic
@@ -9,7 +10,7 @@ from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0082.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0082.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 def letters(font,label,x,y):
     expected=set()

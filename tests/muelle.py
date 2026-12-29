@@ -1,3 +1,4 @@
+from color_vga import vga_bytes
 from pathlib import Path
 import io
 import json
@@ -11,6 +12,34 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':1000,'height':750})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    # Los dos barridos, el menú del sheriff y la fauna comparten generador.
+    # Un clic real que se adelante un paso puede cambiar el siguiente pez.
+    # Controlar el tiempo de SDL permite cotejar la misma ruta paso a paso.
+    page.add_init_script("""
+        const realNow=performance.now.bind(performance);
+        const origin=Date.now()-realNow();
+        let held=null;
+        performance.now=()=>held??realNow();
+        Date.now=()=>Math.floor(origin+performance.now());
+        const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+        window.holdPier=async()=>{
+            held=Math.ceil(performance.now())+0.125;
+            await frame();
+            await frame();
+        };
+        window.pierCycles=async count=>{
+            // Dejar que SDL procese la entrada sin avanzar la simulación.
+            await frame();
+            await frame();
+            // Un ciclo de tres pasos por cuadro. Incluso si el navegador
+            // agrupa dos cuadros no se alcanza el límite de SDL de 250 ms.
+            while(count-->0){
+                held+=100;
+                await frame();
+            }
+            await frame();
+        };
+    """)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
@@ -34,39 +63,45 @@ with sync_playwright() as pw:
         state[7]='1'
         page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(state)+'\n')
         page.click('#load')
-        page.wait_for_timeout(2400)
+        cycles(24)
         save(room)
-    def press(key,delay=350):
+    def cycles(count):
+        page.evaluate('n=>window.pierCycles(n)',count)
+    def press(key):
         page.keyboard.press(key)
-        page.wait_for_timeout(delay)
+        cycles(4)
     state[-102:-92]='1111010101'
     state[-92]=state[-90]='1'
     state[-103]='2'
+    # Empezar con los registros de arranque y fase 0. El tiempo que se
+    # tarde en preparar la página no forma parte del recorrido.
+    state[150]='0'
+    page.evaluate('window.holdPier()')
     load(53,114,108)
     press('o')
     click(87,66)
-    page.wait_for_timeout(5400)
+    cycles(54)
     snap('pier-door')
     press('1')
-    page.wait_for_timeout(400)
+    cycles(4)
     snap('pier-reply')
     press('Escape')
     snap('pier-silence')
-    page.wait_for_timeout(2250)
+    cycles(22)
     snap('pier-threat')
     press('Escape')
     press('Escape')
-    page.wait_for_timeout(600)
+    cycles(6)
     snap('pier-sea')
     click(295,83)
     # Nueve ciclos de marcha y el retorno de WaitForActor.
-    page.wait_for_timeout(1300)
+    cycles(13)
     snap('pier-tied')
     def frame(name):
         return Image.open(root/'build'/f'pier-{name}.png').convert('RGB').resize((320,200),Image.Resampling.NEAREST)
     def caption(image):
         return sum(min(image.getpixel((x,y)))>220 for x in range(320) for y in range(16,87))
-    sheriff=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0083.json').read_bytes())[12]))
+    sheriff=tuple(vga_bytes(json.loads((root/'assets/palettes/0083.json').read_bytes())[12]))
     def sheriff_text(name):
         return list(frame(name).crop((0,43,320,74)).getdata()).count(sheriff)
     assert sheriff_text('threat')>sheriff_text('silence')+80
@@ -74,11 +109,13 @@ with sync_playwright() as pw:
     press('Escape')
     press('p')
     click(126,120)
+    cycles(65)
     # La salida recorre la escalera y el ascenso antes del reencuentro.
     # Escape durante la subida no salta la conversación posterior.
-    pink=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0083.json').read_bytes())[13]))
+    pink=tuple(vga_bytes(json.loads((root/'assets/palettes/0083.json').read_bytes())[13]))
     until=monotonic()+25
     while monotonic()<until:
+        cycles(3)
         image=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)
         if list(image.crop((0,43,320,84)).getdata()).count(pink)>80:break
     else:
@@ -88,7 +125,7 @@ with sync_playwright() as pw:
     press('Escape')
     # Franja única del paisaje del muelle. Evita la puerta, el personaje
     # y los avisos de guardado y distingue el encuadre fijo del centrado.
-    palette=[bytes.fromhex(c) for c in json.loads((root/'assets/palettes/0033.json').read_bytes())]
+    palette=[vga_bytes(c) for c in json.loads((root/'assets/palettes/0033.json').read_bytes())]
     with Image.open(root/'assets/backgrounds/0033.png') as bg:
         strip=bg.crop((552,52,872,72))
         reference=b''.join(palette[i] for i in strip.getdata())
@@ -126,6 +163,7 @@ with sync_playwright() as pw:
         },12);
     }""",list(reference))
     click(315,120)
+    cycles(16)
     page.wait_for_function('window.dockBlocks.at(-1)===200',timeout=12000)
     blocks=page.evaluate("()=>{clearInterval(window.dockTimer);return window.dockBlocks}")
     assert len(blocks)>=3 and blocks==sorted(set(blocks)) and blocks[-1]==200,(blocks,errors)
@@ -139,19 +177,10 @@ with sync_playwright() as pw:
         return fields[:at]
     result=dock_save()
     assert result[3]=='566' and result[-2:]==['DOCK','566'],result
-    # Los cuatro de SC 141 y los 90 del barrido son fijos. El número de
-    # ciclos de la lista depende del tiempo que tarde Chromium en responder.
-    # El ensayo nativo mide la apertura y la cadencia paso por paso.
-    def advance(word,steps):
-        for _ in range(steps):
-            word=((word<<1)|(((word>>29)^(word>>30))&1))&0xffffffff
-        return word
-    a,b=1603571207,3127629559  # Estado tras 94 llamadas sin espera.
-    for cycles in range(1,81):
-        a,b=advance(a,8),advance(b,13)
-        if f'0:3:{a}:{b}' in result:break
-    else:raise AssertionError(('Espera del sheriff',result))
-    print('Ciclos de espera del sheriff',cycles)
+    # La traza nativa de pueblo.cpp mide 4 sorteos de SC 141 y 15 del
+    # menú. Los peces consumen 29 al entrar y 62 en los 306 pasos de agua.
+    # Se suman los dos barridos de 90 sorteos, al caer y al volver al muelle.
+    assert '0:3:1991330159:3819574638' in result,('Azar del recorrido',result)
     previous=result[:-2]
     assert previous[-14]=='2' and previous[-93]=='1',result
     def check_camera(name):
@@ -160,12 +189,13 @@ with sync_playwright() as pw:
     check_camera('derecha')
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
+    page.evaluate('window.holdPier()')
     page.click('#load')
-    page.wait_for_timeout(700)
+    cycles(0)
     assert dock_save()==result and not errors
     check_camera('derecha-carga')
     click(98,132)  # Avanzar dentro del intervalo sin cruzar x=726.
-    page.wait_for_timeout(1700)
+    cycles(17)
     moved=dock_save()
     assert moved[3]=='650' and moved[-2:]==['DOCK','566'],moved
     check_camera('derecha-paseo')

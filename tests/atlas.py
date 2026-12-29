@@ -1,4 +1,5 @@
 """Mapa de Isla Mono. Ruta al fuerte, recogida de la cuerda y estela al remar."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -9,14 +10,14 @@ from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 assets=root/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0002.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0002.json').read_bytes())]
 boat=json.loads((assets/'animations/0004.json').read_bytes())
 
 def flight_patterns():
     # SC 38 mueve al buitre antes de la primera cesión. Ambas pasadas
     # comparten la acción 6 frontal, con 90 píxeles de separación horizontal.
     suit=json.loads((assets/'animations/0005.json').read_bytes())
-    west=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0003.json').read_bytes())]
+    west=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0003.json').read_bytes())]
     frames=suit['actions']['26']['0']['frames']
     with Image.open(assets/'sprites/0005.png') as sheet:
         for actor in (0,1):
@@ -74,8 +75,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
             return frame
     key('F8')
     tap(130,32)

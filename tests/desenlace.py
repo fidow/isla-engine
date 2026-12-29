@@ -1,4 +1,5 @@
 """Recorrido desde la despedida de Elaine hasta el regreso al astillero."""
+from color_vga import vga_image
 import json
 from pathlib import Path
 from tipografia import speech_pattern
@@ -52,8 +53,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert any(frame.getpixel((271,y))==(18,25,49) for y in (3,192))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert any(frame.getpixel((271,y))==(16,24,48) for y in (3,192))==debug, name
             return frame
     def crop(im,rect):return im.crop(rect).tobytes()
 
@@ -68,7 +69,7 @@ with sync_playwright() as pw:
         key(str(n))
     def check(im,room,x=0):
         with Image.open(root/'assets/backgrounds'/f'{room:04}.png') as art:
-            ref=art.convert('RGB').crop((x,0,x+320,144))
+            ref=vga_image(art.convert('RGB')).crop((x,0,x+320,144))
             assert crop(im,(4,15,37,48))==crop(ref,(4,15,37,48)),room
     jump(1)
     check(shot('altar'),45)
@@ -127,7 +128,7 @@ with sync_playwright() as pw:
     for moment in ('espuma','repeticion'):
         for _ in range(26):
             frame=shot(moment)
-            if all(frame.getpixel(p)==((87,255,255) if v==1 else (0,0,0))
+            if all(frame.getpixel(p)==((85,255,255) if v==1 else (0,0,0))
                    for p,v in points.items()):break
         else:raise AssertionError(moment)
         page.wait_for_function('window.peak()===0',timeout=2000)
@@ -142,7 +143,7 @@ with sync_playwright() as pw:
             frame=shot(label,250)
             # PortraitLights::menu dibuja directamente sobre el retrato.
             # Cada opción empieza en verde o en amarillo si está seleccionada.
-            ink={(0,171,0),(255,255,87)}
+            ink={(0,170,0),(255,255,85)}
             if all(sum(p in ink for p in frame.crop((0,y,310,y+9)).getdata())>20 for y in rows):
                 check(frame,89)
                 return
@@ -152,7 +153,7 @@ with sync_playwright() as pw:
     page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso' && window.peak()>0.001",timeout=6000)
     key('2')
     portrait=shot('respuesta-retrato')
-    assert portrait.getpixel((271,192))==(18,25,49)
+    assert portrait.getpixel((271,192))==(16,24,48)
     speech(portrait, 'end0263', 220, 8)
     key('Escape')
     shot('stan-agua',850)

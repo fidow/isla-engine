@@ -1,4 +1,5 @@
 """Prueba la entrega a Herman y la entrada al pasillo en el navegador."""
+from color_vga import vga_bytes
 from pathlib import Path
 from PIL import Image
 import json
@@ -28,8 +29,8 @@ with sync_playwright() as pw:
         path = root/'build'/f'debug-{name}.png'
         frame=snapshot(canvas)
         frame.save(path)
-        assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-        assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+        assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+        assert (frame.getpixel((271,3))==(16,24,48))==debug, name
         return frame
     def jump(n):
         key('F8')
@@ -97,7 +98,7 @@ with sync_playwright() as pw:
     # SC 91 dura 261 pasos a 30 Hz desde la pose 6.
     palette=json.loads((root/'assets/palettes/0012.json').read_bytes())
     with Image.open(root/'assets/objects/0012-0156.png') as tile:
-        tile.putpalette(bytes.fromhex(''.join(palette)))
+        tile.putpalette(vga_bytes(''.join(palette)))
         end=tile.convert('RGB').tobytes()
         for _ in range(45):
             opened=snap('llave-abierta',debug=True)
@@ -113,7 +114,7 @@ with sync_playwright() as pw:
         return set(image.crop((0,153,147,189)).getdata())
     for _ in range(24):
         hall=snap('llave-pasillo',debug=True)
-        if (171,0,0) in verb_colors(hall) and (0,171,0) not in verb_colors(hall):break
+        if (170,0,0) in verb_colors(hall) and (0,170,0) not in verb_colors(hall):break
     else:raise AssertionError('No se pudo acceder al pasillo')
     assert crop(hall,(0,0,120,110))!=crop(opened,(0,0,120,110))
     tap(308,119)
@@ -126,7 +127,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(2300)
     back=snap('llave-regreso',debug=True)
     assert crop(opened,(0,0,120,120))==crop(back,(0,0,120,120))
-    assert (0,171,0) in verb_colors(back) and (171,0,0) not in verb_colors(back)
+    assert (0,170,0) in verb_colors(back) and (170,0,0) not in verb_colors(back)
 
     jump(5)  # Llave → Boca abierta.
     mouth=(152,64,200,104)
@@ -136,7 +137,7 @@ with sync_playwright() as pw:
     models=[]
     for number in range(150,157):
         with Image.open(root/f'assets/objects/0012-{number:04}.png') as tile:
-            tile.putpalette(bytes.fromhex(''.join(palette)))
+            tile.putpalette(vga_bytes(''.join(palette)))
             region=tile.crop((8,8,56,48)) if number<153 else tile
             models.append(list(region.convert('RGB').tobytes()))
     for command in ('F8','i','7'):key(command)

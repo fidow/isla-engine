@@ -1,3 +1,4 @@
+from color_vga import vga_bytes
 from pathlib import Path
 from PIL import Image
 import json
@@ -69,7 +70,7 @@ with sync_playwright() as pw:
     # SC 14 conserva la fuente 1 y coloca las opciones desde (0,145).
     # Las filas se separan ocho píxeles. La seleccionada usa el color 14.
     options=json.loads((root/'game/dialogues/taberna.json').read_bytes())
-    colors=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0028.json').read_bytes())]
+    colors=[tuple(vga_bytes(c)) for c in json.loads((root/'assets/palettes/0028.json').read_bytes())]
     glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
     def first_row(key):
         with Image.open(root/'assets/fonts/1.png') as atlas:

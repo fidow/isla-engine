@@ -1,4 +1,5 @@
 """Comprobar el salto de la presentación y la exploración opcional del mirador."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ from avisos import frame as capture, notice, restoration
 root=Path(__file__).resolve().parents[1]
 palette=json.loads((root/'assets/palettes/0096.json').read_bytes())
 with Image.open(root/'assets/backgrounds/0096.png') as source:
-    source.putpalette(bytes.fromhex(''.join(palette)))
+    source.putpalette(vga_bytes(''.join(palette)))
     title=source.convert('RGB')
 def check_greeting(page):
     """Compara la tinta del texto en el lienzo con la fuente editable."""
@@ -24,7 +25,7 @@ def check_greeting(page):
     for i, pages in enumerate(speech):
         hero = i in (0, 2, 4, 7, 9, 11)
         center = (154 if i < 9 else 240) if hero else 107
-        color = tuple(bytes.fromhex(colors[15 if hero else 7]))
+        color = tuple(vga_bytes(colors[15 if hero else 7]))
         for text in pages:
             number += 1
             rows = list(speech_lines(text, 2*min(center,318-center)))

@@ -1,4 +1,5 @@
 """Comprueba el paseo opcional del muelle y la restauración de la sesión con F9."""
+from color_vga import vga_image
 from base64 import b64decode
 from io import BytesIO
 from pathlib import Path
@@ -8,8 +9,8 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 assets=Path(__file__).resolve().parents[1]/'assets'
-background=Image.open(assets/'backgrounds/0033.png').convert('RGB')
-door=Image.open(assets/'objects/0033-0437.png').convert('RGB')
+background=vga_image(Image.open(assets/'backgrounds/0033.png').convert('RGB'))
+door=vga_image(Image.open(assets/'objects/0033-0437.png').convert('RGB'))
 closed=background.crop((696,80,736,136))
 door_pixels=[(x,y) for y in range(56) for x in range(40)
              if door.getpixel((x,y))!=closed.getpixel((x,y))]

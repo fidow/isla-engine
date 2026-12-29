@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     def image():
         with Image.open(io.BytesIO(canvas.screenshot())) as raw:
             return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
-    def wait_speech(text,color=(255,87,87)):
+    def wait_speech(text,color=(255,85,85)):
         # Los pies determinan el centro y qué espacios pasan a ser saltos.
         # Fijar primero el centro evita aceptar una frase del ancho equivocado.
         patterns={}
@@ -76,7 +76,7 @@ with sync_playwright() as pw:
     def check_verbs(labels):
         # SC 22. Incluir tanto el verbo seleccionado como los disponibles.
         frame=image()
-        colors={(0,171,0),(87,255,255),(255,255,87)}
+        colors={(0,170,0),(85,255,255),(255,255,85)}
         actual={(x,y) for x in range(150) for y in range(153,189)
                 if frame.getpixel((x,y)) in colors}
         expected=verb_pixels(labels)

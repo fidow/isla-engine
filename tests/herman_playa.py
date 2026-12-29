@@ -1,4 +1,5 @@
 """Playa norte, sala 132. Llegada de Herman, charla del barco y despedida."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/herman.json').read_bytes())
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0001.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0001.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 glyphs.setdefault('…',glyphs['^'])  # Mismo glifo de ocho píxeles que en recursos.py.
 atlas=Image.open(assets/'fonts/1.png')

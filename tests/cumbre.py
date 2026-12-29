@@ -1,4 +1,5 @@
 """Prueba los peldaños y el árbol de goma en la compilación web con un perfil desechable."""
+from color_vga import vga_bytes
 from pathlib import Path
 from PIL import Image
 import json
@@ -26,8 +27,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
             return frame
     key('F8')
     tap(130,32)
@@ -53,7 +54,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(5500)
     peak=snap('cima',debug=True)
     tap(292,135)
-    palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0011.json').read_bytes())]
+    palette=[tuple(vga_bytes(c)) for c in json.loads((root/'assets/palettes/0011.json').read_bytes())]
     for _ in range(45):
         speech=snap('herman-cima',debug=True)
         if list(speech.crop((0,35,320,109)).getdata()).count(palette[14])>40:break

@@ -1,4 +1,5 @@
 """Salida de la sala 42 con espada. Coger el ídolo, subir y volver al muelle."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0042.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0042.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
 lines=json.loads((root/'game/dialogues/muelle.json').read_bytes())
@@ -24,7 +25,7 @@ idol=cover(586,120,112)
 sword=cover(950,256,96)
 
 def poses(number,room,action,layer,x,y,left=False):
-    colors=[tuple(bytes.fromhex(c)) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
+    colors=[tuple(vga_bytes(c)) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
     suit=json.loads((assets/f'animations/{number:04}.json').read_bytes())
     sprites=[]
     with Image.open(assets/f'sprites/{number:04}.png') as sheet:

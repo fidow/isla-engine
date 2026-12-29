@@ -1,4 +1,5 @@
 """Observa las dos animaciones de la bodega en el mismo fotograma web."""
+from color_vga import vga_bytes
 from io import BytesIO
 from pathlib import Path
 import json
@@ -6,7 +7,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
-palette=[bytes.fromhex(c) for c in json.loads((root/'assets/palettes/0008.json').read_bytes())]
+palette=[vga_bytes(c) for c in json.loads((root/'assets/palettes/0008.json').read_bytes())]
 def tile(n):
     with Image.open(root/f'assets/objects/0008-{n:04}.png') as im:
         return b''.join(palette[p] for p in im.getdata())

@@ -1,4 +1,5 @@
 """Sala 64. Excavar con la pala y recibir la camiseta con y sin Escape."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ from tipografia import speech_pattern
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/tesoro.json').read_bytes())
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0064.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0064.json').read_bytes())]
 
 def speech(label,x,y):
     return {p:palette[15 if ink==1 else 0] for p,ink in speech_pattern(label,x,y).items()}

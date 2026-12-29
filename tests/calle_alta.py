@@ -1,4 +1,5 @@
 """Observa el trayecto de la tienda a la iglesia y la restauración de las puertas."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ from PIL import Image,ImageChops
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
-colors=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0034.json').read_bytes())]
+colors=[tuple(vga_bytes(c)) for c in json.loads((root/'assets/palettes/0034.json').read_bytes())]
 camera=480
 doors={}
 with Image.open(root/'assets/backgrounds/0034.png') as bg:

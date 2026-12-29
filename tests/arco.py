@@ -1,4 +1,5 @@
 """Cruce del arco y conversación con el encargado tras completar las tres pruebas."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ from playwright.sync_api import sync_playwright
 from tipografia import speech_pattern
 
 root=Path(__file__).resolve().parents[1]
-colors=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0034.json').read_bytes())]
+colors=[tuple(vga_bytes(c)) for c in json.loads((root/'assets/palettes/0034.json').read_bytes())]
 with Image.open(root/'assets/backgrounds/0034.png') as bg:
     # La franja superior evita el aviso de guardado y el paso de los peatones.
     strips={x:[colors[p] for p in bg.crop((x,15,x+120,29)).getdata()] for x in (0,368)}

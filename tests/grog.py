@@ -1,3 +1,4 @@
+from color_vga import vga_bytes
 from pathlib import Path
 from time import monotonic
 import io
@@ -131,7 +132,7 @@ with sync_playwright() as pw:
             with Image.open(io.BytesIO(canvas.screenshot())) as raw:
                 image=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
             drops=[x for x in range(162,224) for y in range(78,116)
-                   if image.getpixel((x,y))==(92,176,0)]
+                   if image.getpixel((x,y))==(93,178,0)]
             if drops:
                 assert max(drops)<194,drops
                 poured=True
@@ -157,7 +158,7 @@ with sync_playwright() as pw:
     # Tres píxeles de navegador por píxel lógico para comparar los glifos
     # y la cerradura sin perder columnas al reducir la captura.
     page.set_viewport_size({'width':1000,'height':750})
-    palette=[bytes.fromhex(c) for c in json.loads((root/'assets/palettes/0031.json').read_bytes())]
+    palette=[vga_bytes(c) for c in json.loads((root/'assets/palettes/0031.json').read_bytes())]
     with Image.open(root/'assets/objects/0031-0420.png') as tile:
         lock=b''.join(palette[p] for p in tile.tobytes())
     def caption(source,key,x,y):
@@ -193,7 +194,7 @@ with sync_playwright() as pw:
                 if not poured:
                     # SC 67 coloca el traje 47 en (98,127) frente al cierre 416.
                     drops=[x for x in range(63,134) for y in range(78,123)
-                           if image.getpixel((x,y))==(92,176,0)]
+                           if image.getpixel((x,y))==(93,178,0)]
                     if drops:
                         assert max(drops)<98,(prefix,drops)
                         image.save(root/'build'/f'{prefix}-pour.png')

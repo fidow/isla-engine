@@ -1,11 +1,12 @@
 """LS 204. Comprueba los dos paneos de la llegada en el lienzo WebAssembly."""
+from color_vga import vga_int
 import json
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 assets=Path(__file__).resolve().parents[1]/'assets'
-palette=[int(color,16) for color in json.loads((assets/'palettes/0019.json').read_bytes())]
+palette=[vga_int(color) for color in json.loads((assets/'palettes/0019.json').read_bytes())]
 with Image.open(assets/'backgrounds/0019.png') as background:
     # La ventana de la franja superior no toca actor, diálogo ni insignia F8.
     marks=[[palette[p] for p in background.crop((x+38,15,x+88,16)).getdata()]

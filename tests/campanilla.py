@@ -1,4 +1,5 @@
 """OC 932. La campanilla y el regreso del tendero tras visitar a Carla."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ from tipografia import speech_pattern
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/tienda.json').read_bytes())
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0030.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0030.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 keeper=json.loads((assets/'animations/0028.json').read_bytes())
 
@@ -93,7 +94,7 @@ with sync_playwright() as pw:
     state[67:71]=list('1234')  # Combinación de la caja fuerte ya generada.
     entrance=body(80,126,1,215,False)
     counter=body(289,135,2,255,True)
-    menu=label('browse',13,190,11)
+    menu=label('browse',0,145,2)
     for reply in ('neverFails','youAgain'):
         errand=reply=='youAgain'
         page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(state)+'\n')

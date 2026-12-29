@@ -1,4 +1,5 @@
 """Desde el avistamiento de tierra hasta el lanzamiento. Solo entradas de la interfaz."""
+from color_vga import vga_image, vga_int
 from pathlib import Path
 from io import BytesIO
 import json
@@ -7,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 assets=root/'assets'
-palette=[int(c,16) for c in json.loads((assets/'palettes/0019.json').read_bytes())]
+palette=[vga_int(c) for c in json.loads((assets/'palettes/0019.json').read_bytes())]
 
 def points(costume,cell,x,y):
     suit=json.loads((assets/f'animations/{costume:04}.json').read_bytes())
@@ -27,7 +28,7 @@ def check_fuse(page,canvas,key,click,wait):
     smoke=[points(82,n,313-68,60) for n in range(2)]
     mounted=[points(81,n,252-4,82) for n in range(1,24)]
     with Image.open(assets/'backgrounds/0009.png') as art:
-        rgb=art.convert('RGB')
+        rgb=vga_image(art.convert('RGB'))
         passage=[(x,y,int.from_bytes(bytes(rgb.getpixel((x,y))),'big'))
                  for x in range(8,80,8) for y in range(40,100,6)]
     canvas.evaluate("""(src,[lit,smoke,mounted,passage])=>{
@@ -144,7 +145,7 @@ with sync_playwright() as pw:
     page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso'",timeout=12000)
     wait(300);key('Escape');wait(1000)
     with Image.open(root/'assets/backgrounds/0020.png') as art:
-        expected=art.convert('RGB').crop((431,65,485,113)).tobytes()
+        expected=vga_image(art.convert('RGB')).crop((431,65,485,113)).tobytes()
     for _ in range(16):
         with Image.open(BytesIO(canvas.screenshot())) as raw:
             frame=raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)

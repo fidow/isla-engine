@@ -1,4 +1,5 @@
 """Fuerte en WebAssembly. Se empuja o tira del cañón antes de recoger los dos objetos."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from time import monotonic
@@ -61,7 +62,7 @@ with sync_playwright() as pw:
         if verb=='s':
             # Continuar desde el guardado del fuerte sin editar inventario ni variables.
             def expect_room(room,name,offset=0):
-                palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/f'assets/palettes/{room:04}.json').read_bytes())]
+                palette=[tuple(vga_bytes(c)) for c in json.loads((root/f'assets/palettes/{room:04}.json').read_bytes())]
                 with Image.open(root/f'assets/backgrounds/{room:04}.png') as data:
                     points=[(x,y,palette[data.getpixel((x+offset,y))]) for x in range(5,266,11) for y in range(12,104,9)]
                 until=monotonic()+15
@@ -110,7 +111,7 @@ with sync_playwright() as pw:
                 # Comparar solo los píxeles que cambian al volver el agua.
                 # La etiqueta y el personaje se dibujan encima de la capa.
                 with Image.open(root/'assets/backgrounds/0004.png') as dry:
-                    points=[(112+x,128+y,tuple(bytes.fromhex(colors[river.getpixel((x,y))])))
+                    points=[(112+x,128+y,tuple(vga_bytes(colors[river.getpixel((x,y))])))
                             for y in range(river.height) for x in range(river.width)
                             if dry.getpixel((112+x,128+y))!=river.getpixel((x,y))
                             and not (118<=112+x<=178 and 138<=128+y<=153)]

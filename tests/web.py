@@ -1,3 +1,4 @@
+from color_vga import vga_bytes
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlsplit
@@ -50,7 +51,7 @@ with sync_playwright() as pw:
     def background(room):
         palette=json.loads((root/f'assets/palettes/{room:04d}.json').read_bytes())
         with Image.open(root/f'assets/backgrounds/{room:04d}.png') as source:
-            source.putpalette(bytes.fromhex(''.join(palette)))
+            source.putpalette(vga_bytes(''.join(palette)))
             return source.convert('RGB')
     def visible(name,rect,expected,timeout):
         deadline=monotonic()+timeout

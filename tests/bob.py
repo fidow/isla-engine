@@ -1,4 +1,5 @@
 """Amenaza a Bob, protesta, reducción y retirada en la pantalla del acantilado."""
+from color_vga import vga_image
 import json
 from pathlib import Path
 from tipografia import speech_pattern
@@ -9,7 +10,7 @@ root = Path(__file__).resolve().parents[1]
 # Bajo la imagen 746 y a la izquierda de la 747 se ve el suelo de la sala.
 feet = (148, 88, 164, 99)
 with Image.open(root/'assets/backgrounds/0070.png') as raw:
-    ground = raw.convert('RGB').crop(feet).tobytes()
+    ground = vga_image(raw.convert('RGB')).crop(feet).tobytes()
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
@@ -52,7 +53,7 @@ with sync_playwright() as pw:
     key('2')
     # Dejar que SC 14 entregue el verbo de la protesta tras leer la frase.
     page.wait_for_timeout(3100)
-    bob_ink = (87,255,255)  # EN y LS 201, color de diálogo 11.
+    bob_ink = (85,255,255)  # EN y LS 201, color de diálogo 11.
     lines = json.loads((root/'game/dialogues/playa.json').read_bytes())
     # El sorteo de LS 204 permite cuatro intervenciones. Ancla del actor 6 en (158,99).
     answers = [speech_pattern(line, 158, 19)
@@ -84,7 +85,7 @@ with sync_playwright() as pw:
     key('Escape')
     crew = snap('rescate')
     assert crew.crop(feet).tobytes() == ground
-    assert (0,171,0) in crew.crop((0,145,320,153)).getdata()
+    assert (0,170,0) in crew.crop((0,145,320,153)).getdata()
     assert not errors, errors
     browser.close()
     print('OK botella, protesta, retirada de Bob y menú de rescate')

@@ -1,4 +1,5 @@
 """Comprueba la imitación, la puerta y la recogida del mini-ídolo en WebAssembly."""
+from color_vga import vga_int
 from pathlib import Path
 from PIL import Image
 import json
@@ -12,7 +13,7 @@ def pickup_pose():
     assert costume['actions']['47']['0']['frames']==[42,42,42]  # 11, de espaldas
     c=costume['frames'][42]
     palette=json.loads((root/'assets/palettes/0069.json').read_bytes())
-    colors=[int(palette[index],16) for index in costume['palette']]
+    colors=[vga_int(palette[index]) for index in costume['palette']]
     with Image.open(root/'assets/sprites/0001.png') as sheet:
         x,y,w,h=(c[k] for k in ('u','v','w','h'))
         pixels=sheet.crop((x,y,x+w,y+h)).getdata()
@@ -48,8 +49,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
             return frame
     def control(name):
         for _ in range(32):

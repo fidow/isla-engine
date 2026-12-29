@@ -1,4 +1,5 @@
 """OC 401 y LS 211. Salir sin pagar y devolver la espada y la pala."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ from tipografia import speech_pattern
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/tienda.json').read_bytes())
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0030.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0030.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 keeper=json.loads((assets/'animations/0028.json').read_bytes())
 
@@ -95,7 +96,7 @@ with sync_playwright() as pw:
     state[163:166]=['1','1','0']  # Puerta abierta y pala sin pagar.
     entrance=body(215,156,1)
     counter=body(289,135,2)
-    menu=label('shovel',13,181,11)|label('browse',13,190,11)
+    menu=label('shovel',0,145,2)|label('browse',0,153,2)
     for reply in ('thief','repeatThief'):
         page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(state)+'\n')
         page.click('#load')
@@ -136,10 +137,10 @@ with sync_playwright() as pw:
         assert save()[slot:slot+2]==['1','0']
         page.keyboard.press('t')
         click(290,110)
-        visible(item,label(item,13,181,11)|shelf(obj,False))
+        visible(item,label(item,0,145,2)|shelf(obj,False))
         page.keyboard.press('1')
         page.keyboard.press('Escape')
-        visible('decline-'+item,label('decline',13,190,11))
+        visible('decline-'+item,label('decline',0,161,2))
         page.keyboard.press('3')
         click(30,40)
         visible(prompt,label(prompt,289,135))
@@ -148,7 +149,7 @@ with sync_playwright() as pw:
         visible(last,label(last,289,135),35)
         assert monotonic()-start>=(.8 if obj==402 else 8),'La reposición ha omitido el recorrido'
         click(30,40)
-        visible('returned-'+item,label('browse',13,190,11)|shelf(obj,True))
+        visible('returned-'+item,label('browse',0,145,2)|shelf(obj,True))
         page.keyboard.press('Escape')
         page.wait_for_timeout(300)
         done=save()

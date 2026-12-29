@@ -1,4 +1,5 @@
 """Distingue el pétalo aplicado al pescado del que se echa en la olla."""
+from color_vga import vga_bytes
 import json
 from pathlib import Path
 from time import monotonic
@@ -9,7 +10,7 @@ from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
 glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
-ink=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0041.json').read_bytes())[11]))
+ink=tuple(vga_bytes(json.loads((root/'assets/palettes/0041.json').read_bytes())[11]))
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()

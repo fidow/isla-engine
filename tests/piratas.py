@@ -1,4 +1,5 @@
 """LS 214–217. La rata huye tras cinco acercamientos y la conversación lo recuerda."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ from playwright.sync_api import sync_playwright
 from tipografia import speech_pattern, speech_pixels
 
 root=Path(__file__).resolve().parents[1]
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0035.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((root/'assets/palettes/0035.json').read_bytes())]
 glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
 atlas=Image.open(root/'assets/fonts/1.png')
 

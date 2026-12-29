@@ -1,4 +1,5 @@
 """Cocina. Alternar páginas y lista, desplazarla y usar las seis teclas de objeto."""
+from color_vga import vga_bytes
 import json
 from pathlib import Path
 from time import monotonic
@@ -8,7 +9,7 @@ from playwright.sync_api import sync_playwright
 from lienzo_320 import preserve_canvas, snapshot
 
 assets=Path(__file__).resolve().parents[1]/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0014.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0014.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
 items=['folleto de Stan I','folleto de Stan II','folleto de Stan III',

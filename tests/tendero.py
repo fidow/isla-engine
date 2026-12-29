@@ -1,4 +1,5 @@
 """Sala 30 a 34. Seguir al tendero y reconocer su paso por el arco 442."""
+from color_vga import vga_int
 import json
 from pathlib import Path
 from time import monotonic
@@ -10,7 +11,7 @@ root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 palette=json.loads((assets/'palettes/0034.json').read_bytes())
 keeper=json.loads((assets/'animations/0028.json').read_bytes())
-colors=[int(palette[index],16) for index in keeper['palette']]
+colors=[vga_int(palette[index]) for index in keeper['palette']]
 
 def first_step():
     # Acción de caminar hacia la derecha del traje 28. Componer las capas

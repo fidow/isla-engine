@@ -89,7 +89,7 @@ with sync_playwright() as pw:
             page.wait_for_timeout(120)
         page.wait_for_timeout(2400)
         frames=page.evaluate('window.samples')
-        flashes=[p for p in frames if p in ([0,0xab00],[0xab00,0x57ff57],[0x57ff57,0xffffff])]
+        flashes=[p for p in frames if p in ([0,0xaa00],[0xaa00,0x55ff55],[0x55ff55,0xffffff])]
         def capture(name):
             data=canvas.screenshot(path=root/'build'/f'{name}-{preference}.png')
             with Image.open(BytesIO(data)) as im:

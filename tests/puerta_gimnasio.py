@@ -1,4 +1,5 @@
 """OC 592 y SC 57. Llamar, apartarse, recibir un rechazo y volver a llamar."""
+from color_vga import vga_bytes
 import io
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ from tipografia import speech_pattern
 
 root = Path(__file__).resolve().parents[1]
 lines = json.loads((root / 'game/dialogues/gimnasio.json').read_bytes())
-palette = [tuple(bytes.fromhex(c)) for c in json.loads((root / 'assets/palettes/0043.json').read_bytes())]
+palette = [tuple(vga_bytes(c)) for c in json.loads((root / 'assets/palettes/0043.json').read_bytes())]
 
 
 def speech(frame, line, x, y, ink):
@@ -59,7 +60,7 @@ with sync_playwright() as pw:
         while monotonic() < until:
             image = frame()
             delta = ImageChops.difference(image, closed)
-            green = (87, 255, 87)
+            green = (85, 255, 85)
             count = lambda im: list(im.crop((30, 0, 320, 50)).getdata()).count(green)
             if count(image) > count(closed) + 35:
                 speech(image, lines[name][0], 136, 9, 10)
@@ -73,7 +74,7 @@ with sync_playwright() as pw:
     def options(name):
         click()
         panel = frame(name).crop((0, 144, 320, 200))
-        ink = list(panel.getdata()).count((0, 171, 0))
+        ink = list(panel.getdata()).count((0, 170, 0))
         assert ink > 250, (name, ink)
         return ink
 

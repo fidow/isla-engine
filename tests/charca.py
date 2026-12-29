@@ -1,4 +1,5 @@
 """Prueba la charca antes y después de restablecer el agua en depuración en la compilación web con un perfil desechable."""
+from color_vga import vga_bytes
 from pathlib import Path
 from PIL import Image
 import json
@@ -26,8 +27,8 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
             return frame
     key('F8')
     tap(130,32)
@@ -47,7 +48,7 @@ with sync_playwright() as pw:
     key('5')
     key('F8')
     wet=snap('charca-llena',debug=True)
-    palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0040.json').read_bytes())]
+    palette=[tuple(vga_bytes(c)) for c in json.loads((root/'assets/palettes/0040.json').read_bytes())]
     def matches(im,n,x,y):
         with Image.open(root/f'assets/objects/0040-{n:04}.png') as src:
             return all(im.getpixel((x+i,y+j))==palette[src.getpixel((i,j))]

@@ -165,6 +165,8 @@ class Coast : public Mirador {
             hero.pos=walkTarget(room().map,start).point;
             circusPath.reset(hero);
             circusPath.go(hero,end);
+        }else if(dest==Location::Island&&entry){
+            housePath.enter(hero,island::Landmark(entry));
         }else if(dest==Location::Island){
             hero.pos=nearest(room().map,start).point;
             housePath.path.reset(hero,room());
@@ -213,6 +215,7 @@ class Coast : public Mirador {
         if(dest==Location::Island)enterRoad();
     }
     void toMap(Point point){arrive(Location::Island,point,point);}
+    void toMap(island::Landmark entry){arrive(Location::Island,{},{},entry);}
     void enterForest(int dest,int entry){
         forest.eastBank=dest==207&&int(location)==212;
         for(auto& obj:forest.get(dest).room->objects)if(obj.id==entry){
@@ -246,7 +249,7 @@ class Coast : public Mirador {
                 hideoutSeen=true;location=Location::Ship;showHideout=true;return;
             }
             if(id==727||id==719){
-                toMap(island::approach866);
+                toMap(island::Fork);
                 housePath.begin(hero,id==719?island::HousePath::FromHouse:island::HousePath::FromTreasure);
                 return;
             }
@@ -256,7 +259,7 @@ class Coast : public Mirador {
                     if(!vendor.owns&&!forest.explored&&!(id==666&&trail.room())){narrate(id==669?lost:needMap);return;}
                     forest.explored=true;
                 }
-                if(exit.destination==85)toMap(island::approach866);
+                if(exit.destination==85)toMap(island::Fork);
                 else if(exit.destination==64)arrive(Location::Treasure,treasure::approach727,treasure::approach727);
                 else if(exit.destination==61)arrive(Location::Master,master::approach719,exit.walk);
                 else enterForest(exit.destination,exit.entry);
@@ -1998,7 +2001,7 @@ class Coast : public Mirador {
             return;
         }
         if(location==Location::Shipyard){
-            if(object.id==679){toMap(island::approach870);return;}
+            if(object.id==679){toMap(island::Lights);return;}
             if(yard.passage(object.id)){yard.enterPassage(object.id);return;}
             if(verb==Look&&object.id>=672&&object.id<=678){
                 static constexpr const char* names[]={"blue","small","viking","seaMonkey","wreck","plain","luxury"};
@@ -2093,7 +2096,7 @@ class Coast : public Mirador {
             return;
         }
         if(location==Location::Gym){
-            if((object.id==593||object.id==595)&&verb==Walk)toMap(island::approach871);
+            if((object.id==593||object.id==595)&&verb==Walk)toMap(island::House);
             else if(object.id==594&&verb==Look){
                 training.topics|=gym::Training::signRead;
                 for(auto& text:gym::lines.at(gym::Cue::sign))message(text);
@@ -2116,8 +2119,8 @@ class Coast : public Mirador {
         }
         if(location==Location::Kitchen&&kitchenAction(object.id,verb))return;
         if(location==Location::Island){visit(object.id);return;}
-        if(object.id==path){toMap(island::approach868);return;}
-        if(object.id==623&&verb==Walk){toMap(island::approach867);return;}
+        if(object.id==path){toMap(island::Lookout);return;}
+        if(object.id==623&&verb==Walk){toMap(island::Circus);return;}
         if(object.id==621){
             if(verb==Look){message(circus::script.at(circus::Cue::tentLook).front());return;}
             if(verb==Walk){
@@ -2135,7 +2138,7 @@ class Coast : public Mirador {
             cablePalette.stop();
             if(haveCrew()&&!hideoutSeen){
                 hideoutSeen=showHideout=fromShore=true;location=Location::Ship;
-            }else toMap(island::approach865);
+            }else toMap(island::Coast);
             return;
         }
         if(object.id==596||(object.id==606&&verb!=Look)){
@@ -2923,8 +2926,8 @@ public:
         if(showHideout){
             showHideout=false;
             if(fromJail){fromJail=false;arrive(Location::HighStreet,high::approach443,high::approach443);}
-            else if(fromShore){fromShore=false;toMap(island::approach865);}
-            else toMap(island::approach866);
+            else if(fromShore){fromShore=false;toMap(island::Coast);}
+            else toMap(island::Fork);
         }
         else backFromBar();
     }
@@ -4180,7 +4183,7 @@ public:
                 if(elapsed==3||elapsed==6)hero.facing=isla::WalkCycle::turnToward(hero.facing,Front);
             }
             if(yard.busy()){
-                if(yard.step(hero,screen,shop,purse))toMap(island::approach870);
+                if(yard.step(hero,screen,shop,purse))toMap(island::Lights);
                 return;
             }
         }

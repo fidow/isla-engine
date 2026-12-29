@@ -1,4 +1,5 @@
 """Sala 42. Reconoce las olas, los peces y las algas en capturas de Chromium."""
+from color_vga import vga_bytes
 import re
 from io import BytesIO
 from pathlib import Path
@@ -10,7 +11,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 
 assets=root/'assets'
-palette=[bytes.fromhex(c) for c in json.loads((assets/'palettes/0042.json').read_bytes())]
+palette=[vga_bytes(c) for c in json.loads((assets/'palettes/0042.json').read_bytes())]
 waves={}
 for obj in range(587,592):
     with Image.open(assets/f'objects/0042-{obj:04}.png') as tile:

@@ -37,8 +37,8 @@ def matches(image,pattern,x,y,color):
 response=speech_pixels(reply,180,41)
 repellent=label(spray)
 cake=label(lines['cake'][0])
-cyan=(87,255,255)
-yellow=(255,255,87)
+cyan=(85,255,255)
+yellow=(255,255,85)
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':1000,'height':750})

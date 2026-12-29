@@ -135,6 +135,19 @@ struct HousePath {
     RoomWalk path;
     int pause=0;
     HousePath(){path.speed={2,2};}
+    void enter(Actor& hero,Landmark entry){
+        for(const auto& object:scene.objects)if(object.id==entry){
+            // 7BBA coloca al actor de espaldas al acceso. BA5F y B9A4
+            // proyectan por separado. En 866, (72,87) → (72,86) → (71,86).
+            const auto first=walkTarget(walkmap,object.approach);
+            const auto last=walkTarget(walkmap,first.point);
+            hero.pos=last.point;
+            hero.facing=Direction(object.facing^1);
+            path.reset(hero,scene);
+            path.trail.current=path.trail.destination=last.area;
+            return;
+        }
+    }
     static const WalkMap& openMap(){
         static const WalkMap opened=[](){
             auto map=walkmap;

@@ -1,4 +1,5 @@
 """Comprueba el primer cruce de la calle del pueblo y el control posterior del jugador."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -70,7 +71,7 @@ with sync_playwright() as pw:
         raise AssertionError('No se pudo caminar después del cruce')
     # LS 201 espera una cámara estable junto al vendedor. Comprobar la
     # forma de las letras además del color para excluir a los peatones.
-    color=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0035.json').read_bytes())[10]))
+    color=tuple(vga_bytes(json.loads((root/'assets/palettes/0035.json').read_bytes())[10]))
     # LS 201 imprime a 472 menos el centro de la cámara, en la fila 70.
     letters=[speech_pixels('¡Braaak!',312-edge,70) for edge in range(104,129,8)]
     def calling(scene):

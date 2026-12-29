@@ -1,4 +1,5 @@
 """Caniches de la mansión. Ladridos, carne, aviso y sueño al volver del vestíbulo."""
+from color_vga import vga_bytes
 from pathlib import Path
 from PIL import Image
 import io
@@ -8,7 +9,7 @@ from playwright.sync_api import sync_playwright
 from tipografia import speech_pixels
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
-palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0036.json').read_bytes())]
+palette=[tuple(vga_bytes(c)) for c in json.loads((assets/'palettes/0036.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
 lines=json.loads((root/'game/dialogues/mansion.json').read_bytes())

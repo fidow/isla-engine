@@ -1,4 +1,5 @@
 """Mide la señal enviada por la aplicación web al destino de audio de Chromium."""
+from color_vga import vga_image
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from PIL import Image
@@ -96,7 +97,7 @@ with sync_playwright() as pw:
     def room(number):
         path=Path(__file__).resolve().parents[1]/'assets/backgrounds'/f'{number:04d}.png'
         start={65:640,77:111}.get(number,0)
-        bg=Image.open(path).convert('RGB').crop((start,16,start+320,136))
+        bg=vga_image(Image.open(path).convert('RGB')).crop((start,16,start+320,136))
         frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB')
         actual=frame.resize((320,200),Image.Resampling.NEAREST).crop((0,16,320,136))
         agreement=sum(a==b for a,b in zip(actual.getdata(),bg.getdata()))/(320*120)

@@ -1,4 +1,5 @@
 """Bosque, sala 218. Sigue en Chromium las dos luces del traje 114."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
-palette=[bytes.fromhex(c) for c in json.loads((assets/'palettes/0058.json').read_bytes())]
+palette=[vga_bytes(c) for c in json.loads((assets/'palettes/0058.json').read_bytes())]
 cell=json.loads((assets/'animations/0114.json').read_bytes())['frames'][0]
 with Image.open(assets/'sprites/0114.png') as sheet:
     arms=[3*(320*(y+cell['y'])+x+cell['x'])

@@ -1,3 +1,4 @@
+from color_vga import vga_bytes
 from pathlib import Path
 from PIL import Image
 import io
@@ -53,7 +54,7 @@ with sync_playwright() as pw:
     # La ruta y la cámara de la calle pueden tardar más que una pausa fija.
     colors=json.loads((root/'assets/palettes/0032.json').read_text('utf-8'))
     with Image.open(root/'assets/backgrounds/0032.png') as bg:
-        samples=[(x,56,tuple(bytes.fromhex(colors[bg.getpixel((x,56))]))) for x in range(12,306,13)]
+        samples=[(x,56,tuple(vga_bytes(colors[bg.getpixel((x,56))]))) for x in range(12,306,13)]
     for _ in range(55):
         page.wait_for_timeout(200)
         frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)

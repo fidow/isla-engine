@@ -3,6 +3,7 @@
 #define ISLA_RECORRIDO_VGA
 #include "tests/recorrido.cpp"
 #include "research/recorrido_vga_estado.hpp"
+#include "engine/graphics/video_vga.hpp"
 
 #include <charconv>
 #include <filesystem>
@@ -104,7 +105,7 @@ void capture(Game& g,const Parameters& options,std::string name,int tick){
     std::unordered_map<unsigned,int> lookup;
     pixels.reserve(320*200*3);
     for(auto pixel:g.screen.pixels){
-        const unsigned color=pixel&0xffffff;
+        const unsigned color=isla::displayVga(pixel)&0xffffff;
         unsigned char rgb[]={static_cast<unsigned char>(color>>16),
                              static_cast<unsigned char>(color>>8),static_cast<unsigned char>(color)};
         pixels.insert(pixels.end(),rgb,rgb+3);

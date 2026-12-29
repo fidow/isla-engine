@@ -1,4 +1,5 @@
 """Usa el jarrón en el barril de la cocina antes del robo y recarga la partida."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 lines=json.loads((root/'game/dialogues/grog.json').read_bytes())['shattered']
-white=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0041.json').read_bytes())[15]))
+white=tuple(vga_bytes(json.loads((root/'assets/palettes/0041.json').read_bytes())[15]))
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()

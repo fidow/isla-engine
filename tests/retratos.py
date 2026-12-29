@@ -1,4 +1,5 @@
 """SC 88 y SC 89. Las expresiones de Mancomb y Esteban permanecen en sus menús."""
+from color_vga import vga_bytes
 from pathlib import Path
 from time import monotonic
 import json
@@ -12,7 +13,7 @@ assets=root/'assets'
 corner=(4,98,36,134)
 
 def portrait(room,number):
-    palette=[bytes.fromhex(c) for c in json.loads((assets/f'palettes/{room}.json').read_bytes())]
+    palette=[vga_bytes(c) for c in json.loads((assets/f'palettes/{room}.json').read_bytes())]
     scene=json.loads((root/f'game/rooms/{room}.json').read_bytes())
     obj=next(o for o in scene['objects'] if o['id']==number)
     x,y=obj['x'],obj['y']
@@ -47,7 +48,7 @@ with sync_playwright() as pw:
     def menu(image):
         # La primera opción de SC 14 precede a la fila de verbos de la sala.
         top=list(image.crop((0,145,320,153)).getdata())
-        return top.count((0,171,0))+top.count((255,255,87))>50
+        return top.count((0,170,0))+top.count((255,255,85))>50
     def talk(person,x,y):
         page.keyboard.press('t')
         click(x,y)

@@ -73,7 +73,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(220)
     def wait_text(name,menu=False):
         pixels=letters(name,menu)
-        colors=((0,171,0),(255,255,87)) if menu else ((255,87,255),)
+        colors=((0,170,0),(255,255,85)) if menu else ((255,85,255),)
         until=monotonic()+50
         while monotonic()<until:
             with Image.open(BytesIO(canvas.screenshot())) as raw:

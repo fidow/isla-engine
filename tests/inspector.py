@@ -1,4 +1,5 @@
 """Navega por el inspector F8 con teclado y táctil sin alterar las dos partidas."""
+from color_vga import vga_bytes
 from base64 import b64decode
 from io import BytesIO
 import json
@@ -15,7 +16,7 @@ palette=json.loads((root/'assets/palettes/0038.json').read_bytes())
 
 
 def label(text,x,y,ink):
-    color=tuple(bytes.fromhex(palette[ink]))
+    color=tuple(vga_bytes(palette[ink]))
     points=[]
     for ch in text:
         g=glyphs[ch]

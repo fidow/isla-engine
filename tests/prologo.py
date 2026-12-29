@@ -1,4 +1,5 @@
 """Prólogo de SC 149 sobre la distribución web servida en el puerto 8138."""
+from color_vga import vga_bytes
 from io import BytesIO
 from pathlib import Path
 import json
@@ -8,10 +9,10 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 palette = json.loads((root/'assets/palettes/0010.json').read_bytes())
 with Image.open(root/'assets/backgrounds/0010.png') as sheet:
-    sheet.putpalette(bytes.fromhex(''.join(palette)))
+    sheet.putpalette(vga_bytes(''.join(palette)))
     logo = sheet.convert('RGB').crop((320, 0, 640, 200))
 with Image.open(root/'assets/objects/0010-0113.png') as sheet:
-    sheet.putpalette(bytes.fromhex(''.join(palette)))
+    sheet.putpalette(vga_bytes(''.join(palette)))
     title = sheet.convert('RGB')
 
 with sync_playwright() as pw:

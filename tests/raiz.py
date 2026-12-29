@@ -41,15 +41,15 @@ with sync_playwright() as pw:
         canvas.screenshot(path=path)
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert (frame.getpixel((4,42))==(8,16,32))==menu, name
+            assert (frame.getpixel((271,3))==(16,24,48))==debug, name
             return frame
     def crop(im,rect):return im.crop(rect).tobytes()
     def choices(im, count):
         for row in range(count):
             y=145+8*row
             colors=set(im.crop((0,y,320,y+8)).getdata())
-            assert colors.intersection({(0,171,0),(255,255,87)}), row
+            assert colors.intersection({(0,170,0),(255,255,85)}), row
     key('F8')
     tap(132,162)
     snap('raiz-menu',menu=True)

@@ -1,4 +1,5 @@
 """LS 202 de la cárcel. Agotar los temas, recargar y volver a hablar."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 lines=json.loads((root/'game/dialogues/carcel.json').read_bytes())
-yellow=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0031.json').read_bytes())[14]))
+yellow=tuple(vga_bytes(json.loads((root/'assets/palettes/0031.json').read_bytes())[14]))
 
 
 with sync_playwright() as pw:

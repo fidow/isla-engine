@@ -1,4 +1,5 @@
 """SC 45. Compara las dos aves de la playa norte con el traje 17 en Chromium."""
+from color_vga import vga_bytes, vga_image
 from io import BytesIO
 import json
 from pathlib import Path
@@ -21,7 +22,7 @@ def silhouette(pose,direction):
             for x in range(c['w']):
                 pixel=sheet.getpixel((c['u']+x,c['v']+y))
                 if pixel:
-                    rgb=tuple(bytes.fromhex(palette[costume['palette'][pixel]]))
+                    rgb=tuple(vga_bytes(palette[costume['palette'][pixel]]))
                     dx=c['x']+x
                     points.append((-1-dx if direction==0 else dx,c['y']+y,rgb))
     return sorted(points)
@@ -37,6 +38,7 @@ sky=(0,0,266,33)
 with Image.open(assets/'backgrounds/0001.png') as bg, Image.open(assets/'objects/0001-0019.png') as layer:
     background=bg.convert('RGB').crop(sky)
     background.paste(layer.convert('RGB'),(56,0))
+    background=vga_image(background)
 
 def birds(frame):
     delta=ImageChops.difference(background,frame.crop(sky))
@@ -75,7 +77,7 @@ with sync_playwright() as pw:
     while monotonic()<deadline:
         with Image.open(BytesIO(canvas.screenshot())) as raw:
             frame=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
-        if frame.getpixel((271,3))!=(18,25,49):
+        if frame.getpixel((271,3))!=(16,24,48):
             continue
         for i,(x,y,d) in enumerate(birds(frame)):
             tracks[i].add((x,y))

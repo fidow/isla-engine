@@ -13,6 +13,8 @@ cl /nologo /Od /utf-8 /EHsc /std:c++20 /bigobj /I. /Ibuild/registro /Fo:build/re
 python -B -X utf8 research/recorrido_vga.py build/registro/traza.exe
 ```
 
+Sin opciones se exigen los tiempos exactos de 1.3.3. Para analizar otra versión, añadir `--medir` al grabar, repetir o validar. El resumen conserva todos los pasos y ubicaciones, además de los desfases y del número de desafíos consecutivos a Carla después del bosque. El número de derrotas hasta conseguir su camiseta varía al cambiar las esperas y el azar. Solo al medir se alinean los reintentos de ese duelo. El control de ubicaciones restante sigue siendo estricto, al igual que el orden efectivo de reclutamiento, las recargas y la reproducción byte a byte.
+
 El último comando graba `herman-COM-continua.jsonl` y `tripulacion-OMC-continua.jsonl` en `build/recorrido-vga/`. C, M y O designan a Carla, Meathook y Otis. Los tres comandos siguientes verifican ambos finales, los seis órdenes y la variante con tres recargas reales.
 
 ```powershell

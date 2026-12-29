@@ -1,4 +1,5 @@
 """Entrega la carta a Carla desde F8 y comprueba la presentación, el diálogo y la puerta 722."""
+from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
@@ -13,7 +14,7 @@ assets=root/'assets'
 lines=json.loads((root/'game/dialogues/carla.json').read_bytes())
 
 def colors(room):
-    return [tuple(bytes.fromhex(c)) for c in json.loads((assets/f'palettes/{room}.json').read_bytes())]
+    return [tuple(vga_bytes(c)) for c in json.loads((assets/f'palettes/{room}.json').read_bytes())]
 
 def image(name,palette):
     with Image.open(assets/name) as source:
