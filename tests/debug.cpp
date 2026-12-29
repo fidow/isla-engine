@@ -879,11 +879,15 @@ static bool barridoDeLaGuia(){
         c.pan=pan;c.headTick=3*age;
         c.draw(s,Location::Maze,h,g->actions,g->landing.text,0,false,g->landing.lights);
         std::vector<isla::Color> pixels;
-        for(int y=71;y<=115;++y)for(int x=305;x<=319;++x)
+        for(int y=h.pos.y-45;y<h.pos.y;++y)for(int x=(c.side?321:305);x<=(c.side?334:319);++x)
             pixels.push_back(s.pixels[y*320+x-s.camera]);
         return pixels;
     };
     if(band(1,3)!=band(0,3)||band(1,11)!=band(4,10)||band(1,11)==band(0,11))return false;
+    c.left=2;c.right=11;c.side=1;c.rebuild();
+    h.pos={326,53};h.facing=Right;c.resetWalk(h);
+    c.turn.action=c.headPose=13;c.headFacing=Right;
+    if(band(1,30)!=band(4,29)||band(1,30)==band(0,30))return false;
     return true;
 }
 static bool giroDeLaGuia(){
@@ -899,6 +903,7 @@ static bool giroDeLaGuia(){
     c.animateHead(g->location,h,false);
     h.path.clear();
     for(int t=0;t<=18;++t){
+        if(t==9)c.spoke=true;
         c.animateHead(g->location,h,t==0);
         auto saved=saveGame(*g);
         auto at=saved.find(" @GUIDE ");
@@ -907,6 +912,7 @@ static bool giroDeLaGuia(){
         auto restored=loadGame(saved);
         if(!restored)return false;
         auto& guide=restored->landing.atlas.caves;
+        if(guide.spoke!=c.spoke)return false;
         if(guide.headPose!=14||guide.headTick!=c.headTick||guide.headFacing!=Left)return false;
         g->draw();restored->draw();
         if(!std::equal(g->screen.pixels.begin(),g->screen.pixels.begin()+320*144,
@@ -914,7 +920,7 @@ static bool giroDeLaGuia(){
         if(!t){
             auto base=saved.substr(0,at);
             if(!loadGame(base+"\n"))return false;
-            for(auto bad:{"-4","1000000001","x","0 @GUIDE 0"})
+            for(auto bad:{"-4","1000000001","x","0 @GUIDE 0","0:4","0:"})
                 if(loadGame(base+" @GUIDE "+bad+"\n"))return false;
         }
     }
@@ -4162,7 +4168,7 @@ int main(int argc,char** argv){
         if(!island->landing.atlas.caves.explained||island->landing.text.empty())return 27;
         island->skip();
         island=lookout::loadGame(saveGame(*island));
-        if(!island||!island->landing.atlas.caves.explained)return 28;
+        if(!island||!island->landing.atlas.caves.explained||!island->landing.atlas.caves.spoke)return 28;
     }
     island=create(destinations[LostStart]);island->draw();
     if(!travel(304,85,39))return 184;

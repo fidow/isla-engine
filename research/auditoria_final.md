@@ -94,3 +94,19 @@ El [desvío de las puertas](auditoria_final_partida.py) registra el aviso de 458
 **LF 78.** [LS 201, LS 200 y LS 203](../game/cinematics/boda.hpp) conservan la máscara de la cortina, la cabeza de espaldas tras el giro, el orden de las velas respecto a 974, la marcha y la posición de las opciones. El inventario sigue a la vista durante el sermón. En los cinco ensayos se sincronizaron las velas y los dos registros una sola vez, al terminar el primer ciclo. A partir de ahí el motor reproduce los ocho sorteos de LS 200. Desde el ciclo 129 se añade antes el sorteo de SC 156, que se había congelado al entrar. La sonda compara los registros, el estado de las velas, las posiciones y la dirección en los 765 ciclos. El contador 5978 da 183, 72, 195 y 174 unidades al iniciar las páginas en los ciclos 22, 53, 65 y 98. Se borra en el 127 y el menú se dibuja en el 128.
 
 En 125 de 125 capturas durante la aparición, el cruce y la salida del invitado coinciden las filas 96–199, incluidos el cuerpo, la superposición con Guybrush y el menú. En 122 coincide además el resto de la imagen. Las tres restantes contienen 17, 14 y 25 píxeles de la fase anterior del fondo en el primer cuadro de menú. El programa guarda esos recuentos por separado. De los 765 cuadros coinciden 745 por completo. Las otras diferencias aparecen durante el inicio de la carga, los primeros cambios de luces o en la transición entre páginas. El muestreo se hace al cambio de Var[11] y puede captar un barrido en curso. No se ha igualado el barrido de salida. Los resultados no certifican cada píxel del primer plano del altar. [Prueba del cruce](../tests/isla.cpp) y [ciclos de la iglesia y el altar](tiempos_final.py).
+
+## LF 39. Barridos y reposo de espaldas en 1.3.19
+
+**D145.** En H-CMO-continua-f, cueva_2_1, el clic en (318,53) sitúa al personaje en (326,53). Al llegar la cámara a 320, la primera franja conservaba el escalado del cuadro anterior. El motor lo reiniciaba al recortar por la izquierda. Antes se alteraban 86 píxeles entre (1,28) y (14,52). Al conservar la franja, coinciden los 355 cuadros de los seis barridos de esa partida. [Regresión en ambos sentidos](../tests/debug.cpp).
+
+La [sonda](auditoria_final_cuevas.py) restaura el mismo punto para probar las dos alturas. De las 24 partidas, 23 aportaron barridos. En 35 intentos no se cruzó la pantalla. Los [133 barridos medidos](fidelidad/barridos-1.3.19.csv) suman 8.841 cuadros. Se comparan 320 × 144 píxeles a seis bits por canal, excluyendo el área del cursor. Coinciden 8.813 en la muestra central, 26 un refresco después y dos a los dos refrescos. Cuatro lecturas de paleta requirieron esperar a que estuvieran escritos los 16 índices de la misma fase. El CSV contiene el SHA-256 de los resúmenes binarios concatenados de cada secuencia. La coincidencia visual tras alinear los refrescos deja pendiente la igualdad temporal exacta.
+
+**D144.** Se midieron 21 estados dos veces, con y sin consultar el objeto 311. En 20 ya estaba activa la acción facial 5. En el restante pasó de 1 a 5 solo al consultar la guía. El [dibujo del motor](auditoria_final_cuevas.cpp) con la acción inicial fija difería en 41 de 42 imágenes. Con la acción observada en la copia coinciden 42 de 42. La consulta en el motor y la conservación de la expresión al guardar tienen pruebas internas en debug.cpp. Los barridos se midieron antes del cambio facial y los seis de H-CMO-continua-f se repitieron después.
+
+Compilar la sonda como prueba_isla. El reposo usa las marcas de colores del primer comando.
+
+```sh
+python -B -X utf8 research/auditoria_final_cuevas.py build/cc49c.exe build/partidas --todas --salida build/privado/colores46 --casos colores reposo
+python -B -X utf8 research/auditoria_final_cuevas.py build/cc49c.exe build/partidas --todas --salida build/privado/todas49 --casos barridos --ambas
+python -B -X utf8 research/resumen_barridos.py build/privado/todas49 build/barridos.csv
+```

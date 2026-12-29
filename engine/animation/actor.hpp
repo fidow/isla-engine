@@ -63,9 +63,9 @@ struct Actor {
         }
     };
     void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,
-                int overlay=0,int expression=0,OverlayTime overlayTick=-1,bool rightStrip=false)const{
+                int overlay=0,int expression=0,OverlayTime overlayTick=-1,bool carriedStrip=false)const{
         renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,
-                      overlay,expression,{},true,overlayTick,{},{},rightStrip);
+                      overlay,expression,{},true,overlayTick,{},{},carriedStrip);
     }
     using ColorChanges=std::initializer_list<std::pair<Byte,Byte>>;
     void renderMode4(Screen& screen,ColorChanges changes,int top,int scale,int depth,bool talking=false,
@@ -119,7 +119,7 @@ struct Actor {
     void renderActions(Screen& screen,int top,int scale,int depth,const Costume& clothes,
                        int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0,
                        std::span<const int> extra={},bool includeMovement=true,OverlayTime overlayTick=-1,
-                       std::span<const ActionSample> previous={},ColorChanges mode4={},bool rightStrip=false)const{
+                       std::span<const ActionSample> previous={},ColorChanges mode4={},bool carriedStrip=false)const{
         auto atlas=clothes.atlas;
         if(colors)atlas.colors=colors;
         // La tabla de 16 tintas pertenece a esta aparición, nunca al atlas compartido.
@@ -132,7 +132,7 @@ struct Actor {
         auto layers=sampleLayers(clothes,first,talking,overlay,expression,extra,includeMovement,overlayTick,previous);
         Point offset{};
         for(int index:layers)if(index>=0)
-            screen.draw(atlas,clothes.cells.at(index).positioned(offset),pos,facing==Left&&!clothes.keepOrientation,scale,top,depth,-1,rightStrip);
+            screen.draw(atlas,clothes.cells.at(index).positioned(offset),pos,facing==Left&&!clothes.keepOrientation,scale,top,depth,-1,carriedStrip);
     }
 };
 }

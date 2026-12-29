@@ -656,6 +656,8 @@ struct Landing {
             if(atlas.caves.legacySeed)atlas.sky.step(where,hero);
             else atlas.sky.step(where,hero,atlas.caves.random);
         }
+        if(atlas.caves.equipped&&!text.empty()&&text.current().voice==Voice::Player)
+            atlas.caves.spoke=true;
         atlas.caves.animateHead(where,hero,wasMoving);
         if(!wasRowing||!gap.rowing||wakeRoom!=where)atlas.wake.step(where,gap.rowing,hero);
         atlas.stepVultures(where,gap.rowing,hero.pos);

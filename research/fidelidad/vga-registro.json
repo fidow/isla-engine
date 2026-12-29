@@ -2276,15 +2276,19 @@
       "casos": [
         "L39"
       ],
-      "estado": "D",
-      "observacion": "En siete posiciones de reposo de espaldas difieren de 6 a 12 píxeles de la cabeza del personaje."
+      "estado": "C",
+      "observacion": "En siete posiciones de reposo de espaldas difieren de 6 a 12 píxeles de la cabeza del personaje.",
+      "comparacion": "research/auditoria_final_cuevas.py",
+      "regresion": "tests/debug.cpp"
     },
     "D145": {
       "casos": [
         "L39"
       ],
-      "estado": "D",
-      "observacion": "Al terminar el barrido alto desde la izquierda con el actor en (326,53), 86 píxeles cambian al recomponer la primera columna de franjas. Muestra 35026 de H-CMO-continua-f, cueva_2_1."
+      "estado": "C",
+      "observacion": "Al terminar el barrido alto desde la izquierda con el actor en (326,53), 86 píxeles cambian al recomponer la primera columna de franjas. Muestra 35026 de H-CMO-continua-f, cueva_2_1.",
+      "comparacion": "research/auditoria_final_cuevas.py",
+      "regresion": "tests/debug.cpp"
     },
     "D146": {
       "casos": [

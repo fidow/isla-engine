@@ -57,6 +57,8 @@ def read(g):
                 tracking=g.b(0x728C), center=g.var(2),
                 target=g.var(163), level=g.var(264), slow=pc.get(169), fast=pc.get(170),
                 cc=list(g.read(0x2F79, 16)), table=g.read(0x36B2 + 2 * 163, 90).hex(),
+                # DD00 carga la tabla de 130 bytes. La acción de la capa 1 se conserva al girar.
+                expression=g.w(0x68EE + 0x82 + 2) // 4,
                 mouse=list(g.mouse), gate=pc.get(203), control=g.control[1],
                 mushrooms=int(g.bit(536)) if g.lf == 65 else 0)
 
@@ -90,7 +92,7 @@ def parameters(row):
 
 def compare(g, exe, rows, images):
     path = g.path("pantalla.rgba")
-    data = "".join(" ".join(map(str, [*r["params"], int(r.get("last_strip", False))])) + "\n" for r in rows)
+    data = "".join(" ".join(map(str, [*r["params"], int(r.get("last_strip", False)), r["expression"]])) + "\n" for r in rows)
     run([exe, path], input=data, text=True, check=True)
     pixels = np.fromfile(path, dtype=np.uint8).reshape(len(rows), 144, 320, 4)
     for row, shot, model in zip(rows, images, pixels, strict=True):
@@ -197,13 +199,21 @@ def click_frames(g, x, y, limit, destination=None):
                 # cursor. Recoger la tabla ya escrita de ese mismo ciclo.
                 if records and row["lf"] == 39:
                     prev = records[-1]["cc"][0]
-                    if row["cc"][0] == prev:
-                        for sample in (history[-1], read(v)):
-                            if sample["cc"][0] == 192 + (prev-191) % 16:
-                                row.update(cc=sample["cc"], table=sample["table"],
-                                           cc_sample=sample["frame"])
-                                break
-                    require(row["cc"][0] == 192 + (prev-191) % 16, ("cursor de CC", row))
+                    expected = 192 + (prev-191) % 16
+                    # La rotación puede quedar a medias al tomar la muestra.
+                    # Exigir los 16 índices completos de la fase prevista.
+                    for sample in (row, history[-1], read(v)):
+                        if sample["cc"][0] != expected:
+                            continue
+                        palette = np.frombuffer(bytes.fromhex(sample["table"]), dtype="<u2")
+                        if palette[29:45].tolist() != [192 + (expected-i) % 16 for i in range(16)]:
+                            continue
+                        if sample is not row:
+                            row.update(cc=sample["cc"], table=sample["table"],
+                                       cc_sample=sample["frame"])
+                        break
+                    else:
+                        raise AssertionError(("rotación incompleta de CC", expected, row))
                 records.append(row)
                 images.append([image, earlier])
             history.clear()
@@ -219,6 +229,10 @@ def click_frames(g, x, y, limit, destination=None):
         while g.frame - start < limit:
             if (records and destination is not None and records[-1]["camera"] == destination
                     and len(images[-1]) == 4):
+                break
+            if (destination is not None and len(records) > 10
+                    and all(not row["moving"] and row["camera"] == records[0]["camera"]
+                            for row in records[-5:])):
                 break
             g.step()
     finally:
@@ -276,6 +290,46 @@ def engine_move(exe, rows, x, height):
     return len(model)
 
 
+def resting(g, exe, paths):
+    # OC 507 y 508. En la boca de tres accesos se puede detener a
+    # Guybrush de espaldas con la guía activa. Probar también el caso
+    # en que se ha consultado expresamente antes de cambiar de postura.
+    from ruta_vga_final import Final
+
+    samples = []
+    for path in paths:
+        previous = json.loads(g.path(f"{path.name}_colores.json").read_text(encoding="utf-8"))
+        unique = {r["mark"]: r for r in previous if r["lf"] == 39}
+        for mark, base in unique.items():
+            pos = base["x"], base["y"]
+            if pos == (293, 55):
+                click = 318, 53
+            elif pos in ((102, 56), (484, 56)):
+                click = base["x"] - base["camera"], 1
+            else:
+                continue
+            for look in (False, True):
+                restore(g, path / (mark + ".estado")).step(310)
+                initial_expression = read(g)["expression"]
+                if look:
+                    Final(g, lambda _: None).objeto(311, "l")
+                    g.step(240)
+                before = read(g)
+                g.click(*click, after=645)
+                row, image = next(cycles(g, 80))
+                require(row["lf"] == 39 and row["face"] == 3 and not row["moving"] and row["suit"] == 92,
+                        ("reposo de espaldas", path, mark, look, row))
+                row.update(params=parameters(row), mark=mark, path=path.name, click=click,
+                           look=look, initial=before["pose"], initial_expression=initial_expression)
+                require(row["expression"] == (5 if look else initial_expression), ("acción de la cara",row))
+                compare(g, exe, [row], [image])
+                samples.append(row)
+    out = g.path("reposo.json")
+    out.write_text(json.dumps(samples, ensure_ascii=False), encoding="utf-8")
+    print("Espaldas", len(samples), "muestras", flush=True)
+    require(not any(t["different"] for t in samples), out)
+
+
 def mushrooms(g, exe, path):
     from ruta_vga_final import Final
 
@@ -304,7 +358,7 @@ def mushrooms(g, exe, path):
     require(len(samples) == len(states) and not errors, (out, len(errors), errors[:2]))
 
 
-def pans(g, exe, paths):
+def pans(g, exe, paths, both=False):
     from ruta_vga_final import Final
 
     summary = Counter()
@@ -324,25 +378,34 @@ def pans(g, exe, paths):
             first = slots[109] < slots[207]
             x = 1 if g.camera else 318
             end = 0 if g.camera else 320
-            y = f.altura(target)
-            for height in (y, 170-y):
+            y = 53 if both else f.altura(target)
+            crossed = False
+            for index, height in enumerate((y, 170-y)):
+                if index and both:
+                    restore(g, state).step(310)
                 rows, images = click_frames(g, x, height, 1300, end)
-                if rows[-1]["camera"] == end:
+                if rows[-1]["camera"] != end:
+                    if both:
+                        summary["sin barrido"] += 1
+                    else:
+                        g.step(125)
+                    continue
+                crossed = True
+                lefts = [row["camera"] for row in rows]
+                expected = list(range(8, 321, 8)) if end else list(range(312, -1, -8))
+                require(lefts[-40:] == expected, ("franjas", state, lefts))
+                rows[-1]["last_strip"] = True
+                animate(rows, first)
+                ticks = engine_move(exe, rows, x, height)
+                compare(g, exe, rows, images)
+                errors = [r for r in rows if r["different"]]
+                results.append(dict(mark=state.stem, target=target, input=[x, height], first=first,
+                                    different=len(errors), moves=ticks, rows=rows))
+                total += len(rows)
+                summary[(end, first)] += 1
+                if not both:
                     break
-                g.step(125)
-            require(rows[-1]["camera"] == end, ("no hay cruce", state))
-            lefts = [row["camera"] for row in rows]
-            expected = list(range(8, 321, 8)) if end else list(range(312, -1, -8))
-            require(lefts[-40:] == expected, ("franjas", state, lefts))
-            rows[-1]["last_strip"] = True
-            animate(rows, first)
-            ticks = engine_move(exe, rows, x, height)
-            compare(g, exe, rows, images)
-            errors = [r for r in rows if r["different"]]
-            results.append(dict(mark=state.stem, target=target, input=[x, height], first=first,
-                                different=len(errors), moves=ticks, rows=rows))
-            total += len(rows)
-            summary[(end, first)] += 1
+            require(crossed, ("no hay cruce", state))
         out = g.path(f"{path.name}_barridos.json")
         out.write_text(json.dumps(results, ensure_ascii=False), encoding="utf-8")
         count = sum(r["different"] for r in results)
@@ -483,9 +546,10 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("motor")
     parser.add_argument("partida", type=Path)
+    parser.add_argument("--ambas", action="store_true", help="Probar las dos alturas del barrido desde el mismo estado")
     parser.add_argument("--todas", action="store_true", help="Leer cada subcarpeta con créditos completos")
     parser.add_argument("--salida", type=Path, default=Path("build/privado/auditoria_cuevas"))
-    parser.add_argument("--casos", nargs="+", choices=("colores", "guardados", "barridos", "pasillo", "puertas", "setas"),
+    parser.add_argument("--casos", nargs="+", choices=("reposo", "colores", "guardados", "barridos", "pasillo", "puertas", "setas"),
                         default=("colores", "guardados", "barridos", "pasillo", "puertas", "setas"))
     args = parser.parse_args()
     paths = ([args.partida] if not args.todas else
@@ -500,7 +564,9 @@ def main():
         if "guardados" in args.casos:
             saves(game, paths[0])
         if "barridos" in args.casos:
-            pans(game, args.motor, paths)
+            pans(game, args.motor, paths, args.ambas)
+        if "reposo" in args.casos:
+            resting(game, args.motor, paths)
         if "setas" in args.casos:
             mushrooms(game, args.motor, paths[0])
         if "pasillo" in args.casos:

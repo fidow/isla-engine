@@ -6,16 +6,16 @@
 
 **Medición directa de 1.3.16** · Las [24 parejas](research/fidelidad/parejas-1.3.16.csv) llegan a los créditos. En los 3132 puntos coinciden la sala lógica, los doblones, los reclutas y todo el inventario en orden. En 2802 coinciden también la posición, la orientación y la cámara. El [análisis visual](research/fidelidad/imagenes-1.3.16.csv) contiene 44/87 ubicaciones y 84 fotogramas idénticos de pantalla completa, incluido el puntero. Cada ubicación puede tener otras pruebas específicas. [Método y límites](research/fidelidad/partidas-completas-vga.md#cruce-de-1316).
 
-**Discrepancias de esta auditoría** · 153 detectadas, 135 corregidas y contrastadas, 18 abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas 64 de esas 78.
+**Discrepancias de esta auditoría** · 153 detectadas, 137 corregidas y contrastadas, 16 abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas 64 de esas 78.
 
 Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87 ubicaciones lógicas y las 24 combinaciones de partida. Las mediciones parciales figuran en sus notas. Toda limitación mantiene abierta la fila correspondiente, incluso cuando el resto de los ensayos coincida. Las incidencias pueden afectar a varias filas y se cuentan una sola vez.
 
 | Estado | Comprobaciones |
 |---|---:|
 | Pendiente | 32 |
-| En investigación | 98 |
+| En investigación | 99 |
 | Comparada y coincidente | 17 |
-| Discrepancia detectada | 30 |
+| Discrepancia detectada | 29 |
 | Corregida y verificada contra el original | 24 |
 | Bloqueada por una limitación técnica | 0 |
 
@@ -166,8 +166,8 @@ Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87
 | D141 | L57 | [La acción 10 del guardián del puente ignora 42 píxeles de máscara de primer plano.](research/recorrido_vga_pasajes.py) | Corregida y verificada contra el original |
 | D142 | L43 | [El ciclo de once celdas del puro consume 55 pasos en el motor y alrededor de 33 en la copia.](research/recorrido_vga_pasajes.py) | Corregida y verificada contra el original |
 | D143 | L135, R29 | De vuelta a la calle, el motor suprime parte de la subida y entra en (750,128). El original recorre 27 ciclos de escalera y entra desde (762,129). | Discrepancia detectada |
-| D144 | L39 | En siete posiciones de reposo de espaldas difieren de 6 a 12 píxeles de la cabeza del personaje. | Discrepancia detectada |
-| D145 | L39 | Al terminar el barrido alto desde la izquierda con el actor en (326,53), 86 píxeles cambian al recomponer la primera columna de franjas. Muestra 35026 de H-CMO-continua-f, cueva_2_1. | Discrepancia detectada |
+| D144 | L39 | [En siete posiciones de reposo de espaldas difieren de 6 a 12 píxeles de la cabeza del personaje.](research/auditoria_final_cuevas.py) | Corregida y verificada contra el original |
+| D145 | L39 | [Al terminar el barrido alto desde la izquierda con el actor en (326,53), 86 píxeles cambian al recomponer la primera columna de franjas. Muestra 35026 de H-CMO-continua-f, cueva_2_1.](research/auditoria_final_cuevas.py) | Corregida y verificada contra el original |
 | D146 | L80, L4, L6, L16 | En los 24 pares del fuerte, la presa y la fuga, la posición coincide y la dirección difiere. En la terraza puede cambiar también la posición de llegada. | Discrepancia detectada |
 | D147 | L21 | Las cinco entregas de fruta de las 24 rutas ocurren desde posiciones distintas. Falta aislar la influencia del punto de clic y del destino del mono. | Discrepancia detectada |
 | D148 | L12 | La sala arranca con cámara 0 en las 24 marcas de la copia y con 64 en el motor. Al acercarse a la nariz el origen de la cámara no conserva las franjas de ocho píxeles. | Discrepancia detectada |
@@ -335,7 +335,7 @@ Las columnas de imágenes dan los pares de capturas disponibles y los que tienen
 | L36 | Mansion | 6 | 0 | 0 | [En investigación](research/auditoria_pueblo.md) |
 | L37 | House | 2 | 0 | 0 | [En investigación](research/fidelidad/ciclos-vga.md#compras-y-cartas) |
 | L38 | Lookout | 12 | 24 | 24 | [En investigación](research/partida_web_guardado.md) |
-| L39 | Maze | 3 | 24 | 6 | [Discrepancia detectada](research/auditoria_final.md) |
+| L39 | Maze | 3 | 24 | 6 | [En investigación](research/auditoria_final.md) |
 | L40 | Pond | 2 | 24 | 24 | [En investigación](research/auditoria_mar.md) |
 | L41 | Kitchen | 4 | 120 | 120 | [Discrepancia detectada](research/partida_web_taberna.md) |
 | L43 | Gym | 4 | 0 | 0 | [En investigación](research/fidelidad/ampliacion-duelos.md) |

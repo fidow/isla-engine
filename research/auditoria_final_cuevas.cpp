@@ -105,9 +105,9 @@ int main(int argc,char** argv){
     auto& screen=game->screen;
     Actions a;
     Dialogue d;
-    int lf,cursor,west,east,camera,x,y,face,pose,age,stride,slow,fast,strip;
+    int lf,cursor,west,east,camera,x,y,face,pose,age,stride,slow,fast,strip,expression;
     Catacombs c;
-    while(std::cin>>lf>>cursor>>west>>east>>camera>>x>>y>>face>>pose>>age>>stride>>slow>>fast>>strip){
+    while(std::cin>>lf>>cursor>>west>>east>>camera>>x>>y>>face>>pose>>age>>stride>>slow>>fast>>strip>>expression){
         if(lf==39&&(west!=c.left||east!=c.right)){
             c.left=west;c.right=east;c.rebuild();
         }
@@ -115,6 +115,7 @@ int main(int argc,char** argv){
         c.side=camera?1:0;
         c.pan=strip?1:(camera>0&&camera<320)?1+3*((320-camera)/8):0;
         c.equipped=pose!=0;
+        c.spoke=expression==5;
         c.turn.action=c.headPose=pose;
         c.headFacing=hero.facing;
         c.headTick=age*3;

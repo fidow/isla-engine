@@ -394,8 +394,10 @@ inline std::string saveGame(const Coast& game){
     if(game.location==Location::Maze||game.location==Location::HellHall||game.location==Location::Cliff){
         auto& guide=game.landing.atlas.caves;
         if(guide.equipped&&guide.headFacing==game.hero.facing&&
-           guide.headPose==guide.guidePose(game.location,game.hero))
+           guide.headPose==guide.guidePose(game.location,game.hero)){
             out<<" @GUIDE "<<guide.headTick;
+            if(guide.spoke)out<<":5";
+        }
     }
     if(game.plunge.active())pier::writeWater(out,game);
     game.trail.write(out);
@@ -1700,6 +1702,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         int minimum=room==int(Location::HellHall)?-isla::ScriptClock::cycles(1):0;
         if(!(in>>tag>>age)||tag!="@GUIDE"||!game->landing.atlas.caves.equipped||
            !departure::CaveLighting::underground(Location(room))||age<minimum||age>1000000000)return {};
+        if(in.peek()==':'){
+            char separator;int expression;
+            if(!(in>>separator>>expression)||expression!=5)return {};
+            game->landing.atlas.caves.spoke=true;
+        }
         savedGuide=age;
         in>>std::ws;
     }

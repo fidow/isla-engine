@@ -166,6 +166,8 @@ struct Catacombs {
         return time;
     }
     // Bit 545 se comparte entre el primer uso (SC107) y la entrada (LS212).
+    // La última acción de la cara se conserva al girar con el traje 92.
+    bool spoke=false;
     bool explained=false,emptySearchSeen=false,watchHall=false;
     using Clock=isla::ScriptClock;
     static constexpr int drawTime=Clock::cycles(4),putTime=Clock::cycles(1);
@@ -208,7 +210,7 @@ struct Catacombs {
         return delay>0&&delay<=Clock::delay(60);
     }
     void putAway(){
-        turn={};equipped=collarWarning=false;headPose=headTick=0;strideTick=-1;watchHall=false;
+        turn={};equipped=collarWarning=spoke=false;headPose=headTick=0;strideTick=-1;watchHall=false;
         hintDelay=stowDelay=searchTicks=handTicks=turnTicks=0;
     }
     int indication(Point pos,bool moving=false)const{
@@ -890,15 +892,17 @@ struct Catacombs {
         // LS 203 lo vuelve a dibujar al sustituir la mitad de la sala.
         auto time=guideTime(pose,hero);
         bool carried=false;
-        if(cave&&pan&&!side&&!s.camera&&!walking(hero)&&hero.facing==Left&&
+        if(cave&&pan&&s.camera==320*side&&!walking(hero)&&hero.facing==(side?Right:Left)&&
            equipped&&text.empty()&&time.frame>0){
             // Si cambia una capa de la cabeza se repinta el traje entero.
             auto previous=time;--previous.frame;
             carried=hero.sampleLayers(navigator,0,false,pose,0,{},true,time)==
                     hero.sampleLayers(navigator,0,false,pose,0,{},true,previous);
         }
+        // De espaldas, la acción 5 conserva la celda 40 en lugar de la 9.
+        int expression=cave&&equipped&&spoke&&!hero.pose&&hero.path.empty()&&text.empty()?5:0;
         hero.render(s,0,scale,area.depth,!text.empty(),equipped?&navigator:nullptr,
-                    pose,0,time,carried);
+                    pose,expression,time,carried);
         if(pan)return;
         if(!text.empty()){
             if(text.current().voice==Voice::Player)s.actorSpeech(text.current().text,hero.pos,15);
