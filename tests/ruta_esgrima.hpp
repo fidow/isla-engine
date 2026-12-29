@@ -17,7 +17,7 @@ static void rutaEsgrima(Recorrido& r){
         }else{
             r.click(x,y);
             for(int t=0;t<640&&(room!=int(L::Island)||g.location!=L::Island);++t)r.step();
-            g.draw();
+            r.dibujar();
         }
         r.check(int(g.location)==room,"Llegar por el camino a la sala prevista");
     };
@@ -80,8 +80,8 @@ static void rutaEsgrima(Recorrido& r){
                 return index<16&&(fight.playerStarts?!record.known.replies.test(index):index==fight.pending);
             });
             int row=it==moves.end()?0:int(it-moves.begin());
-            for(int j=0;j<20&&contest.scroll()>row;++j)r.key('7');
-            for(int j=0;j<20&&contest.scroll()+6<=row;++j)r.key('8');
+            for(int j=0;j<20&&contest.scroll()>row;++j)r.key('q');
+            for(int j=0;j<20&&contest.scroll()+6<=row;++j)r.key('a');
             int button=row-contest.scroll();
             r.check(button>=0&&button<6,"Mostrar la respuesta de esgrima");
             r.key(char('1'+button));

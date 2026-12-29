@@ -116,7 +116,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         if(consult){
             // El botón secundario consulta la cabeza. Ir a deja intacto el inventario.
             r.click(166,193,true);
-            g.draw();
+            r.dibujar();
             const auto& lines=lookout::departure::lines.at("mazeDirections");
             int message=-1;
             for(int side:{Left,Right,Front,Back}){
@@ -155,8 +155,8 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         model->label(label,{(320-model->textWidth(label))/2,144},4);
         for(int x=step>0?311:8;x>=0&&x<320;x-=step){
             for(int row=12;row<144;row+=24){
-                g.actions.cursor={x,row};
-                g.draw();
+                r.cursor(x,row);
+                r.dibujar();
                 if(std::equal(model->pixels.begin()+144*320,model->pixels.begin()+153*320,
                               frame.pixels.begin()+144*320))return {x,row};
             }
@@ -171,8 +171,8 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         constexpr auto paso=U"Ir a paso";
         model->label(paso,{(320-model->textWidth(paso))/2,144},4);
         auto atEdge=[&](int x){
-            g.actions.cursor={x,y};
-            g.draw();
+            r.cursor(x,y);
+            r.dibujar();
             return std::equal(model->pixels.begin()+144*320,model->pixels.begin()+153*320,
                               frame.pixels.begin()+144*320);
         };
@@ -220,8 +220,8 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     // del personaje antes de mirar al fondo de la sala.
     if(nearLeft){
         for(int x=64;x<136;x+=16){
-            g.actions.cursor={x,24};
-            g.draw();
+            r.cursor(x,24);
+            r.dibujar();
             if(std::equal(begin,end,frame.pixels.begin()+144*320))return {x,24};
         }
     }

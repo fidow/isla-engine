@@ -22,13 +22,17 @@ static void rutaCirco(Recorrido& r){
         }
         r.check(false,"Esperar la siguiente decisión en el circo");
     };
-    menu(Phase::Interrupt);r.key('2');
+    menu(Phase::Interrupt);
+    r.check(g.hero.pos==isla::Point{243,135}&&g.hero.facing==isla::Left,"Mirar a los hermanos al interrumpirlos");
+    r.key('2');
     menu(Phase::Offer);r.key('1');
     menu(Phase::Helmet);r.key('2');
     menu(Phase::Give);
     r.check(show.agreed&&show.inventory(),"Aceptar la prueba del hombre bala");
     r.key('g');r.click(170,175);r.click(148,105);
     menu(Phase::Answer);
+    r.check(g.hero.pos==isla::Point{317,122}&&g.hero.facing==isla::Front&&g.hero.pose==9,
+            "Conservar la posición del cañón mientras el actor 11 representa la caída");
     r.check(g.food.place[K::Pan]==K::Consumed&&!show.paid,"Usar la cacerola como casco");
     r.key('2');
     for(int i=0;i<3000&&g.location==L::Tent;i+=5)r.run(5);

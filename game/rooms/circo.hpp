@@ -252,7 +252,9 @@ struct Show {
         ++ticks;
         switch(phase){
         case Phase::Enter:
-            if(hero.path.empty()){hero.facing=Front;change(Phase::Interrupt);}
+            // EN 51 trae al actor desde 616 mirando a la izquierda. LS 207
+            // no ordena el giro 246 hasta acabar la carrera de los hermanos.
+            if(hero.path.empty()){hero.facing=Left;change(Phase::Interrupt);}
             break;
         case Phase::Approach:
             if(heard)exchange(welcome1,welcome2);
@@ -311,9 +313,11 @@ struct Show {
             }
             break;
         case Phase::Prepare:
-            if(ticks==1)hero.walk(walkmap,{318,122});
+            // LS 207 (0ECF) pide (318,122). CE06 trunca la proyección
+            // en la rampa de la caja 1 y el actor se detiene en (317,122).
+            if(ticks==1)hero.walk(walkmap,scriptFloor(walkmap,{318,122}).point);
             else if(hero.path.empty()){
-                hero.pos={318,122};hero.facing=Front;change(Phase::FaceFront);
+                hero.facing=Front;change(Phase::FaceFront);
             }
             break;
         case Phase::FaceFront:

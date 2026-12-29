@@ -14,7 +14,7 @@ static void rutaOtis(Recorrido& r){
             r.step();
             if(g.pending||g.pourTicks||!g.hero.path.empty()||g.town.busy())continue;
             if(g.location==L::Bar&&g.screen.camera!=(g.hero.pos.x<320?0:320))continue;
-            g.draw();
+            r.dibujar();
             return;
         }
         r.check(false,"Trayecto con las jarras");

@@ -122,7 +122,7 @@ struct Shop {
         queueRemark(kind);
         waitForRemark=isla::ScriptClock::delay(60*(10+random(11)));
     }
-    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect, Greeting, Restock, PayItem, PayMint };
+    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect, Greeting, Restock, PayItem, PayMint, Browse, Farewell };
     Menu menu=Menu::Closed;
     bool redeemed=false;
     bool referred=false,askedJob=false,away=false,rang=false,masterKnown=false;
@@ -252,8 +252,8 @@ struct Shop {
     bool active()const{return menu!=Menu::Closed;}
     bool freezesScripts()const{
         // LS 204 y LS 211. El pago de la espada no abre una secuencia.
-        if(menu==Menu::Collect)return true;
-        if(menu==Menu::PayItem)
+        if(menu==Menu::Collect||menu==Menu::Farewell)return true;
+        if(menu==Menu::PayItem||menu==Menu::Offer)
             return sellingSpade&&!pages.empty()&&pages.current().voice==Voice::Other;
         if(menu==Menu::PayMint)
             return !pages.empty()&&pages.remainingPages()<=int(lines.at(Cue::mintSale).size());
@@ -416,7 +416,7 @@ struct Shop {
             }else{say(mintPoor);say(whatElse);menu=Menu::Ask;}
             return;
         }
-        if(chosen==browse){say(lick);menu=Menu::Done;return;}
+        if(chosen==browse){menu=Menu::Browse;return;}
         if(chosen==sword||chosen==shovel){
             sellingSpade=chosen==shovel;
             say(whatAbout);menu=Menu::Item;return;
@@ -493,6 +493,13 @@ struct Shop {
         menu=Menu::Ask;
         if(!skip)say(Cue::whatElse);
     }
+    // LS 211, 1DBA. El sorteo sigue a la frase de Guybrush.
+    void farewell(int choice){
+        using enum Cue;
+        constexpr Cue replies[]={boutique,lick,whatever,okay,home};
+        say(replies[choice]);
+        menu=Menu::Farewell;
+    }
     void step(Purse& purse){
         if(menu==Menu::Greeting){
             if(!greeting)begin();
@@ -516,13 +523,14 @@ struct Shop {
                 away=errand=true;open=false;owner.facing=Left;
                 motion=Motion::Waiting;menu=Menu::Closed;
             }
-        }else if(menu==Menu::Done||menu==Menu::OpenSafe)menu=Menu::Closed;
+        }else if(menu==Menu::Done||menu==Menu::OpenSafe||menu==Menu::Farewell)menu=Menu::Closed;
     }
     void skip(Actor& hero,Purse& purse){
         if(menu==Menu::Restock){finishRestock(hero);return;}
         if(menu==Menu::Greeting){greeting=0;begin();return;}
         if(menu==Menu::ComeBack){if(!bellDelay)answerBell();return;}
         if(menu==Menu::Collect){pages.clear();return;}
+        if(menu==Menu::Browse){pages.clear();menu=Menu::Closed;return;}
         if(menu==Menu::PayMint||menu==Menu::PayItem){pages.clear();finishSale(purse,true);return;}
         if(motion!=Motion::Waiting)return;
         if(pages.empty()&&menu==Menu::Profession)return;

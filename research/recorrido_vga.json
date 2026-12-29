@@ -1,0 +1,758 @@
+[
+  {
+    "file": "herman-CMO-continua.jsonl",
+    "sha256": "437dac7969402c9fa4ff9d13b25b3bb4264f1dfaaed1245001a9c9391a4fe47c",
+    "route": "herman",
+    "order": "CMO",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 279879,
+    "locations": 281,
+    "inputs": 2410,
+    "events": {
+      "start": 1,
+      "room": 280,
+      "save": 1884,
+      "load": 794,
+      "click": 1570,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6062,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-CMO-recargas.jsonl",
+    "sha256": "b2ea83f800b997008a694e680abab12d3ce12e5000039802d9bfbfd015750329",
+    "route": "herman",
+    "order": "CMO",
+    "reloads": true,
+    "load_points": [
+      [
+        195061,
+        85
+      ],
+      [
+        252141,
+        25
+      ],
+      [
+        257296,
+        70
+      ]
+    ],
+    "ticks": 279879,
+    "locations": 281,
+    "inputs": 2410,
+    "events": {
+      "start": 1,
+      "room": 280,
+      "save": 1887,
+      "load": 797,
+      "click": 1570,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6062,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-COM-continua.jsonl",
+    "sha256": "2578c619ce9ee3daeae86355a476af422997db48706f687984e0d80e05c07997",
+    "route": "herman",
+    "order": "COM",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 275355,
+    "locations": 276,
+    "inputs": 2393,
+    "events": {
+      "start": 1,
+      "room": 275,
+      "save": 1867,
+      "load": 778,
+      "click": 1553,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6027,
+    "archive": "rutas-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-COM-recargas.jsonl",
+    "sha256": "5ac68f4eb054aa961dae226217fb6bd794481f8339e922e40ff26b676ff9c244",
+    "route": "herman",
+    "order": "COM",
+    "reloads": true,
+    "load_points": [
+      [
+        190315,
+        85
+      ],
+      [
+        247617,
+        25
+      ],
+      [
+        252772,
+        70
+      ]
+    ],
+    "ticks": 275355,
+    "locations": 276,
+    "inputs": 2393,
+    "events": {
+      "start": 1,
+      "room": 275,
+      "save": 1870,
+      "load": 781,
+      "click": 1553,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6027,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-MCO-continua.jsonl",
+    "sha256": "fce6da37505cc64f7274cab9f42e58966229e22deada930efc05e14c3abe96da",
+    "route": "herman",
+    "order": "MCO",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 276745,
+    "locations": 278,
+    "inputs": 2399,
+    "events": {
+      "start": 1,
+      "room": 277,
+      "save": 1874,
+      "load": 784,
+      "click": 1559,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6040,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-MCO-recargas.jsonl",
+    "sha256": "8eb4a72afead96c3cb86206a375c337313b02e46f3513aa90f9965adb996ba51",
+    "route": "herman",
+    "order": "MCO",
+    "reloads": true,
+    "load_points": [
+      [
+        191927,
+        85
+      ],
+      [
+        249007,
+        25
+      ],
+      [
+        254162,
+        70
+      ]
+    ],
+    "ticks": 276745,
+    "locations": 278,
+    "inputs": 2399,
+    "events": {
+      "start": 1,
+      "room": 277,
+      "save": 1877,
+      "load": 787,
+      "click": 1559,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6040,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-MOC-continua.jsonl",
+    "sha256": "fefcc06f310f5f817779cafd1b57b27b0e771f05324f8820df1317e0cbf8d72c",
+    "route": "herman",
+    "order": "MOC",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 276685,
+    "locations": 278,
+    "inputs": 2399,
+    "events": {
+      "start": 1,
+      "room": 277,
+      "save": 1874,
+      "load": 784,
+      "click": 1559,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6040,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-MOC-recargas.jsonl",
+    "sha256": "befaf0713c2e4919627249ab511d83c4b31841c90223478153d2b070fe64084b",
+    "route": "herman",
+    "order": "MOC",
+    "reloads": true,
+    "load_points": [
+      [
+        191957,
+        85
+      ],
+      [
+        248947,
+        25
+      ],
+      [
+        254102,
+        70
+      ]
+    ],
+    "ticks": 276685,
+    "locations": 278,
+    "inputs": 2399,
+    "events": {
+      "start": 1,
+      "room": 277,
+      "save": 1877,
+      "load": 787,
+      "click": 1559,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6040,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-OCM-continua.jsonl",
+    "sha256": "8c099e9e8977613e474b1e6691adaa7d85678ffc242ee70146379752f3d0c895",
+    "route": "herman",
+    "order": "OCM",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 272278,
+    "locations": 273,
+    "inputs": 2382,
+    "events": {
+      "start": 1,
+      "room": 272,
+      "save": 1857,
+      "load": 768,
+      "click": 1542,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6005,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-OCM-recargas.jsonl",
+    "sha256": "00f326566a378eda1eb51c03ed65d57995e143746ab6525c2c1316b9ee668f6a",
+    "route": "herman",
+    "order": "OCM",
+    "reloads": true,
+    "load_points": [
+      [
+        187238,
+        85
+      ],
+      [
+        244540,
+        25
+      ],
+      [
+        249695,
+        70
+      ]
+    ],
+    "ticks": 272278,
+    "locations": 273,
+    "inputs": 2382,
+    "events": {
+      "start": 1,
+      "room": 272,
+      "save": 1860,
+      "load": 771,
+      "click": 1542,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6005,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-OMC-continua.jsonl",
+    "sha256": "1172fe80c2051db1fe051a6bd8b015d82a68abdd8849d72a70628c20276c4e4d",
+    "route": "herman",
+    "order": "OMC",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 272218,
+    "locations": 273,
+    "inputs": 2382,
+    "events": {
+      "start": 1,
+      "room": 272,
+      "save": 1857,
+      "load": 768,
+      "click": 1542,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6005,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "herman-OMC-recargas.jsonl",
+    "sha256": "6b8ddd2cbbe3a75b0e688ba1cc2567d81729062e9144141e01ce271c413237ec",
+    "route": "herman",
+    "order": "OMC",
+    "reloads": true,
+    "load_points": [
+      [
+        187490,
+        85
+      ],
+      [
+        244480,
+        25
+      ],
+      [
+        249635,
+        70
+      ]
+    ],
+    "ticks": 272218,
+    "locations": 273,
+    "inputs": 2382,
+    "events": {
+      "start": 1,
+      "room": 272,
+      "save": 1860,
+      "load": 771,
+      "click": 1542,
+      "key": 301,
+      "cursor": 539,
+      "end": 1
+    },
+    "draws": 6005,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-CMO-continua.jsonl",
+    "sha256": "30e90f84d4960f635782c7ec0f0aec1f5ee9958579aeeaf679321d56e8063dfb",
+    "route": "tripulacion",
+    "order": "CMO",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 275904,
+    "locations": 235,
+    "inputs": 2381,
+    "events": {
+      "start": 1,
+      "room": 234,
+      "save": 1868,
+      "load": 742,
+      "click": 1525,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5925,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-CMO-recargas.jsonl",
+    "sha256": "863c57c77760f1166f1a0daa99aeb2d8e85c54cd14c9919506e788afb626c1be",
+    "route": "tripulacion",
+    "order": "CMO",
+    "reloads": true,
+    "load_points": [
+      [
+        192006,
+        85
+      ],
+      [
+        247090,
+        25
+      ],
+      [
+        253900,
+        70
+      ]
+    ],
+    "ticks": 275904,
+    "locations": 235,
+    "inputs": 2381,
+    "events": {
+      "start": 1,
+      "room": 234,
+      "save": 1871,
+      "load": 745,
+      "click": 1525,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5925,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-COM-continua.jsonl",
+    "sha256": "65b9a1aa493d0cf58dc75a46db5eea23d66462dbc31c18c03a161bfe1ed3dd25",
+    "route": "tripulacion",
+    "order": "COM",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 271380,
+    "locations": 230,
+    "inputs": 2364,
+    "events": {
+      "start": 1,
+      "room": 229,
+      "save": 1851,
+      "load": 726,
+      "click": 1508,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5890,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-COM-recargas.jsonl",
+    "sha256": "2bf651c0d277bf7607f3e70e2bfb07be33a90362ba1e849216d124c9ab54137b",
+    "route": "tripulacion",
+    "order": "COM",
+    "reloads": true,
+    "load_points": [
+      [
+        187260,
+        85
+      ],
+      [
+        242566,
+        25
+      ],
+      [
+        249376,
+        70
+      ]
+    ],
+    "ticks": 271380,
+    "locations": 230,
+    "inputs": 2364,
+    "events": {
+      "start": 1,
+      "room": 229,
+      "save": 1854,
+      "load": 729,
+      "click": 1508,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5890,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-MCO-continua.jsonl",
+    "sha256": "bcd223b5f4f839c39c18bbe08a591130a07886baaffc6919b117a34f540113cd",
+    "route": "tripulacion",
+    "order": "MCO",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 272770,
+    "locations": 232,
+    "inputs": 2370,
+    "events": {
+      "start": 1,
+      "room": 231,
+      "save": 1858,
+      "load": 732,
+      "click": 1514,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5903,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-MCO-recargas.jsonl",
+    "sha256": "7f6550a8a20290f78d4e4c2d2bf690e0e82952e80e264e26a05ea36cfeeae904",
+    "route": "tripulacion",
+    "order": "MCO",
+    "reloads": true,
+    "load_points": [
+      [
+        188872,
+        85
+      ],
+      [
+        243956,
+        25
+      ],
+      [
+        250766,
+        70
+      ]
+    ],
+    "ticks": 272770,
+    "locations": 232,
+    "inputs": 2370,
+    "events": {
+      "start": 1,
+      "room": 231,
+      "save": 1861,
+      "load": 735,
+      "click": 1514,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5903,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-MOC-continua.jsonl",
+    "sha256": "7a05b84f0eb4c8fb42a848544408ab35c67d3abba8abafd8769b015d123c8422",
+    "route": "tripulacion",
+    "order": "MOC",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 272710,
+    "locations": 232,
+    "inputs": 2370,
+    "events": {
+      "start": 1,
+      "room": 231,
+      "save": 1858,
+      "load": 732,
+      "click": 1514,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5903,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-MOC-recargas.jsonl",
+    "sha256": "1b16ed37cf0400130c6a481510292a48265b604f2bc007e42cc870c6acb0a00a",
+    "route": "tripulacion",
+    "order": "MOC",
+    "reloads": true,
+    "load_points": [
+      [
+        188902,
+        85
+      ],
+      [
+        243896,
+        25
+      ],
+      [
+        250706,
+        70
+      ]
+    ],
+    "ticks": 272710,
+    "locations": 232,
+    "inputs": 2370,
+    "events": {
+      "start": 1,
+      "room": 231,
+      "save": 1861,
+      "load": 735,
+      "click": 1514,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5903,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-OCM-continua.jsonl",
+    "sha256": "c61ddf0e73c05cdccf6433f058138522e5195121f9d7df447cfecc415d1f2eca",
+    "route": "tripulacion",
+    "order": "OCM",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 268303,
+    "locations": 227,
+    "inputs": 2353,
+    "events": {
+      "start": 1,
+      "room": 226,
+      "save": 1841,
+      "load": 716,
+      "click": 1497,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5868,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-OCM-recargas.jsonl",
+    "sha256": "9040d4f74a5a0a333a1ccf0d1ce5dbd28d572d5645f5310ab0a3d1b3d48551eb",
+    "route": "tripulacion",
+    "order": "OCM",
+    "reloads": true,
+    "load_points": [
+      [
+        184183,
+        85
+      ],
+      [
+        239489,
+        25
+      ],
+      [
+        246299,
+        70
+      ]
+    ],
+    "ticks": 268303,
+    "locations": 227,
+    "inputs": 2353,
+    "events": {
+      "start": 1,
+      "room": 226,
+      "save": 1844,
+      "load": 719,
+      "click": 1497,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5868,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-OMC-continua.jsonl",
+    "sha256": "16309bc3eeeb7eab325b49035fb75f92e20091ed7875d17632712e6f5e107aef",
+    "route": "tripulacion",
+    "order": "OMC",
+    "reloads": false,
+    "load_points": [],
+    "ticks": 268243,
+    "locations": 227,
+    "inputs": 2353,
+    "events": {
+      "start": 1,
+      "room": 226,
+      "save": 1841,
+      "load": 716,
+      "click": 1497,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5868,
+    "archive": "rutas-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  },
+  {
+    "file": "tripulacion-OMC-recargas.jsonl",
+    "sha256": "a9f80c51a534c75dab2307ab999852cb25cdc12614fa39aeb50f3784821fd57e",
+    "route": "tripulacion",
+    "order": "OMC",
+    "reloads": true,
+    "load_points": [
+      [
+        184435,
+        85
+      ],
+      [
+        239429,
+        25
+      ],
+      [
+        246239,
+        70
+      ]
+    ],
+    "ticks": 268243,
+    "locations": 227,
+    "inputs": 2353,
+    "events": {
+      "start": 1,
+      "room": 226,
+      "save": 1844,
+      "load": 719,
+      "click": 1497,
+      "key": 331,
+      "cursor": 525,
+      "end": 1
+    },
+    "draws": 5868,
+    "archive": "tripulaciones-1.3.3.json",
+    "changed_ticks": [],
+    "identical_replay": true
+  }
+]

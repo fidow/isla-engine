@@ -112,9 +112,9 @@ static void rutaTesoro(Recorrido& r){
     for(int i=0;i<300&&g.location!=L::Island;++i)r.step();
     r.check(g.location==L::Island&&g.purse.balance==(r.alterna?173:203),"Volver al mapa tras excavar");
     for(int t=0;t<320&&(!g.hero.path.empty()||g.housePath.moving());++t)r.step();
-    auto saved=lookout::saveGame(g);
+    auto saved=r.guardar();
     r.check(!saved.empty(),"Guardar en el mapa después de excavar");
-    auto copy=lookout::loadGame(saved);
+    auto copy=r.cargar(saved);
     r.check(copy&&copy->forest.petal&&copy->shop.blade.paid&&copy->excavation.complete&&
             copy->carla.hasShirt(copy->barTalk.memory)==r.alterna,"Restaurar las pruebas superadas tras excavar");
 }

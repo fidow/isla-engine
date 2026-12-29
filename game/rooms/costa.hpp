@@ -40,6 +40,9 @@
 #include "game/dialogues/piratas.hpp"
 namespace lookout {
 class Coast : public Mirador {
+#ifdef ISLA_RECORRIDO_VGA
+    friend struct InspectorRecorridoVga;
+#endif
     static constexpr int watchmanId=498, stairs=494, path=496, cliff=435, arch=436, door=437, poster=438;
     // LS 200 de la sala 38 oculta al vigía mientras espera en el muelle.
     bool watchmanPresent()const{return !barTalk.memory.allTrials()||plunge.hasLetter;}
@@ -2313,7 +2316,10 @@ class Coast : public Mirador {
                 labels.push_back(gym::lines.at(key).front());
             return layoutChoices(screen,labels,145,8,320);
         }
-        else if(shop.active())for(auto key:shop.options(purse))labels.push_back(store::lines.at(key).front());
+        else if(shop.active()){
+            for(auto key:shop.options(purse))labels.push_back(store::lines.at(key).front());
+            return layoutChoices(screen,labels,145,8,320);
+        }
         else if(vendor.active())for(auto key:vendor.options(purse))labels.push_back(merchant::lines.at(key).front());
         else if(location==Location::Tent){
             // SC 32 y LS 207. Las teclas numéricas se asignan sin imprimir prefijos.
@@ -2733,7 +2739,7 @@ private:
             std::fill(screen.pixels.begin()+320*start,screen.pixels.end(),0xff000000);
             for(const auto& item:layout){
                 int y=item.y;
-                bool scriptMenu=barTalk.active()||pirates.active()||location==Location::Tent||training.active()||toll.active()||cookTalk.active();
+                bool scriptMenu=barTalk.active()||pirates.active()||location==Location::Tent||training.active()||toll.active()||cookTalk.active()||shop.active();
                 bool selected=scriptMenu?item.overText(screen,actions.cursor):item.contains(actions.cursor.y);
                 int color=selected?14:scriptMenu?2:11;
                 if(!scriptMenu)screen.label(std::u32string(1,U'1'+item.index),{1,y},color);
@@ -3018,6 +3024,8 @@ public:
             shop.pages.wrapCurrent(screen.voiceFont,screen.actorSpeechWidth(at));
         }
         shop.step(purse);
+        if(shop.menu==store::Shop::Menu::Browse&&shop.pages.empty())
+            shop.farewell(training.record.scriptRandom(5));
         if(shop.menu==store::Shop::Menu::Collect){
             shop.customerWalk.step(hero,store::scene);
             shop.collectionStep(hero);
@@ -3233,11 +3241,12 @@ public:
             estateState.skip(food);
         }
         if(carla.active()){
-            if(code>='1'&&code<='8')carla.choose(code-'1',training.record);
+            if(carla.phase==duel::carla::Visit::Phase::Duel)carla.battle.key(code,training.record);
+            else if(code>='1'&&code<='6')carla.choose(code-'1',training.record);
             return;
         }
         if(road.active()){
-            if(code>='1'&&code<='8')road.choose(code-'1',training.record);
+            road.key(code,training.record);
             return;
         }
         if(toll.active()||training.active()){
@@ -3604,7 +3613,7 @@ public:
         if(shop.active()){
             if(!shop.pages.empty()){shop.pages.advance();shopStep();return;}
             if(secondary){shop.skip(hero,purse);return;}
-            for(const auto& item:choices())if(item.contains(p.y)){shop.select(item.index,purse);return;}
+            for(const auto& item:choices())if(item.overText(screen,p)){shop.select(item.index,purse);return;}
             return;
         }
         if(vendor.active()){

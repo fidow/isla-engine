@@ -12,7 +12,8 @@
       "estado": "I"
     },
     "R87": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/fidelidad/comparacion-vga.md"
     },
     "R119": {
       "estado": "C",
@@ -23,7 +24,8 @@
       "nota": "research/fidelidad/partidas-vga.md#r119--entrada-a-la-carpa"
     },
     "R121": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/fidelidad/comparacion-vga.md"
     },
     "R133": {
       "estado": "I"
@@ -65,18 +67,19 @@
     },
     "L51": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md"
+      "nota": "research/fidelidad/comparacion-vga.md"
     },
     "L52": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md"
+      "nota": "research/fidelidad/comparacion-vga.md"
     },
     "L85": {
       "estado": "I",
       "nota": "research/fidelidad/partidas-vga.md"
     },
     "H-OMC-continua": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/recorrido_vga.md"
     },
     "L32": {
       "estado": "I",
@@ -200,6 +203,26 @@
     "R105": {
       "estado": "I",
       "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+    },
+    "R113": {
+      "estado": "I",
+      "nota": "research/fidelidad/comparacion-vga.md"
+    },
+    "L30": {
+      "estado": "I",
+      "nota": "research/fidelidad/comparacion-vga.md"
+    },
+    "L61": {
+      "estado": "I",
+      "nota": "research/fidelidad/comparacion-vga.md"
+    },
+    "H-COM-continua": {
+      "estado": "I",
+      "nota": "research/recorrido_vga.md"
+    },
+    "T-OMC-recargas": {
+      "estado": "I",
+      "nota": "research/recorrido_vga.md"
     }
   },
   "fallos": {
@@ -378,8 +401,10 @@
         "L30",
         "R113"
       ],
-      "estado": "D",
-      "observacion": "LS 211 vuelve a preguntar qué se desea después de comprar la pala, la espada o las mentas. El motor cierra la conversación."
+      "estado": "C",
+      "observacion": "LS 211 vuelve a preguntar qué se desea después de comprar la pala, la espada o las mentas. El motor cierra la conversación.",
+      "comparacion": "research/auditoria_comercio_ventas.py",
+      "regresion": "research/auditoria_comercio_ventas.cpp"
     },
     "D020": {
       "casos": [
@@ -447,8 +472,10 @@
         "L61",
         "R87"
       ],
-      "estado": "D",
-      "observacion": "Las teclas 7 y 8 eligen respuestas que en el original requieren desplazar el menú con Q, A o las flechas."
+      "estado": "C",
+      "observacion": "Las teclas 7 y 8 eligen respuestas que en el original requieren desplazar el menú con Q, A o las flechas.",
+      "comparacion": "research/recorrido_vga_duelos.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D027": {
       "casos": [
@@ -456,16 +483,20 @@
         "R113",
         "R23"
       ],
-      "estado": "D",
-      "observacion": "Se repite la despedida de LS 211 en lugar de elegir entre sus cinco variantes."
+      "estado": "C",
+      "observacion": "Se repite la despedida de LS 211 en lugar de elegir entre sus cinco variantes.",
+      "comparacion": "research/auditoria_comercio_ventas.py",
+      "regresion": "research/auditoria_comercio_ventas.cpp"
     },
     "D028": {
       "casos": [
         "L30",
         "R113"
       ],
-      "estado": "D",
-      "observacion": "El menú de tienda está desplazado y acepta clics fuera de la longitud del texto."
+      "estado": "C",
+      "observacion": "El menú de tienda está desplazado y acepta clics fuera de la longitud del texto.",
+      "comparacion": "research/auditoria_comercio_ventas.py",
+      "regresion": "research/auditoria_comercio_ventas.cpp"
     },
     "D029": {
       "casos": [
@@ -479,8 +510,10 @@
         "L51",
         "R121"
       ],
-      "estado": "D",
-      "observacion": "Las posiciones al caer en el circo difieren en un píxel horizontal. Al abrir la primera elección cambia la orientación."
+      "estado": "C",
+      "observacion": "Las posiciones al caer en el circo difieren en un píxel horizontal. Al abrir la primera elección cambia la orientación.",
+      "comparacion": "research/fidelidad/comparacion-vga.md#d030-y-d038",
+      "regresion": "tests/ruta_circo.hpp"
     },
     "D031": {
       "casos": [
@@ -544,6 +577,115 @@
       ],
       "estado": "D",
       "observacion": "En la vuelta del circo el protagonista mira a otra dirección al recuperar el mapa. Faltan contrastes por fase de entrada."
+    },
+    "D039": {
+      "casos": [
+        "L28",
+        "R145"
+      ],
+      "estado": "D",
+      "observacion": "El borde de la mesa diagonal queda tapado por las piernas de los tres piratas y difiere en 257 a 309 píxeles."
+    },
+    "D040": {
+      "casos": [
+        "L28",
+        "R145"
+      ],
+      "estado": "D",
+      "observacion": "La fase de las piernas avanza cada cinco pasos y la cadencia observada es de tres."
+    },
+    "D041": {
+      "casos": [
+        "L33",
+        "L28",
+        "L41",
+        "L38",
+        "L34",
+        "L30"
+      ],
+      "estado": "D",
+      "observacion": "Al pararse de espaldas, el protagonista usa la acción de cabeza 1 donde se observa la acción 5."
+    },
+    "D042": {
+      "casos": [
+        "L51",
+        "R121"
+      ],
+      "estado": "D",
+      "observacion": "Los hermanos del circo conservan la escala máxima incluso en el fondo de la pista."
+    },
+    "D043": {
+      "casos": [
+        "L59"
+      ],
+      "estado": "D",
+      "observacion": "Tras una segunda oferta de Stan, el inventario de la copia conserva dos tarjetas 683. Isla solo muestra una."
+    },
+    "D044": {
+      "casos": [
+        "L14",
+        "R69"
+      ],
+      "estado": "D",
+      "observacion": "Usar la receta 91 o el marcapágina 92 permite encenderlo. La copia abre la receta o rechaza la orden."
+    },
+    "D045": {
+      "casos": [
+        "L21",
+        "R23"
+      ],
+      "estado": "D",
+      "observacion": "La postura tras rechazar un objeto y la fase de la cola del mono al comer no se conservan."
+    },
+    "D046": {
+      "casos": [
+        "L80",
+        "L15",
+        "R97"
+      ],
+      "estado": "D",
+      "observacion": "El botón secundario recoge la cuerda 842 donde se debería examinar y se permite usar primero la bala 846."
+    },
+    "D047": {
+      "casos": [
+        "L25"
+      ],
+      "estado": "D",
+      "observacion": "En la aldea se entrega la ofrenda solo con seleccionar el objeto. Falta señalar a sus destinatarios."
+    },
+    "D048": {
+      "casos": [
+        "R191"
+      ],
+      "estado": "D",
+      "observacion": "En ausencia de Bob la primera excusa reproduce la frase elegida en vez de la cuarta."
+    },
+    "D049": {
+      "casos": [
+        "L41",
+        "L33",
+        "R198"
+      ],
+      "estado": "D",
+      "observacion": "Los efectos de las puertas del bar y de la cocina superan en torno a tres decibelios los picos del original."
+    },
+    "D050": {
+      "casos": [
+        "L29",
+        "R147"
+      ],
+      "estado": "D",
+      "observacion": "El orden de la esfera, la conversación y el destello de la adivina alarga tres segmentos."
+    },
+    "D051": {
+      "casos": [
+        "L20",
+        "L130",
+        "L131",
+        "L132"
+      ],
+      "estado": "D",
+      "observacion": "La orden secundaria de la barca activa el viaje sin examinar su nombre."
     }
   },
   "internas": {}

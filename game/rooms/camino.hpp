@@ -245,6 +245,27 @@ struct Encounter {
         }
         return rows;
     }
+    // SC 17, 32, 72 y 86. Las teclas 1..6 seleccionan frases y los
+    // verbos 109/110 desplazan una sola fila. El mapa y Carla comparten menú.
+    void key(char code,Record& record){
+        if(code>='1'&&code<='6')choose(code-'1',record);
+        else if(phase==Phase::Exchange&&(code=='q'||code=='a'))choose(code=='q'?6:7,record);
+    }
+    int textX()const{return phase==Phase::Exchange?16:0;}
+    std::vector<Choice> layout(const Record& record){
+        std::vector<Choice> rows;
+        for(auto& text:labels(record)){
+            int i=int(rows.size());
+            rows.push_back({i,145+8*i,{std::move(text)},8});
+        }
+        return rows;
+    }
+    int arrowAt(Point p,const Record& record){
+        if(phase!=Phase::Exchange||!ready()||p.x<0||p.x>=16)return 0;
+        if(p.y>=145&&p.y<169&&scroll()>0)return -1;
+        if(p.y>=172&&p.y<196&&scroll()+6<int(fight.choices(record.known).size()))return 1;
+        return 0;
+    }
     void choose(int index,Record& record){
         if(!ready())return;
         if(phase==Phase::Exchange&&(index==6||index==7)){
@@ -338,9 +359,9 @@ struct Encounter {
     void click(Point p,Screen& screen,Record& record){
         if(!pages.empty()){pages.advance();advance(record);return;}
         if(animation){animation=0;advance(record);return;}
-        if(p.y>=188&&phase==Phase::Exchange){choose(p.x<160?6:7,record);return;}
-        for(auto& item:layoutChoices(screen,labels(record)))
-            if(item.contains(p.y+12)){choose(item.index,record);return;}
+        if(int arrow=arrowAt(p,record)){choose(arrow<0?6:7,record);return;}
+        for(auto& item:layout(record))
+            if(item.overText(screen,{p.x-textX(),p.y})){choose(item.index,record);return;}
     }
     void draw(Screen& screen,Point cursor,const Record& record){
         auto& scene=fight.master?carla::scene:road::scene;
@@ -367,20 +388,21 @@ struct Encounter {
         pupil.render(screen,0,255,false,player,nullptr,leftLayer);
         pirate.render(screen,0,255,false,fight.master&&talking&&!player,nullptr,rightLayer,fight.master?0:talking&&!player?road::talk[opponent]:road::idle[opponent]);
         if(talking)screen.actorSpeech(pages.current().text,player?pupil.pos:pirate.pos,player?15:fight.master?10:road::ink[opponent]);
-        auto layout=layoutChoices(screen,labels(record));
-        if(layout.empty())return;
-        std::fill(screen.pixels.begin()+320*std::max(0,layout.front().y-13),screen.pixels.end(),0xff000000);
-        for(auto& item:layout){
-            int y=item.y-12,ink=item.contains(cursor.y+12)?14:11;
-            screen.label(std::u32string(1,U'1'+item.index),{1,y},ink);
-            for(auto& row:item.rows){screen.label(row,{12,y},ink);y+=9;}
+        auto rows=layout(record);
+        if(rows.empty())return;
+        std::fill(screen.pixels.begin()+320*144,screen.pixels.end(),0xff000000);
+        for(auto& item:rows){
+            int ink=item.overText(screen,{cursor.x-textX(),cursor.y})?14:2;
+            screen.label(item.rows.front(),{textX(),item.y},ink);
         }
         if(phase==Phase::Exchange){
-            if(scroll()>0)screen.label(U"7 Anterior",{3,190},14);
-            if(scroll()+6<int(fight.choices(record.known).size()))screen.label(U"8 Siguiente",{248,190},14);
-            std::u32string score=U"0 - 0";
-            score[0]+=fight.player;score[4]+=fight.rival;
-            screen.label(score,{146,190},15);
+            auto arrow=[&](int direction,int top,std::u32string_view glyphs){
+                if(arrowAt({0,top},record)!=direction)return;
+                int ink=arrowAt(cursor,record)==direction?9:1;
+                for(int line=0;line<3;++line)screen.label(glyphs.substr(line*2,2),{0,top+8*line},ink);
+            };
+            arrow(-1,145,U"\x01\x02\x05\x06\x07\x08");
+            arrow(1,172,U"\x09\x0a\x05\x06\x03\x04");
         }
     }
 };

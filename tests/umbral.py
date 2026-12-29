@@ -1,11 +1,13 @@
 """Cruce del umbral de la cocina con el cocinero detrás de la cortina."""
 from playwright.sync_api import sync_playwright
+from lienzo_320 import preserve_canvas
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':670,'height':590})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#save:enabled',timeout=60000)
     canvas=page.locator('canvas')

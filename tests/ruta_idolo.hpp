@@ -12,7 +12,7 @@ static void rutaIdolo(Recorrido& r){
     };
     auto until=[&](auto ready,const char* message){
         for(int i=0;i<8000&&!ready();++i)r.step();
-        g.draw();
+        r.dibujar();
         r.check(ready(),message);
     };
     r.check(g.location==L::Island&&g.forest.petal&&g.food.place[K::Meat]==K::Bag&&

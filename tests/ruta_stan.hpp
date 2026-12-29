@@ -89,7 +89,7 @@ static void rutaStan(Recorrido& r){
     r.check(yard.trade.quote()==8200,"Retirar cinco extras");
     stan.choose("makeOffer");stan.choose("four");stan.choose("forget");stan.choose("leaving");stan.settle();
     r.check(g.location==L::Island&&yard.trade.quote()==7200,"Salir del astillero para rebajar el precio");
-    auto saved=lookout::loadGame(lookout::saveGame(g));
+    auto saved=r.cargar(r.guardar());
     r.check(saved&&saved->yard.trade.lastOffer()==4000&&saved->shop.hasCredit(),"Conservar la primera oferta");
     r.melee(204,142);r.run(180);
     stan.choose("makeOffer");stan.choose("five");stan.choose("makeOffer");stan.choose("repeatFive");stan.settle();

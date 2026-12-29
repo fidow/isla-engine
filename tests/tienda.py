@@ -101,7 +101,7 @@ with sync_playwright() as pw:
     taken=wait(30,lambda d:d[164]=='1')
     assert taken[165]=='0' and taken[9]=='378',taken
     snap('shop-shovel')
-    menu=label('shovel',13,181,11)|label('browse',13,190,11)
+    menu=label('shovel',0,145,2)|label('browse',0,153,2)
     press('t');click(290,110)
     visible('shop-menu',menu)
     press('Escape')
@@ -113,7 +113,7 @@ with sync_playwright() as pw:
     snap('shop-price')
     press('1');press('Escape')
     # Después del cobro LS 211 vuelve al menú. Salir antes de guardar.
-    visible('shop-after-sale',label('browse',13,190,11))
+    visible('shop-after-sale',label('browse',0,145,2))
     press('Escape')
     state=wait(30,lambda d:d[9]=='303' and d[165]=='1')
     snap('shop-paid')

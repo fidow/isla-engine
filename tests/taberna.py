@@ -109,8 +109,17 @@ with sync_playwright() as pw:
     load(28,68,125)
     for x,destination in [(314,330),(6,310)]:
         click(x,134)
-        page.wait_for_timeout(5500)
-        assert int(save(28).split()[3])==destination
+        # LS 201 mueve la cámara después de que se detenga el actor.
+        # Esperar el final del barrido antes del clic en sentido contrario.
+        page.wait_for_timeout(3500)
+        for _ in range(24):
+            page.wait_for_timeout(250)
+            page.click('#save')
+            fields=page.evaluate("localStorage.getItem('isla.coast.save')").split()
+            if fields[2:4]==['28',str(destination)] and '@FOLLOW' not in fields:
+                break
+        else:
+            raise AssertionError((destination,fields[2:5],fields[-8:]))
     load(28,330,137)
     talk(120,100)
     wait_choices()

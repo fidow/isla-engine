@@ -2507,6 +2507,122 @@ static void checkCarlaDeparture(duel::carla::Visit& visit,duel::Record& record,t
     }
     CHECK(!visit.active()&&visit.inside&&!visit.recruited&&Visit::hasShirt(memory)==victory);
 }
+// Las cuatro listas provienen de turnos alcanzados con entradas físicas.
+// research/recorrido_vga_duelos.py compara los resultados de --menus-duelo
+// con Var[193], los desplazamientos 237/238 y las frases de SC 76/77.
+static void checkDuelControls(bool trace=false,bool imported=false){
+    using E=duel::Encounter;
+    auto scenario=[&](const char* name,bool attack,bool master,std::vector<int> list){
+        // La ruta real puede aprender otras réplicas según sus tiempos de entrada.
+        // La sonda externa aporta solo el conjunto observado en cada menú.
+        if(imported){
+            int count=0;
+            CHECK(std::cin>>count);
+            CHECK(count>=6&&count<=37);
+            list.resize(count);
+            for(auto& id:list)CHECK(std::cin>>id);
+        }
+        auto game=std::make_unique<Coast>();
+        auto& g=*game;
+        g.location=master?Location::Master:Location::Island;
+        if(master)g.carla.phase=duel::carla::Visit::Phase::Duel;
+        E& bout=master?g.carla.battle:g.road;
+        auto& history=g.training.record;
+        for(int id:list){
+            CHECK(id>=1&&id<=(attack?37:21));
+            if(id<=16)(attack?history.known.attacks:history.known.replies).set(id-1);
+            else if(attack&&id<=33)history.known.masterAttacks.set(id-17);
+        }
+        auto reset=[&]{
+            bout.pages.clear();
+            bout.selection=-1;
+            bout.offset=bout.replyOffset=bout.menuTicks=bout.quiet=0;
+            bout.phase=E::Phase::Exchange;
+            bout.opponent=0;
+            bout.fight=duel::Contest{master};
+            bout.fight.playerStarts=attack;
+            if(!attack)bout.fight.pending=1;
+            bout.advance(history);
+            CHECK(bout.ready()&&bout.scroll()==0);
+            auto ids=bout.fight.choices(history.known);
+            for(auto& id:ids)++id;
+            CHECK(ids==list);
+        };
+        reset();
+        auto panel=[&]{
+            bout.draw(g.screen,{303,82},history);
+            // La paleta VGA tiene seis bits por componente.
+            std::uint64_t hash=14695981039346656037ull,raw=hash;
+            int text=0,arrows=0;
+            for(int y=144;y<200;++y)for(int x=0;x<320;++x){
+                unsigned rgb=g.screen.pixels.at(320*y+x)&0xffffff;
+                if(rgb){if(x<16)++arrows;else ++text;}
+                hash=(hash^(rgb&0xfcfcfc))*1099511628211ull;
+                raw=(raw^rgb)*1099511628211ull;
+            }
+            int expected=(bout.scroll()>0)+(bout.scroll()+6<int(list.size()));
+            CHECK(text>0&&arrows==48*expected);
+            if(trace)std::cout<<"PANEL "<<name<<' '<<bout.scroll()<<' '<<hash<<' '<<text<<' '<<arrows<<' '<<raw<<'\n';
+        };
+        panel();
+        auto input=[&](int x,int y,int expected){
+            int before=bout.scroll();
+            auto random=history.scriptRandom;
+            if(y<0)g.key(char(x));else g.click({x,y});
+            int after=bout.scroll();
+            int verb=after<before?109:after>before?110:bout.selection<0?0:120+bout.selection;
+            CHECK(verb==expected&&after-before==(verb==109?-1:verb==110?1:0));
+            if(verb==109||verb==110)random(2);
+            CHECK(history.scriptRandom==random);
+            CHECK((attack?bout.replyOffset:bout.offset)==0);
+            int chosen=0;
+            if(verb>=120){
+                CHECK(!bout.ready()&&!bout.pages.empty());
+                auto text=bout.pages.current().text;
+                for(int id:list)
+                    if(text==(attack?bout.fight.attack(id-1):bout.fight.reply(id-1)))chosen=id;
+                CHECK(chosen==list.at(after+verb-120));
+            }else{
+                auto rows=bout.layout(history);
+                CHECK(bout.ready()&&rows.size()==6);
+                for(int i=0;i<6;++i){
+                    auto& row=rows[i];
+                    int id=list.at(after+i)-1;
+                    CHECK(row.y==145+8*i&&row.rowHeight==8&&row.rows.size()==1);
+                    CHECK(row.rows.front()==(attack?bout.fight.attack(id):bout.fight.reply(id)));
+                }
+            }
+            if(trace)std::cout<<"MENU "<<name<<' '<<x<<' '<<y<<' '<<before<<' '<<after<<' '<<verb<<' '<<chosen<<'\n';
+        };
+        auto key=[&](char c,int expected){input(c,-1,expected);};
+        key('7',0);key('8',0);key('q',0);input(0,145,0);
+        const int last=int(list.size())-6;
+        if(last){
+            key('a',110);
+            panel();
+            key('7',0);key('8',0);
+            input(8,144,0);input(8,169,0);input(8,171,0);
+            input(8,196,0);input(16,193,0);input(318,198,0);
+            input(0,145,109);input(0,172,110);input(15,168,109);input(15,195,110);
+            key('q',109);
+            for(int i=0;i<last;++i)key('a',110);
+            panel();
+        }
+        key('a',0);input(15,195,0);
+        for(int i=0;i<last;++i)key('q',109);
+        for(int i=0;i<8;++i){
+            reset();
+            if(last)key('a',110);
+            if(i<6)key(char('1'+i),120+i);
+            else if(i==6)input(16,145,120);
+            else input(16,192,125);
+        }
+    };
+    scenario("breve",true,false,{2,8,34,35,36,37});
+    scenario("ataque",true,false,{1,2,4,8,13,34,35,36,37});
+    scenario("respuesta",false,false,{1,2,8,17,18,19,20,21});
+    scenario("carla",false,true,{1,2,4,5,7,8,9,11,13,14,16,17,18,19,20,21});
+}
 static void checkDuelMenus(){
     using E=duel::Encounter;
     duel::Record history;
@@ -2904,6 +3020,10 @@ static void checkRavineSign(const Coast& base){
     }
 }
 int main(int argc,char** argv){
+    if(argc>=2&&std::string_view(argv[1])=="--menus-duelo"){
+        if(argc>3||(argc==3&&std::string_view(argv[2])!="--listas"))return 2;
+        checkDuelControls(true,argc==3);return 0;
+    }
     if(argc==2&&std::string_view(argv[1])=="--poses-barril")return traceKitchenPoses();
     if(argc==2&&std::string_view(argv[1])=="--gaviota")return traceGull();
     if(argc==2&&std::string_view(argv[1])=="--caniches-calle"){checkDogsOnStreet(true);return 0;}
@@ -2934,6 +3054,7 @@ int main(int argc,char** argv){
     checkLockedDoors();
     checkTownList();
     checkTownOrder();
+    checkDuelControls();
     checkDuelMenus();
     checkHookMechanisms();
     checkHullSounds();
@@ -3356,6 +3477,7 @@ int main(int argc,char** argv){
     CHECK(game.music()==&circusMusic);
     waitFor(Interrupt);
     CHECK(game.show.options().size()==5&&saveGame(game).empty());
+    CHECK((game.hero.pos==Point{243,135})&&game.hero.facing==Left);
     checkCircusInterrupt(game);
     game.key('2');
     for(int tick=1;tick<=34;++tick){
@@ -3364,11 +3486,13 @@ int main(int argc,char** argv){
         int moved=2*std::max(0,tick-27);
         CHECK((show.alfredo.pos==Point{100+8*moved,110+2*moved}));
         CHECK((show.bill.pos==Point{115+12*moved,110+2*moved}));
+        CHECK(game.hero.facing==Left);
         if(tick<9)CHECK(show.alfredo.facing==Right&&show.bill.facing==Left);
         if(tick>=9&&tick<=27)CHECK(show.alfredo.facing==Front&&show.bill.facing==Front);
         if(tick==28)CHECK(!show.lines.empty()&&show.lines.current().voice==Voice::Player);
     }
     waitFor(Offer);
+    CHECK(game.hero.facing==Front);
     game.key('2');
     waitFor(Price);
     game.key('2');
@@ -3625,6 +3749,7 @@ int main(int argc,char** argv){
     CHECK(!game.hero.path.empty()&&!game.show.echo.empty());
     waitFor(Perform);
     game.effects=audio::Effects{};
+    CHECK((game.hero.pos==Point{317,122})&&game.hero.facing==Front);
     CHECK(game.hero.pose==8&&game.music()==&circusMusic);
     for(int t=1;t<=101;++t){
         game.step();game.draw();
@@ -3654,6 +3779,7 @@ int main(int argc,char** argv){
     }
     CHECK(game.show.phase==Relief&&!game.show.lines.empty());
     waitFor(Answer);
+    CHECK((game.hero.pos==Point{317,122})&&game.hero.facing==Front&&game.hero.pose==9);
     CHECK(game.food.place[Kitchen::Pan]==Kitchen::Consumed&&game.purse.balance==0);
     game.key('2');
     for(int i=0;i<500&&game.show.phase==Pay&&!game.show.lines.empty()&&game.show.lines.current().pose==1;++i)game.step();
@@ -4705,11 +4831,11 @@ int main(int argc,char** argv){
                 }
                 CHECK(choice!=moves.end());
                 int row=int(choice-moves.begin());
-                while(rival.scroll()>row)player.key('7');
-                while(rival.scroll()+6<=row)player.key('8');
-                auto layout=layoutChoices(player.screen,rival.labels(history));
+                while(rival.scroll()>row)player.key('q');
+                while(rival.scroll()+6<=row)player.key('a');
+                auto layout=rival.layout(history);
                 auto button=layout.at(row-rival.scroll());
-                player.click({20,button.y-11});
+                player.click({20,button.y+1});
                 CHECK(!rival.pages.empty());
                 for(int i=0;i<1500&&rival.active()&&!rival.ready();++i){
                     player.step();
@@ -4778,8 +4904,8 @@ int main(int argc,char** argv){
                 int row=0;
                 if(topic<16&&history.known.replies.test(topic))
                     row=int(std::find(moves.begin(),moves.end(),topic)-moves.begin());
-                for(int j=0;j<20&&battle.scroll()>row;++j)player.key('7');
-                for(int j=0;j<20&&battle.scroll()+6<=row;++j)player.key('8');
+                for(int j=0;j<20&&battle.scroll()>row;++j)player.key('q');
+                for(int j=0;j<20&&battle.scroll()+6<=row;++j)player.key('a');
                 player.key(char('1'+row-battle.scroll()));
                 CHECK(!battle.pages.empty());
                 player.skip();
@@ -4954,7 +5080,7 @@ int main(int argc,char** argv){
     game.skip();game.draw();
     CHECK(game.road.fight.rival+game.road.fight.player==1);
     game.skip();
-    for(int i=0;i<40;++i)game.key('8');
+    for(int i=0;i<40;++i)game.key('a');
     auto last=game.road.labels(record);
     CHECK(!last.empty()&&last.back()==(game.road.fight.playerStarts?duel::yieldAttack:duel::yieldReply));
     int losses=record.defeats;

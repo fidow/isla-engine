@@ -11,6 +11,25 @@ struct Recorrido {
     bool observar=false;
     int ciclos=0,anterior=-1;
     int interludios=0;
+    // El observador opcional solo recibe la partida principal. Las copias
+    // de ensayo se ejecutan sin observar y no aportan entradas a la ruta.
+    using Observador=void(*)(const Recorrido&,const char*,int,int,int);
+    static inline Observador observador=nullptr;
+    void evento(const char* tipo,int a=0,int b=0,int c=0)const{
+        if(observar&&observador)observador(*this,tipo,a,b,c);
+    }
+    void dibujar(){g.draw();evento("draw");}
+    void cursor(int px,int py){g.actions.cursor={px,py};evento("cursor",px,py);}
+    std::string guardar(bool aplicar=false)const{
+        auto data=lookout::saveGame(g);
+        evento("save",aplicar,!data.empty());
+        return data;
+    }
+    auto cargar(const std::string& data)const{
+        auto copia=lookout::loadGame(data);
+        evento("load",false,bool(copia));
+        return copia;
+    }
     void registrar(){
         if(!observar||int(g.location)==anterior)return;
         if(anterior!=-1){
@@ -22,6 +41,7 @@ struct Recorrido {
             check(!g.landing.selectedItem&&!g.landing.gap.selected&&g.landing.order==Verb::Walk,
                   "La isla conserva una combinación de la sala anterior");
         }
+        evento(anterior==-1?"start":"room");
         anterior=int(g.location);
         if(g.location==lookout::Location::Ship&&g.showHideout)++interludios;
         std::printf("LOCATION %d %d\n",ciclos,anterior);
@@ -37,29 +57,29 @@ struct Recorrido {
     }
     void run(int ticks){
         while(ticks-->0)step();
-        g.draw();
+        dibujar();
     }
     int guardados=0;
     void probarGuardado(){
         if(!observar)return;
-        auto data=lookout::saveGame(g);
+        auto data=guardar();
         if(data.empty())return;
-        auto restored=lookout::loadGame(data);
+        auto restored=cargar(data);
         check(restored&&restored->location==g.location&&restored->hero.pos==g.hero.pos,
               "Restaurar una partida antes de la siguiente orden");
         check(lookout::saveGame(*restored)==data,"Conservar los datos después de cargar");
         ++guardados;
     }
-    void key(char code){probarGuardado();g.key(code);registrar();}
+    void key(char code){probarGuardado();g.key(code);evento("key",code);registrar();}
     void click(int px,int py,bool right=false){
         x=px;y=py;
         check(x>=0&&x<320&&y>=0&&y<200,"Fuera de pantalla");
-        g.draw();
+        dibujar();
         probarGuardado();
-        g.click({x,y},right);registrar();
+        g.click({x,y},right);evento("click",x,y,right);registrar();
     }
     void world(int px,int py,bool right=false){
-        g.draw();
+        dibujar();
         click(px-g.screen.camera,py,right);
     }
     void wait(){
@@ -74,7 +94,7 @@ struct Recorrido {
             }
             if(!landing.busy()&&g.hero.path.empty()&&!landing.gap.boarding&&!g.town.busy()&&!g.highArch.moving
                &&!g.shop.door.active()&&!g.voodoo.door.active()&&!g.service.crossing){
-                g.draw();return;
+                dibujar();return;
             }
         }
         check(false,"No se recuperó el control");
@@ -221,7 +241,7 @@ static void rutaGuia(Recorrido& r){
 
     // Volver a la aldea para conseguir la cabeza antes que la llave.
     for(int n=0;n<5&&g.location==L::Village;++n){
-        g.draw();
+        r.dibujar();
         if(g.screen.camera+319>=550)r.world(550,90);
         else r.click(310,135);
         r.wait();
@@ -237,7 +257,7 @@ static void rutaGuia(Recorrido& r){
     r.check(t.hostsPresent(),"Prometer ayuda a los aldeanos");
     r.page(1);r.key('g');r.click(166,165);r.world(355,116);r.wait();
     r.check(t.guide&&!t.key&&!a.gate.opened,"Recibir la cabeza antes de la llave");
-    auto restored=lookout::loadGame(lookout::saveGame(g));
+    auto restored=r.cargar(r.guardar());
     r.check(restored&&restored->landing.atlas.tribe.guide&&!restored->landing.atlas.tribe.key,
             "Restaurar la cabeza del navegante sin llave");
 }
@@ -295,7 +315,7 @@ static void rutaCuevas(Recorrido& r){
         r.go(cave.x,cave.y,i==5?70:39);
     }
     r.check(g.location==L::Cliff,"Llegar al acantilado con las indicaciones visibles");
-    auto restored=lookout::loadGame(lookout::saveGame(g));
+    auto restored=r.cargar(r.guardar());
     r.check(restored&&restored->location==L::Cliff&&restored->landing.atlas.tribe.key,
             "Restaurar el acantilado tras seis cruces");
 }
@@ -309,7 +329,7 @@ static void rutaFinal(Recorrido& r){
     const auto& last=wedding.finale;
     auto until=[&](auto condition,const char* message){
         for(int i=0;i<10000&&!condition();++i)r.step();
-        g.draw();
+        r.dibujar();
         r.check(condition(),message);
     };
     auto silent=[&](){return g.landing.text.empty();};
@@ -358,7 +378,7 @@ static void rutaFinal(Recorrido& r){
     stage(Finale::Lesson);r.key('2');
     stage(Finale::Complete);
     r.check(last.crewStranded==r.alterna,"Epílogo según el destino del barco");
-    auto restored=lookout::loadGame(lookout::saveGame(g));
+    auto restored=r.cargar(r.guardar());
     r.check(restored&&restored->landing.atlas.wedding.finale.stage==Finale::Complete&&
             restored->landing.atlas.home.withHerman==r.alterna,"Recargar el final y el destino del barco");
 }
@@ -403,12 +423,12 @@ static void rutaTripulacion(Recorrido& r,std::string_view order){
         r.check(members(g)==crew&&r.interludios==1,"Un único interludio y los reclutas previstos");
         // El mapa aparece antes de que termine el camino de vuelta desde casa de Carla.
         if(g.housePath.moving()){
-            r.check(recruit=='C'&&lookout::saveGame(g).empty(),"Bloquear el guardado durante el camino automático");
+            r.check(recruit=='C'&&r.guardar().empty(),"Bloquear el guardado durante el camino automático");
             for(int i=0;i<200&&g.housePath.moving();++i)r.step();
         }
-        auto data=lookout::saveGame(g);
+        auto data=r.guardar();
         r.check(!data.empty(),"Guardar la tripulación al recuperar el control del mapa");
-        auto restored=lookout::loadGame(data);
+        auto restored=r.cargar(data);
         r.check(restored&&restored->location==L::Island&&members(*restored)==crew&&restored->hideoutSeen&&
                 restored->plunge.hasLetter,"Restaurar el mapa y la tripulación después de cada incorporación");
         std::printf("CREW %d %c %u %d\n",r.ciclos,recruit,members(*restored),r.interludios);
@@ -419,17 +439,18 @@ static void rutaTripulacion(Recorrido& r,std::string_view order){
 
 static Recorrido continuar(std::unique_ptr<lookout::Coast>& partida,const Recorrido& previo,bool cargar){
     if(cargar){
-        auto copia=lookout::loadGame(lookout::saveGame(*partida));
+        auto copia=lookout::loadGame(previo.guardar(true));
         previo.check(bool(copia),"Cargar el siguiente tramo");
         partida=std::move(copia);
     }
     Recorrido r{*partida,previo.alterna,previo.observar};
     r.ciclos=previo.ciclos;r.anterior=previo.anterior;
     r.interludios=previo.interludios;r.guardados=previo.guardados;
+    if(cargar)r.evento("load",true,true);
     return r;
 }
 
-static void jugar(bool alterna,std::string_view order){
+static void jugar(bool alterna,std::string_view order,bool recargar=true){
     auto partida=std::make_unique<lookout::Coast>();
     Recorrido r{*partida,alterna,true};
     r.registrar();
@@ -440,7 +461,7 @@ static void jugar(bool alterna,std::string_view order){
     else{rutaTesoro(r);rutaEsgrima(r);}
     rutaIdolo(r);
     rutaTripulacion(r,order.empty()?(alterna?"COM":"OMC"):order);
-    auto barco=continuar(partida,r,!order.empty());
+    auto barco=continuar(partida,r,recargar&&!order.empty());
     rutaConsulta(barco);
     rutaCredito(barco);
     rutaStan(barco);
@@ -448,14 +469,16 @@ static void jugar(bool alterna,std::string_view order){
     rutaPlaya(barco);
     rutaMono(barco);
     rutaGuia(barco);
-    auto cuevas=continuar(partida,barco,!order.empty());
+    auto cuevas=continuar(partida,barco,recargar&&!order.empty());
     rutaCuevas(cuevas);
-    auto final=continuar(partida,cuevas,!order.empty());
+    auto final=continuar(partida,cuevas,recargar&&!order.empty());
     rutaFantasma(final);
     rutaFinal(final);
+    final.evento("end");
     std::printf("Guardados verificados %d\n",final.guardados);
     std::puts(alterna?"OK regreso con Herman":"OK regreso con la tripulación");
 }
+#ifndef ISLA_RECORRIDO_VGA
 int main(int argc,char** argv){
     std::string_view order;
     for(int i=1;i<argc;++i){
@@ -471,3 +494,4 @@ int main(int argc,char** argv){
         jugar(false,order);
     }catch(const std::runtime_error&){return 1;}
 }
+#endif

@@ -4,16 +4,16 @@
 
 **Cobertura funcional de referencia** · Las [partidas nativas y web de 1.3.3](research/fidelidad/rutas-1.3.3.json) visitan 87/87 ubicaciones (100,00 %). Hay [12 recorridos con 36 recargas internas](research/fidelidad/tripulaciones-1.3.3.json). La cobertura de escenas mide visitas. El porcentaje de contraste directo mide filas cerradas.
 
-**Discrepancias de esta auditoría** · 38 detectadas, 15 corregidas y contrastadas, 23 abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas 78 de esas 78.
+**Discrepancias de esta auditoría** · 51 detectadas, 20 corregidas y contrastadas, 31 abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas 78 de esas 78.
 
 Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87 ubicaciones lógicas y las 24 combinaciones de partida. Las mediciones parciales figuran en sus notas. Toda limitación mantiene abierta la fila correspondiente, incluso cuando el resto de los ensayos coincida. Las incidencias pueden afectar a varias filas y se cuentan una sola vez.
 
 | Estado | Comprobaciones |
 |---|---:|
-| Pendiente | 136 |
+| Pendiente | 122 |
 | En investigación | 35 |
 | Comparada y coincidente | 1 |
-| Discrepancia detectada | 25 |
+| Discrepancia detectada | 39 |
 | Corregida y verificada contra el original | 4 |
 | Bloqueada por una limitación técnica | 0 |
 
@@ -39,18 +39,18 @@ Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87
 | D016 | L32, R129 | [Al entrar al callejón durante el combate se ven 24 píxeles de desplazamiento de más.](research/fidelidad/partidas-vga.md#d016--cámara-de-combate) | Corregida y verificada contra el original |
 | D017 | L70, R109 | [Al volver del primer plano se omite la entrada que guarda la cabeza y retrasa la entrega del control.](research/fidelidad/partidas-vga.md#d017--regreso-del-retrato-al-acantilado) | Corregida y verificada contra el original |
 | D018 | L51, R39 | Dar la cacerola funciona en (170, 175) en la prueba del motor. El original exige señalar la fila del objeto. | Discrepancia detectada |
-| D019 | L30, R113 | LS 211 vuelve a preguntar qué se desea después de comprar la pala, la espada o las mentas. El motor cierra la conversación. | Discrepancia detectada |
+| D019 | L30, R113 | [LS 211 vuelve a preguntar qué se desea después de comprar la pala, la espada o las mentas. El motor cierra la conversación.](research/auditoria_comercio_ventas.py) | Corregida y verificada contra el original |
 | D020 | L38, R199 | [El encuadre del primer desplazamiento de Guybrush en el mirador y la orientación de su marcha difieren del original.](research/partida_web.md) | Corregida y verificada contra el original |
 | D021 | L70, R109 | [Al proyectar la diagonal del suelo (143, 119), el guion elegía la zona 2 en lugar de la 9.](research/fidelidad/partidas-vga.md#d021--posición-exacta-en-una-rampa) | Corregida y verificada contra el original |
 | D022 | L14, R69 | Tras usar seis objetos con la cacerola, se conservan artículos que SC 4, SC 2 y OC 176 descartan. | Discrepancia detectada |
 | D023 | L28, R59 | [Al volver de la cocina se omite el ajuste final del suelo a (592, 126) con la zona 10 cerrada.](research/fidelidad/partidas-vga.md#d001-d002-d020-d023-y-d025--mirador-muelle-y-bar) | Corregida y verificada contra el original |
 | D024 | L72, L77, R105, R200 | [Al entrar al camarote faltan siete ciclos de marcha y la orientación termina hacia la izquierda en vez de hacia el frente.](research/auditoria_final_barco.py) | Corregida y verificada contra el original |
 | D025 | L33, R29 | [La marcha al llegar por primera vez al muelle arranca con la velocidad de LS 202 antes de tiempo.](research/partida_web.md) | Corregida y verificada contra el original |
-| D026 | L85, L61, R87 | Las teclas 7 y 8 eligen respuestas que en el original requieren desplazar el menú con Q, A o las flechas. | Discrepancia detectada |
-| D027 | L30, R113, R23 | Se repite la despedida de LS 211 en lugar de elegir entre sus cinco variantes. | Discrepancia detectada |
-| D028 | L30, R113 | El menú de tienda está desplazado y acepta clics fuera de la longitud del texto. | Discrepancia detectada |
+| D026 | L85, L61, R87 | [Las teclas 7 y 8 eligen respuestas que en el original requieren desplazar el menú con Q, A o las flechas.](research/recorrido_vga_duelos.py) | Corregida y verificada contra el original |
+| D027 | L30, R113, R23 | [Se repite la despedida de LS 211 en lugar de elegir entre sus cinco variantes.](research/auditoria_comercio_ventas.py) | Corregida y verificada contra el original |
+| D028 | L30, R113 | [El menú de tienda está desplazado y acepta clics fuera de la longitud del texto.](research/auditoria_comercio_ventas.py) | Corregida y verificada contra el original |
 | D029 | R33 | La presentación conserva ocho bits de las paletas. Los puertos de la copia transmiten seis por canal, con 64 niveles observados en el vídeo. | Discrepancia detectada |
-| D030 | L51, R121 | Las posiciones al caer en el circo difieren en un píxel horizontal. Al abrir la primera elección cambia la orientación. | Discrepancia detectada |
+| D030 | L51, R121 | [Las posiciones al caer en el circo difieren en un píxel horizontal. Al abrir la primera elección cambia la orientación.](research/fidelidad/comparacion-vga.md#d030-y-d038) | Corregida y verificada contra el original |
 | D031 | L12, R77 | [El personaje queda inmóvil en la nariz del ídolo en (677, 109) en lugar de balancearse desde (676, 111).](research/auditoria_plaza.py) | Corregida y verificada contra el original |
 | D032 | R161, R163 | La proyección de llegada a la sala 42 queda en (150, 128). El motor conserva (150, 130). | Discrepancia detectada |
 | D033 | R107 | El retorno tras los siete parpadeos no respeta la prioridad de las ranuras 1 y 3. | Discrepancia detectada |
@@ -59,6 +59,19 @@ Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87
 | D036 | R191 | Herman se detiene a mitad del camino y Bob se proyecta en (6, 122) en lugar de alcanzar (2, 122). | Discrepancia detectada |
 | D037 | R198 | La forma de onda 3 de los efectos 48, 51 y 56 utiliza el semiperiodo completo. | Discrepancia detectada |
 | D038 | L85, R23 | En la vuelta del circo el protagonista mira a otra dirección al recuperar el mapa. Faltan contrastes por fase de entrada. | Discrepancia detectada |
+| D039 | L28, R145 | El borde de la mesa diagonal queda tapado por las piernas de los tres piratas y difiere en 257 a 309 píxeles. | Discrepancia detectada |
+| D040 | L28, R145 | La fase de las piernas avanza cada cinco pasos y la cadencia observada es de tres. | Discrepancia detectada |
+| D041 | L33, L28, L41, L38, L34, L30 | Al pararse de espaldas, el protagonista usa la acción de cabeza 1 donde se observa la acción 5. | Discrepancia detectada |
+| D042 | L51, R121 | Los hermanos del circo conservan la escala máxima incluso en el fondo de la pista. | Discrepancia detectada |
+| D043 | L59 | Tras una segunda oferta de Stan, el inventario de la copia conserva dos tarjetas 683. Isla solo muestra una. | Discrepancia detectada |
+| D044 | L14, R69 | Usar la receta 91 o el marcapágina 92 permite encenderlo. La copia abre la receta o rechaza la orden. | Discrepancia detectada |
+| D045 | L21, R23 | La postura tras rechazar un objeto y la fase de la cola del mono al comer no se conservan. | Discrepancia detectada |
+| D046 | L80, L15, R97 | El botón secundario recoge la cuerda 842 donde se debería examinar y se permite usar primero la bala 846. | Discrepancia detectada |
+| D047 | L25 | En la aldea se entrega la ofrenda solo con seleccionar el objeto. Falta señalar a sus destinatarios. | Discrepancia detectada |
+| D048 | R191 | En ausencia de Bob la primera excusa reproduce la frase elegida en vez de la cuarta. | Discrepancia detectada |
+| D049 | L41, L33, R198 | Los efectos de las puertas del bar y de la cocina superan en torno a tres decibelios los picos del original. | Discrepancia detectada |
+| D050 | L29, R147 | El orden de la esfera, la conversación y el destello de la adivina alarga tres segmentos. | Discrepancia detectada |
+| D051 | L20, L130, L131, L132 | La orden secundaria de la barca activa el viaje sin examinar su nombre. | Discrepancia detectada |
 
 ## Registro del plan
 
@@ -78,7 +91,7 @@ Los enlaces remiten a las mediciones previas. En las fichas se distinguen los da
 | R101 | Estela, selección de siluetas, escala, aleteo y cruce de buitres | Sí | [isla](research/fidelidad/cierre-isla.md#r101) | Discrepancia detectada |
 | R115 | Cuatro barridos de excavación, agujero y pulsaciones de Esc | — | [duelos](research/fidelidad/cierre-duelos.md#r115) | [Comparada y coincidente](research/fidelidad/partidas-vga.md#r115--excavación) |
 | R117 | Marcha, luz y distancia a las luciérnagas | Sí | [duelos](research/fidelidad/cierre-duelos.md#r117) | Pendiente |
-| R121 | Eco, cacerola del circo y activación de LS 210 | Sí | [duelos](research/fidelidad/cierre-duelos.md#r121) | Discrepancia detectada |
+| R121 | Eco, cacerola del circo y activación de LS 210 | Sí | [duelos](research/fidelidad/cierre-duelos.md#r121) | [Discrepancia detectada](research/fidelidad/comparacion-vga.md) |
 | R149 | Cámaras anchas, regreso del poste y aviso acústico | Sí | [comercio](research/fidelidad/cierre-comercio.md#r149), [mar](research/fidelidad/cierre-mar.md#r149) | Pendiente |
 | R159 | Luces, banderines y selección en los accesos del astillero | Sí | [comercio](research/fidelidad/cierre-comercio.md#r159) | Pendiente |
 | R161 | Coordenadas de la cuerda, aire, paleta y flotación | Sí | [pueblo](research/fidelidad/cierre-pueblo.md#r161) | Discrepancia detectada |
@@ -107,7 +120,7 @@ Los enlaces remiten a las mediciones previas. En las fichas se distinguen los da
 | R139 | Arenque, rostro, gesto del duende y retirada del aviso | Sí | [comercio](research/fidelidad/cierre-comercio.md#r139) | [En investigación](research/fidelidad/partidas-vga.md#d006-y-d007--guardián-del-puente) |
 | R141 | Salida del tendero por el fondo del bosque | — | [comercio](research/fidelidad/cierre-comercio.md#r141) | [Corregida y verificada contra el original](research/fidelidad/partidas-vga.md#r141--salida-del-tendero) |
 | R143 | Giros y cadencia del seguimiento en las doce salas | Sí | [comercio](research/fidelidad/cierre-comercio.md#r143) | Pendiente |
-| R145 | Lámpara y cadena, mesas, avisos, pausas, desvíos y relojes del cocinero | Sí | [taberna](research/fidelidad/cierre-taberna.md#r145) | En investigación |
+| R145 | Lámpara y cadena, mesas, avisos, pausas, desvíos y relojes del cocinero | Sí | [taberna](research/fidelidad/cierre-taberna.md#r145) | Discrepancia detectada |
 | R153 | Sheriff, acercamiento y mirilla de Otis | Sí | [pueblo](research/fidelidad/cierre-pueblo.md#r153) | Pendiente |
 | R155 | Capas, ladridos, comida y vuelta al reposo de los caniches | Sí | [pueblo](research/fidelidad/cierre-pueblo.md#r155) | Pendiente |
 | R173 | Sacar y guardar la cabeza, búsqueda y cambios de traje | Sí | [final](research/fidelidad/cierre-final.md#r173) | Pendiente |
@@ -145,11 +158,11 @@ Los enlaces remiten a las mediciones previas. En las fichas se distinguen los da
 | R81 | Cartelas, saltos de línea y paso del mapa al rótulo aéreo | Sí | [mirador](research/fidelidad/cierre-mirador.md#r81) | [En investigación](research/partida_web.md) |
 | R83 | Bandera, composición del texto y transiciones de la travesía | — | [mar](research/fidelidad/cierre-mar.md#r83) | Pendiente |
 | R85 | Insignia, anuncio, retratos, anulación y cambios de paleta | Sí | [taberna](research/fidelidad/cierre-taberna.md#r85) | Pendiente |
-| R87 | Esperas de esgrima, conversaciones de los viajeros y reloj del texto | Sí | [duelos](research/fidelidad/cierre-duelos.md#r87), [mirador](research/fidelidad/cierre-mirador.md#r87) | Discrepancia detectada |
+| R87 | Esperas de esgrima, conversaciones de los viajeros y reloj del texto | Sí | [duelos](research/fidelidad/cierre-duelos.md#r87), [mirador](research/fidelidad/cierre-mirador.md#r87) | [En investigación](research/fidelidad/comparacion-vga.md) |
 | R107 | Retrato de la gobernadora, duración de las frases y reanudación de SC 116 | Sí | [pueblo](research/fidelidad/cierre-pueblo.md#r107) | Discrepancia detectada |
 | R109 | Mirada del navegante, entrega del collar y devolución del control | Sí | [final](research/fidelidad/cierre-final.md#r109) | [En investigación](research/fidelidad/partidas-vga.md#d017--regreso-del-retrato-al-acantilado) |
-| R113 | Ausencias del tendero, saludo, mostrador y primeras órdenes | Sí | [comercio](research/fidelidad/cierre-comercio.md#r113) | Discrepancia detectada |
-| R147 | Consulta vudú e interrupciones antes y después de reaparecer la vidente | Sí | [pueblo](research/fidelidad/cierre-pueblo.md#r147) | Pendiente |
+| R113 | Ausencias del tendero, saludo, mostrador y primeras órdenes | Sí | [comercio](research/fidelidad/cierre-comercio.md#r113) | [En investigación](research/fidelidad/comparacion-vga.md) |
+| R147 | Consulta vudú e interrupciones antes y después de reaparecer la vidente | Sí | [pueblo](research/fidelidad/cierre-pueblo.md#r147) | Discrepancia detectada |
 | R157 | Robos, intervenciones, animaciones y llamadas del despacho | Sí | [pueblo](research/fidelidad/cierre-pueblo.md#r157) | Pendiente |
 | R195 | Intervenciones en la aldea y última frase antes de salir al norte | — | [isla](research/fidelidad/cierre-isla.md#r195) | Pendiente |
 | R199 | Presentación, entrada del mirador, seguimiento y primera orden | Sí | [mirador](research/fidelidad/cierre-mirador.md#r199) | [En investigación](research/partida_web.md) |
@@ -164,7 +177,7 @@ Los enlaces remiten a las mediciones previas. En las fichas se distinguen los da
 | R65 | Tinta sobre otros objetos del inventario y sobre el escenario | Sí | [mar](research/fidelidad/cierre-mar.md#r65) | Pendiente |
 | R69 | Fuego y pétalo desde la interfaz de la cocina | Sí | [mar](research/fidelidad/cierre-mar.md#r69) | Discrepancia detectada |
 | R95 | Montón 927 y momento de la interrupción de LeChuck | Sí | [final](research/fidelidad/cierre-final.md#r95) | Pendiente |
-| R97 | Presa, distancia de encendido, efectos y golpe de la piedra | Sí | [isla](research/fidelidad/cierre-isla.md#r97) | Pendiente |
+| R97 | Presa, distancia de encendido, efectos y golpe de la piedra | Sí | [isla](research/fidelidad/cierre-isla.md#r97) | Discrepancia detectada |
 | R103 | Selección de los hermanos, inventario, disparo, caída y discusión | Sí | [duelos](research/fidelidad/cierre-duelos.md#r103) | Pendiente |
 | R123 | Folletos de Stan y combinaciones a bordo y en tierra | Sí | [comercio](research/fidelidad/cierre-comercio.md#r123) | Pendiente |
 | R125 | Enlace de cubierta a mar, título musical y llegada a la playa | — | [mar](research/fidelidad/cierre-mar.md#r125) | Pendiente |
@@ -196,39 +209,39 @@ Se usan los identificadores de Location. La misma sala de datos puede tener entr
 | L11 | Summit | 3 | Pendiente |
 | L12 | Plaza | 8 | [En investigación](research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento) |
 | L14 | Galley | 4 | Discrepancia detectada |
-| L15 | River | 6 | Pendiente |
+| L15 | River | 6 | Discrepancia detectada |
 | L16 | Terrace | 5 | Pendiente |
 | L17 | Mast | 2 | Pendiente |
 | L18 | Crack | 2 | Pendiente |
 | L19 | Deck | 10 | Discrepancia detectada |
-| L20 | Beach | 10 | Pendiente |
-| L21 | Grove | 2 | [En investigación](research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento) |
-| L25 | Village | 12 | Pendiente |
+| L20 | Beach | 10 | Discrepancia detectada |
+| L21 | Grove | 2 | [Discrepancia detectada](research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento) |
+| L25 | Village | 12 | Discrepancia detectada |
 | L27 | Hut | 4 | Pendiente |
-| L28 | Bar | 8 | [En investigación](research/fidelidad/partidas-vga.md) |
-| L29 | Fortune | 2 | Pendiente |
-| L30 | Store | 6 | Discrepancia detectada |
+| L28 | Bar | 8 | [Discrepancia detectada](research/fidelidad/partidas-vga.md) |
+| L29 | Fortune | 2 | Discrepancia detectada |
+| L30 | Store | 6 | [Discrepancia detectada](research/fidelidad/comparacion-vga.md) |
 | L31 | Jail | 6 | Pendiente |
 | L32 | Alley | 1 | [En investigación](research/fidelidad/partidas-vga.md) |
-| L33 | Dock | 21 | [En investigación](research/partida_web.md) |
-| L34 | HighStreet | 24 | Pendiente |
+| L33 | Dock | 21 | [Discrepancia detectada](research/partida_web.md) |
+| L34 | HighStreet | 24 | Discrepancia detectada |
 | L35 | Street | 16 | Pendiente |
 | L36 | Mansion | 6 | Pendiente |
 | L37 | House | 2 | Pendiente |
-| L38 | Lookout | 11 | [En investigación](research/partida_web.md) |
+| L38 | Lookout | 11 | [Discrepancia detectada](research/partida_web.md) |
 | L39 | Maze | 3 | Pendiente |
 | L40 | Pond | 2 | Pendiente |
 | L41 | Kitchen | 4 | [Discrepancia detectada](research/fidelidad/partidas-vga.md) |
 | L43 | Gym | 4 | Pendiente |
 | L45 | Altar | 2 | Pendiente |
 | L48 | Shore | 4 | Pendiente |
-| L51 | Tent | 2 | [Discrepancia detectada](research/fidelidad/partidas-vga.md) |
-| L52 | Clearing | 4 | [En investigación](research/fidelidad/partidas-vga.md) |
+| L51 | Tent | 2 | [Discrepancia detectada](research/fidelidad/comparacion-vga.md) |
+| L52 | Clearing | 4 | [En investigación](research/fidelidad/comparacion-vga.md) |
 | L53 | Foyer | 4 | Pendiente |
 | L57 | Bridge | 2 | [En investigación](research/fidelidad/partidas-vga.md#d006-y-d007--guardián-del-puente) |
-| L59 | Shipyard | 6 | Pendiente |
+| L59 | Shipyard | 6 | Discrepancia detectada |
 | L60 | GymInside | 2 | Pendiente |
-| L61 | Master | 7 | Discrepancia detectada |
+| L61 | Master | 7 | [En investigación](research/fidelidad/comparacion-vga.md) |
 | L64 | Treasure | 2 | Pendiente |
 | L65 | HellHall | 3 | Pendiente |
 | L69 | Sanctuary | 4 | Pendiente |
@@ -240,13 +253,13 @@ Se usan los identificadores de Location. La misma sala de datos puede tener entr
 | L75 | Hull | 8 | Pendiente |
 | L77 | GhostDeck | 12 | [En investigación](research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento) |
 | L78 | Church | 2 | Discrepancia detectada |
-| L80 | Fort | 2 | Pendiente |
+| L80 | Fort | 2 | Discrepancia detectada |
 | L83 | ReturnDock | 2 | Pendiente |
 | L85 | Island | 33 | [Discrepancia detectada](research/fidelidad/partidas-vga.md) |
 | L96 | Chapter | 2 | [En investigación](research/partida_web.md) |
-| L130 | WestBeach | 1 | Pendiente |
-| L131 | EastBeach | 2 | Pendiente |
-| L132 | NorthBeach | 8 | Pendiente |
+| L130 | WestBeach | 1 | Discrepancia detectada |
+| L131 | EastBeach | 2 | Discrepancia detectada |
+| L132 | NorthBeach | 8 | Discrepancia detectada |
 | L134 | ReturnHigh | 2 | Discrepancia detectada |
 | L135 | ReturnStreet | 2 | Pendiente |
 | L159 | LastYard | 2 | Pendiente |
@@ -281,7 +294,7 @@ C representa a Carla, M a Meathook y O a Otis. Se conservan los dos órdenes de 
 |---|---|---|---|---|
 | H-CMO-continua | Herman | CMO | continua | Pendiente |
 | H-CMO-recargas | Herman | CMO | recargas | Pendiente |
-| H-COM-continua | Herman | COM | continua | Pendiente |
+| H-COM-continua | Herman | COM | continua | [En investigación](research/recorrido_vga.md) |
 | H-COM-recargas | Herman | COM | recargas | Pendiente |
 | H-MCO-continua | Herman | MCO | continua | Pendiente |
 | H-MCO-recargas | Herman | MCO | recargas | Pendiente |
@@ -289,7 +302,7 @@ C representa a Carla, M a Meathook y O a Otis. Se conservan los dos órdenes de 
 | H-MOC-recargas | Herman | MOC | recargas | Pendiente |
 | H-OCM-continua | Herman | OCM | continua | Pendiente |
 | H-OCM-recargas | Herman | OCM | recargas | Pendiente |
-| H-OMC-continua | Herman | OMC | continua | En investigación |
+| H-OMC-continua | Herman | OMC | continua | [En investigación](research/recorrido_vga.md) |
 | H-OMC-recargas | Herman | OMC | recargas | Pendiente |
 | T-CMO-continua | la tripulación | CMO | continua | Pendiente |
 | T-CMO-recargas | la tripulación | CMO | recargas | Pendiente |
@@ -302,7 +315,7 @@ C representa a Carla, M a Meathook y O a Otis. Se conservan los dos órdenes de 
 | T-OCM-continua | la tripulación | OCM | continua | Pendiente |
 | T-OCM-recargas | la tripulación | OCM | recargas | Pendiente |
 | T-OMC-continua | la tripulación | OMC | continua | Pendiente |
-| T-OMC-recargas | la tripulación | OMC | recargas | Pendiente |
+| T-OMC-recargas | la tripulación | OMC | recargas | [En investigación](research/recorrido_vga.md) |
 
 ## Reproducción
 

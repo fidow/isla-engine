@@ -9,7 +9,7 @@ static void probarEntradas(Recorrido& principal){
     using Caso=std::array<int,3>;
     std::set<Caso> pendientes;
     const auto& base=principal.g;
-    const auto inicio=lookout::saveGame(base);
+    const auto inicio=principal.guardar();
     principal.check(!inicio.empty(),"Guardar ante la entrada del laberinto");
     const int count=int(maze::pieces.size());
     for(int a=1;a<=count;++a)for(int b=1;b<=count;++b){

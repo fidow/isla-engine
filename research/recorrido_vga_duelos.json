@@ -1,0 +1,1777 @@
+{
+  "core": "eb582df47d5e3338764b3f87a169968c6b9198e6580a9e694f1732061cd5a09e",
+  "config": {
+    "cycles": "2750",
+    "machine": "svga"
+  },
+  "cases": [
+    {
+      "name": "breve",
+      "frame": 135061,
+      "room": 49,
+      "script": 77,
+      "variable": 237,
+      "options": [
+        2,
+        8,
+        34,
+        35,
+        36,
+        37
+      ],
+      "panels": [
+        [
+          0,
+          "3211671879346969381",
+          1492,
+          0,
+          "9900523089292763941"
+        ]
+      ],
+      "tests": [
+        {
+          "input": "7",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "8",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "q",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": [
+            0,
+            145
+          ],
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": [
+            15,
+            195
+          ],
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "1",
+          "before": 0,
+          "after": 0,
+          "verbs": [
+            [
+              283,
+              120
+            ]
+          ],
+          "selected": 2
+        },
+        {
+          "input": "2",
+          "before": 0,
+          "after": 0,
+          "verbs": [
+            [
+              183,
+              121
+            ]
+          ],
+          "selected": 8
+        },
+        {
+          "input": "3",
+          "before": 0,
+          "after": 0,
+          "verbs": [
+            [
+              148,
+              122
+            ]
+          ],
+          "selected": 34
+        },
+        {
+          "input": "4",
+          "before": 0,
+          "after": 0,
+          "verbs": [
+            [
+              148,
+              123
+            ]
+          ],
+          "selected": 35
+        },
+        {
+          "input": "5",
+          "before": 0,
+          "after": 0,
+          "verbs": [
+            [
+              212,
+              124
+            ]
+          ],
+          "selected": 36
+        },
+        {
+          "input": "6",
+          "before": 0,
+          "after": 0,
+          "verbs": [
+            [
+              169,
+              125
+            ]
+          ],
+          "selected": 37
+        },
+        {
+          "input": [
+            16,
+            145
+          ],
+          "before": 0,
+          "after": 0,
+          "verbs": [
+            [
+              290,
+              120
+            ]
+          ],
+          "selected": 2
+        },
+        {
+          "input": [
+            16,
+            192
+          ],
+          "before": 0,
+          "after": 0,
+          "verbs": [
+            [
+              176,
+              125
+            ]
+          ],
+          "selected": 37
+        }
+      ]
+    },
+    {
+      "name": "ataque",
+      "frame": 144462,
+      "room": 49,
+      "script": 77,
+      "variable": 237,
+      "options": [
+        1,
+        2,
+        4,
+        8,
+        13,
+        34,
+        35,
+        36,
+        37
+      ],
+      "panels": [
+        [
+          0,
+          "17425061500610617989",
+          2042,
+          48,
+          "10998527973467520933"
+        ],
+        [
+          1,
+          "2877453242754748133",
+          1729,
+          96,
+          "14148712543974383013"
+        ],
+        [
+          3,
+          "15416198897611168773",
+          1315,
+          48,
+          "12621437315965611301"
+        ]
+      ],
+      "tests": [
+        {
+          "input": "7",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "8",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "q",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": [
+            0,
+            145
+          ],
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "7",
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": "8",
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            144
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            169
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            171
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            196
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            16,
+            193
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            318,
+            198
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            0,
+            145
+          ],
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              13,
+              109
+            ]
+          ]
+        },
+        {
+          "input": [
+            0,
+            172
+          ],
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              8,
+              110
+            ]
+          ]
+        },
+        {
+          "input": [
+            15,
+            168
+          ],
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              9,
+              109
+            ]
+          ]
+        },
+        {
+          "input": [
+            15,
+            195
+          ],
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              10,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              4,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              7,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 1,
+          "after": 2,
+          "verbs": [
+            [
+              9,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 2,
+          "after": 3,
+          "verbs": [
+            [
+              3,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 3,
+          "after": 3,
+          "verbs": []
+        },
+        {
+          "input": [
+            15,
+            195
+          ],
+          "before": 3,
+          "after": 3,
+          "verbs": []
+        },
+        {
+          "input": "q",
+          "before": 3,
+          "after": 2,
+          "verbs": [
+            [
+              5,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 2,
+          "after": 1,
+          "verbs": [
+            [
+              5,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              7,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "1",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              282,
+              120
+            ]
+          ],
+          "selected": 2
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "2",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              239,
+              121
+            ]
+          ],
+          "selected": 4
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "3",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              183,
+              122
+            ]
+          ],
+          "selected": 8
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "4",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              218,
+              123
+            ]
+          ],
+          "selected": 13
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "5",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              147,
+              124
+            ]
+          ],
+          "selected": 34
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "6",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              147,
+              125
+            ]
+          ],
+          "selected": 35
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": [
+            16,
+            145
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              289,
+              120
+            ]
+          ],
+          "selected": 2
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": [
+            16,
+            192
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              154,
+              125
+            ]
+          ],
+          "selected": 35
+        }
+      ]
+    },
+    {
+      "name": "respuesta",
+      "frame": 145498,
+      "room": 49,
+      "script": 76,
+      "variable": 238,
+      "options": [
+        1,
+        2,
+        8,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "panels": [
+        [
+          0,
+          "496079438363314821",
+          1807,
+          48,
+          "3547917113670333861"
+        ],
+        [
+          1,
+          "487199068113983205",
+          1830,
+          96,
+          "14884811475758426021"
+        ],
+        [
+          2,
+          "4622077202560166917",
+          1521,
+          48,
+          "16372045599552816421"
+        ]
+      ],
+      "tests": [
+        {
+          "input": "7",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "8",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "q",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": [
+            0,
+            145
+          ],
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              6,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "7",
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": "8",
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            144
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            169
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            171
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            196
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            16,
+            193
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            318,
+            198
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            0,
+            145
+          ],
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              9,
+              109
+            ]
+          ]
+        },
+        {
+          "input": [
+            0,
+            172
+          ],
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              9,
+              110
+            ]
+          ]
+        },
+        {
+          "input": [
+            15,
+            168
+          ],
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              11,
+              109
+            ]
+          ]
+        },
+        {
+          "input": [
+            15,
+            195
+          ],
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              12,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              6,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              2,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 1,
+          "after": 2,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 2,
+          "after": 2,
+          "verbs": []
+        },
+        {
+          "input": [
+            15,
+            195
+          ],
+          "before": 2,
+          "after": 2,
+          "verbs": []
+        },
+        {
+          "input": "q",
+          "before": 2,
+          "after": 1,
+          "verbs": [
+            [
+              7,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              2,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              6,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "1",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              271,
+              120
+            ]
+          ],
+          "selected": 2
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              6,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "2",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              235,
+              121
+            ]
+          ],
+          "selected": 8
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              6,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "3",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              128,
+              122
+            ]
+          ],
+          "selected": 17
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              5,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "4",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              192,
+              123
+            ]
+          ],
+          "selected": 18
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              5,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "5",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              164,
+              124
+            ]
+          ],
+          "selected": 19
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              5,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "6",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              256,
+              125
+            ]
+          ],
+          "selected": 20
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              6,
+              110
+            ]
+          ]
+        },
+        {
+          "input": [
+            16,
+            145
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              278,
+              120
+            ]
+          ],
+          "selected": 2
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              5,
+              110
+            ]
+          ]
+        },
+        {
+          "input": [
+            16,
+            192
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              265,
+              125
+            ]
+          ],
+          "selected": 20
+        }
+      ]
+    },
+    {
+      "name": "carla",
+      "frame": 181268,
+      "room": 44,
+      "script": 76,
+      "variable": 238,
+      "options": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        8,
+        9,
+        11,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "panels": [
+        [
+          0,
+          "9404113885602366085",
+          2288,
+          48,
+          "8232125093323831205"
+        ],
+        [
+          1,
+          "15296937594615117541",
+          2388,
+          96,
+          "11836426516065389477"
+        ],
+        [
+          10,
+          "7284455935908111365",
+          1640,
+          48,
+          "203238654256963365"
+        ]
+      ],
+      "tests": [
+        {
+          "input": "7",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "8",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "q",
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": [
+            0,
+            145
+          ],
+          "before": 0,
+          "after": 0,
+          "verbs": []
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              1,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "7",
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": "8",
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            144
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            169
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            171
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            8,
+            196
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            16,
+            193
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            318,
+            198
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": []
+        },
+        {
+          "input": [
+            0,
+            145
+          ],
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              12,
+              109
+            ]
+          ]
+        },
+        {
+          "input": [
+            0,
+            172
+          ],
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              15,
+              110
+            ]
+          ]
+        },
+        {
+          "input": [
+            15,
+            168
+          ],
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              11,
+              109
+            ]
+          ]
+        },
+        {
+          "input": [
+            15,
+            195
+          ],
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              14,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              3,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              7,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 1,
+          "after": 2,
+          "verbs": [
+            [
+              4,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 2,
+          "after": 3,
+          "verbs": [
+            [
+              2,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 3,
+          "after": 4,
+          "verbs": [
+            [
+              7,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 4,
+          "after": 5,
+          "verbs": [
+            [
+              6,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 5,
+          "after": 6,
+          "verbs": [
+            [
+              6,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 6,
+          "after": 7,
+          "verbs": [
+            [
+              5,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 7,
+          "after": 8,
+          "verbs": [
+            [
+              3,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 8,
+          "after": 9,
+          "verbs": [
+            [
+              7,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 9,
+          "after": 10,
+          "verbs": [
+            [
+              3,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 10,
+          "after": 10,
+          "verbs": []
+        },
+        {
+          "input": [
+            15,
+            195
+          ],
+          "before": 10,
+          "after": 10,
+          "verbs": []
+        },
+        {
+          "input": "q",
+          "before": 10,
+          "after": 9,
+          "verbs": [
+            [
+              5,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 9,
+          "after": 8,
+          "verbs": [
+            [
+              2,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 8,
+          "after": 7,
+          "verbs": [
+            [
+              6,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 7,
+          "after": 6,
+          "verbs": [
+            [
+              3,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 6,
+          "after": 5,
+          "verbs": [
+            [
+              2,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 5,
+          "after": 4,
+          "verbs": [
+            [
+              3,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 4,
+          "after": 3,
+          "verbs": [
+            [
+              1,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 3,
+          "after": 2,
+          "verbs": [
+            [
+              7,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 2,
+          "after": 1,
+          "verbs": [
+            [
+              4,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "q",
+          "before": 1,
+          "after": 0,
+          "verbs": [
+            [
+              1,
+              109
+            ]
+          ]
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              8,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "1",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              267,
+              120
+            ]
+          ],
+          "selected": 2
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              8,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "2",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              239,
+              121
+            ]
+          ],
+          "selected": 4
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              8,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "3",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              225,
+              122
+            ]
+          ],
+          "selected": 5
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              8,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "4",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              168,
+              123
+            ]
+          ],
+          "selected": 7
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              1,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "5",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              239,
+              124
+            ]
+          ],
+          "selected": 8
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              8,
+              110
+            ]
+          ]
+        },
+        {
+          "input": "6",
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              282,
+              125
+            ]
+          ],
+          "selected": 9
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              8,
+              110
+            ]
+          ]
+        },
+        {
+          "input": [
+            16,
+            145
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              274,
+              120
+            ]
+          ],
+          "selected": 2
+        },
+        {
+          "input": "a",
+          "before": 0,
+          "after": 1,
+          "verbs": [
+            [
+              8,
+              110
+            ]
+          ]
+        },
+        {
+          "input": [
+            16,
+            192
+          ],
+          "before": 1,
+          "after": 1,
+          "verbs": [
+            [
+              291,
+              125
+            ]
+          ],
+          "selected": 9
+        }
+      ]
+    }
+  ],
+  "compared": {
+    "actions": 152,
+    "panels_dac": 10,
+    "panels_rgb_before_presentation": 0
+  }
+}
