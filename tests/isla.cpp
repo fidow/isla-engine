@@ -557,6 +557,8 @@ static void checkSpray(bool trace=false){
     for(int room:{59,43,32,83}){
         F end;
         end.site=room;
+        end.initialYard=room==59;
+        end.start(F::Ready);
         int target=F::venue(room).target;
         for(int state=0;state<(room==59?4:1);++state){
             end.beer=state&1;end.coinsTaken=state&2;
@@ -572,6 +574,14 @@ static void checkSpray(bool trace=false){
             }
             if(trace)std::cout<<'\n';
             CHECK(rival==((room==59||room==43)?24:30));
+            if(room==32){
+                // SC 125 llega al callejón con borde 0. OC 935 cubre [104,144) × [88,136).
+                CHECK(F::venue(32).camera()==0);
+                CHECK(!end.targetAt({103,88})&&!end.targetAt({144,135}));
+                CHECK(end.targetAt({104,88})&&end.targetAt({104,88})->id==935);
+                CHECK(end.targetAt({143,135})&&end.targetAt({143,135})->id==935);
+                CHECK((end.speechPoint(0)==Point{190,54}));
+            }
             if(room==59){
                 CHECK(pile==5&&end.targetAt({110,100})->id==924&&end.targetAt({110,108})->id==927);
             }

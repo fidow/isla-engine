@@ -1,0 +1,65 @@
+# Comparación de partidas clásicas
+
+El [registro central](../../FIDELITY.md) separa las mediciones del original, las pruebas internas de Isla y las comparaciones de ambos. Esta investigación se ejecuta aparte del motor. El juego y sus paquetes no enlazan con el núcleo de prueba.
+
+## Preparación
+
+Para repetir la medición se usaron Windows x64, Python con Capstone y Pillow y la edición española VGA ya disponible localmente. La firma de la edición se comprueba en [analizar.py](../analizar.py). El adaptador solo escribe en la salida de pruebas y en una carpeta temporal con copias. Conserva los archivos de la instalación original, incluidos sus dos guardados.
+
+El perfil de referencia usa el núcleo DOSBox Pure 1.0-preview8 para Libretro, x64, del [distribuidor de Libretro](https://buildbot.libretro.com/nightly/windows/x86_64/latest/). El índice de distribución puede cambiar. La DLL ensayada en `build/dosbox_pure_libretro.dll` tiene SHA-256 `eb582df47d5e3338764b3f87a169968c6b9198e6580a9e694f1732061cd5a09e`. La prueba verifica el archivo antes de cargarlo. Para otra versión de confianza se pueden declarar su ruta y su firma con `--core` y `--sha256`. Un perfil diferente requiere volver a validar las entradas de arranque y el reloj. La herramienta no descarga ni distribuye el núcleo.
+
+```powershell
+python -B research/auditoria.py --check
+python -B research/captura_vga.py --estados
+python -B research/guardado_vga.py
+```
+
+[El controlador](../partida_vga.py) identifica una secuencia única de código de la edición conocida dentro de la RAM convencional y comprueba la cabecera del proceso DOS. Calcula el segmento de datos mediante el desplazamiento 197B0h. La memoria se observa sin sustituir el reloj, las posiciones, las variables ni los registros de azar. Las únicas órdenes externas al iniciar desde cero son de teclado y ratón. El arranque acepta la entrada normal de la copia local. Ninguna pantalla de arranque histórica se añade a Isla.
+
+[El adaptador](../retro_vga.py) usa SVGA con 2.750 ciclos y deja al juego elegir su modo de pantalla. Se reciben fotogramas de 320 × 200 a unos 70,086 Hz y pares de muestras a 48.000 Hz. El tiempo acumulado que acompaña a cada marca es `samples / hz`. Los pasos lógicos del motor y los fotogramas presentados por el núcleo tienen frecuencias distintas. El número de cuadro no indica por sí mismo el ciclo de un guion.
+
+[La ruta](../ruta_vga_inicio.py) deja transcurrir el prólogo, la reunión de los piratas, la visita a la cocina, la presentación del barco y el circo. `--hasta cocina` detiene la prueba en la marca solicitada. `--rapido` envía Escape cuatro veces y sirve para ensayos separados del recorrido sin saltos. En `build/partidas/inicio/`, [la captura](../captura_vga.py) deja un PNG por marca y un JSON con entradas y medidas. El SHA-256 de imagen cubre los bytes RGB por filas, sin cabecera PNG. Con `--estados` se conservan también instantáneas locales y datos de memoria. Una instantánea solo se puede leer con el mismo núcleo, discos y perfil. Estos archivos contienen datos del juego, pertenecen al entorno de pruebas y no se publican.
+
+## Medidas del juego completo en ejecución
+
+Primera pasada al circo desde cero, 75 entradas de teclado y ratón y 42 marcas de observación. En la tabla X e Y indican los pies. La cámara indica el extremo izquierdo. Los números de objeto representan las seis filas visibles. Una fila vacía fuera de la interfaz de inventario no demuestra que se haya perdido un objeto.
+
+| Marca | Cuadro | Sala | X | Y | Cámara | Objetos visibles |
+|---|---:|---:|---:|---:|---:|---|
+| muelle | 14442 | 33 | 346 | 133 | 184 | — |
+| bar | 16342 | 28 | 66 | 126 | 0 | — |
+| barrido | 16763 | 28 | 330 | 137 | 200 | — |
+| mesa | 16990 | 28 | 330 | 137 | 320 | — |
+| cocina | 41450 | 41 | 51 | 129 | 0 | — |
+| carne | 41873 | 41 | 75 | 124 | 0 | 331 |
+| cacerola | 42296 | 41 | 104 | 124 | 0 | 331, 333 |
+| pescado | 43607 | 41 | 237 | 129 | 0 | 331, 333, 378 |
+| regreso | 44093 | 28 | 592 | 126 | 320 | 331, 333, 378 |
+| claro | 57691 | 52 | 430 | 130 | 176 | 331, 333, 378 |
+| curva | 58572 | 52 | 210 | 117 | 0 | 331, 333, 378 |
+| casco | 66113 | 51 | 243 | 135 | 64 | 331, 333, 378 |
+| caida | 68861 | 51 | 317 | 122 | 112 | 331, 378 |
+| doblones | 71535 | 52 | 78 | 87 | 0 | 497, 331, 378 |
+| postcirco | 73577 | 85 | 132 | 87 | 0 | 497, 331, 378 |
+
+Al repetir el tramo sin guardar instantáneas, las 42 marcas conservaron sus tiempos, salas, cámara, actores observados, selecciones, texto y ranuras. Coincidieron 41 de los 42 pares de registros de azar y 41 imágenes RGB. La excepción en ambos casos fue el mapa al salir del circo. Se conserva abierta la investigación de R23.
+
+Las lecturas distinguen la sala lógica (variable 4) de la cargada (4F78h), pies (3D1Ch y 3D90h), orientación (4E25h), postura (7673h), borde (394Ah × 8), texto y contador (2FD2h y 5978h), filas 134 a 139, azar (544Ch y 5564h) y ranuras activas (índice, estado, tipo, identificador y contador de programa). Para analizar los tiempos hay que considerar los estados transitorios durante un cambio de sala.
+
+### Guardar y cargar en el muelle
+
+[El ensayo de F5](../guardado_vga.py) abre el menú, elige Salvar y crea la tercera ranura en la instalación temporal. Comprueba que se haya escrito un archivo nuevo. Después hace caminar al personaje y recupera la partida desde Cargar. La cámara y los pies pasan de (184, 346, 133) a (328, 489, 133) y vuelven a (184, 346, 133). Compara también sala, postura, orientación, traje, zona, movimiento, filas, verbo y control. Los instantes antes y después de abrir los menús difieren. El control de reloj, audio y azar al restaurar exige una medición aparte.
+
+## Comparaciones de rutinas originales
+
+### D016 · Cámara de combate
+
+La [sonda de SC 125](../auditoria_final_camara.py) ejercita las 16 parejas de sala previa y siguiente. Se conserva la carga de la vista, el ajuste del suelo y los actores. Se omiten el intercambio físico de recursos y la salida gráfica. Las 1.212 muestras dan bordes 120, 0, 0 y 0 en 59, 43, 32 y 83. En la versión 1.3.3 se obtenía 24 en la tercera posición. La [corrección](../../game/cinematics/desenlace.hpp) se coteja desde [la prueba nativa](../../tests/isla.cpp) y los ensayos de giro y espuma. Se mantiene pendiente el sorteo global de R129.
+
+```powershell
+python -B research/auditoria_final_camara.py "$bin/prueba_isla.exe"
+python -B research/tiempos_final.py "$bin/prueba_isla.exe"
+python -B research/espuma.py "$bin/prueba_isla.exe"
+```
+
+En estos comandos, `$bin` designa la carpeta de pruebas compiladas. Pasaron 667 muestras del tramo final, 5.040 celdas de selección, 823 ciclos de pose y 9.438 píxeles de voz y contorno. Cada ensayo acredita los campos que evalúa.

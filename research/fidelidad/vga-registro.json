@@ -1,0 +1,289 @@
+{
+  "casos": {
+    "R29": {
+      "estado": "I"
+    },
+    "R31": {
+      "estado": "I"
+    },
+    "R73": {
+      "estado": "I"
+    },
+    "R87": {
+      "estado": "I"
+    },
+    "R119": {
+      "estado": "I"
+    },
+    "R121": {
+      "estado": "I"
+    },
+    "R133": {
+      "estado": "I"
+    },
+    "R145": {
+      "estado": "I"
+    },
+    "R171": {
+      "estado": "I"
+    },
+    "R189": {
+      "estado": "I"
+    },
+    "R199": {
+      "estado": "I"
+    },
+    "R200": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "R201": {
+      "estado": "I"
+    },
+    "R202": {
+      "estado": "I"
+    },
+    "L38": {
+      "estado": "I"
+    },
+    "L96": {
+      "estado": "I"
+    },
+    "L33": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "L51": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "L52": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "L85": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "H-OMC-continua": {
+      "estado": "I"
+    },
+    "L32": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "R129": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "L28": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "L41": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
+    },
+    "R39": {
+      "estado": "I",
+      "nota": "research/fidelidad/partidas-vga.md"
+    }
+  },
+  "fallos": {
+    "D001": {
+      "casos": [
+        "L28",
+        "R145"
+      ],
+      "estado": "D",
+      "observacion": "La cámara al fondo de la taberna avanza de seis en seis cada paso en vez de seguir las franjas de ocho de LS 201."
+    },
+    "D002": {
+      "casos": [
+        "L28",
+        "R59"
+      ],
+      "estado": "D",
+      "observacion": "La primera entrada al bar deja al protagonista en (67, 125). La copia lo sitúa en (66, 126)."
+    },
+    "D003": {
+      "casos": [
+        "L41",
+        "R51",
+        "R198"
+      ],
+      "estado": "D",
+      "observacion": "Orden inverso de las peticiones de efectos simultáneas al volar la gaviota."
+    },
+    "D004": {
+      "casos": [
+        "L41",
+        "R51",
+        "R198"
+      ],
+      "estado": "D",
+      "observacion": "El sonido de burbujas se corta al verter el grog en LS 215."
+    },
+    "D005": {
+      "casos": [
+        "R23",
+        "R200",
+        "L41"
+      ],
+      "estado": "D",
+      "observacion": "SC 156 ocupa la segunda ranura y consume un sorteo por ciclo activo. Falta integrar este consumo."
+    },
+    "D006": {
+      "casos": [
+        "L57",
+        "R139"
+      ],
+      "estado": "D",
+      "observacion": "La boca del guardián del puente usa fotogramas equivocados al hablar."
+    },
+    "D007": {
+      "casos": [
+        "L57",
+        "R139"
+      ],
+      "estado": "D",
+      "observacion": "Se omite el intervalo sin texto tras WaitForMessage en el peaje."
+    },
+    "D008": {
+      "casos": [
+        "R161",
+        "R163"
+      ],
+      "estado": "D",
+      "observacion": "Orden de giros de peces y pausas distinto en la inmersión."
+    },
+    "D009": {
+      "casos": [
+        "R161",
+        "R163"
+      ],
+      "estado": "D",
+      "observacion": "Mirar objetos bajo el agua responde antes del acercamiento."
+    },
+    "D010": {
+      "casos": [
+        "R200",
+        "L19"
+      ],
+      "estado": "D",
+      "observacion": "El diálogo de la tripulación ofrece el mapa después de quemar el papel 91."
+    },
+    "D011": {
+      "casos": [
+        "R200",
+        "L19"
+      ],
+      "estado": "D",
+      "observacion": "LS 204 omite posturas y devuelve el control antes de tiempo."
+    },
+    "D012": {
+      "casos": [
+        "R200",
+        "L19",
+        "R23"
+      ],
+      "estado": "D",
+      "observacion": "LS 205 elige por turnos al tripulante en lugar de sortearlo."
+    },
+    "D013": {
+      "casos": [
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "R23"
+      ],
+      "estado": "D",
+      "observacion": "El desplazamiento por los mapas avanza con demasiada frecuencia."
+    },
+    "D014": {
+      "casos": [
+        "L2",
+        "R23"
+      ],
+      "estado": "D",
+      "observacion": "Una orden a una playa inicia un desplazamiento que se agota en la copia."
+    },
+    "D015": {
+      "casos": [
+        "L21",
+        "R23"
+      ],
+      "estado": "D",
+      "observacion": "La zona de llegada de LS 203 admite posiciones antes que la prueba de actores del original."
+    },
+    "D016": {
+      "casos": [
+        "L32",
+        "R129"
+      ],
+      "estado": "C",
+      "observacion": "Al entrar al callejón durante el combate se ven 24 píxeles de desplazamiento de más.",
+      "comparacion": "research/fidelidad/partidas-vga.md#d016--cámara-de-combate",
+      "regresion": "tests/isla.cpp"
+    },
+    "D017": {
+      "casos": [
+        "L70",
+        "R109"
+      ],
+      "estado": "D",
+      "observacion": "Al volver del primer plano se omite la entrada que guarda la cabeza y retrasa la entrega del control."
+    },
+    "D018": {
+      "casos": [
+        "L51",
+        "R39"
+      ],
+      "estado": "D",
+      "observacion": "Dar la cacerola funciona en (170, 175) en la prueba del motor. El original exige señalar la fila del objeto."
+    },
+    "D019": {
+      "casos": [
+        "L30",
+        "R113"
+      ],
+      "estado": "D",
+      "observacion": "LS 211 vuelve a preguntar qué se desea después de comprar la pala, la espada o las mentas. El motor cierra la conversación."
+    },
+    "D020": {
+      "casos": [
+        "L38",
+        "R199"
+      ],
+      "estado": "D",
+      "observacion": "El encuadre del primer desplazamiento de Guybrush en el mirador y la orientación de su marcha difieren del original."
+    },
+    "D021": {
+      "casos": [
+        "L70",
+        "R109"
+      ],
+      "estado": "D",
+      "observacion": "Al proyectar la diagonal del suelo (143, 119), el guion elegía la zona 2 en lugar de la 9."
+    },
+    "D022": {
+      "casos": [
+        "L14",
+        "R69"
+      ],
+      "estado": "D",
+      "observacion": "Tras usar seis objetos con la cacerola, se conservan artículos que SC 4, SC 2 y OC 176 descartan."
+    },
+    "D023": {
+      "casos": [
+        "L28",
+        "R59"
+      ],
+      "estado": "D",
+      "observacion": "Al volver de la cocina se omite el ajuste final del suelo a (592, 126) con la zona 10 cerrada."
+    }
+  },
+  "internas": {}
+}

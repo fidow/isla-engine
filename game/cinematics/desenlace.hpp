@@ -51,7 +51,8 @@ struct Finale {
         Point map,hero,rival,elaine;
         int target;
         const char* description;
-        int camera()const{return room==59?120:room==32?24:0;}
+        // SC 125, 00DE–00EB. La carga centra en 160. Solo 59 ordena el centro 280.
+        int camera()const{return room==59?120:0;}
     };
     static const Venue& venue(int id){
         static const Venue yard{59,&shipyard::scene,island::approach870,{297,106},{230,105},{511,108},924,"rival0033"};

@@ -81,7 +81,7 @@ def targets():
     from seleccion_dos import SeleccionDOS
     # SC 130 habilita los siete blancos. En las variantes de inventario se
     # modela la retirada de 907 con clase 24 sin ejecutar pickupObject.
-    for room,target,camera in ((59,924,120),(43,939,0),(32,935,24),(83,936,0)):
+    for room,target,camera in ((59,924,120),(43,939,0),(32,935,0),(83,936,0)):
         selector=SeleccionDOS(room)
         ids=(907,924,926,927) if room==59 else (target,)
         for state in range(4 if room==59 else 1):

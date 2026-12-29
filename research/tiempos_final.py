@@ -293,9 +293,10 @@ def expected():
     drop=times(78,132,0x17,0x60,{0x27:0x2e,0x39:0x3d,0x41:0x45,0x50:0x54})
     yield ready[0x1f]*3, launch[0x7f]*3, *(3*drop[pc] for pc in (0x39,0x41,0x50,0x60))
     yield from captions()
-    for room,width,x,left in ((59,640,297,120),(43,320,186,0),(32,344,190,24),(83,320,185,0)):
+    for room,width,x,left in ((59,640,297,120),(43,320,186,0),(32,344,190,0),(83,320,185,0)):
         yield (camera(room,width,x,left)[1][2],)
-    require(camera(32,344,190,0)[1][2]==0,"otro borde inicial del callejón")
+    # auditoria_final_camara.py comprueba el origen de carga, distinto de este caso artificial.
+    require(camera(32,344,190,24)[1][2]==24,"otro borde inicial del callejón")
     for first in (1,2):
         got,route=coins(926,first)
         require(got==[(2,0)] and route[0][:2]==(297,106),got)
