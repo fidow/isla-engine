@@ -25,7 +25,7 @@
     },
     "R121": {
       "estado": "I",
-      "nota": "research/fidelidad/comparacion-vga.md"
+      "nota": "research/recorrido_vga.md#carpa-del-circo"
     },
     "R133": {
       "estado": "I"
@@ -223,6 +223,89 @@
     "T-OMC-recargas": {
       "estado": "I",
       "nota": "research/recorrido_vga.md"
+    },
+    "R69": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "R45": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "R65": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "R71": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "R83": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "L19": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "L14": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "L59": {
+      "estado": "I",
+      "nota": "research/fidelidad/ciclos-vga.md#compras-y-cartas"
+    },
+    "L37": {
+      "estado": "I",
+      "nota": "research/fidelidad/ciclos-vga.md#compras-y-cartas"
+    },
+    "R123": {
+      "estado": "I",
+      "nota": "research/fidelidad/ciclos-vga.md#compras-y-cartas"
+    },
+    "R159": {
+      "estado": "I",
+      "nota": "research/fidelidad/ciclos-vga.md#compras-y-cartas"
+    },
+    "R89": {
+      "estado": "I",
+      "nota": "research/fidelidad/ciclos-vga.md#compras-y-cartas"
+    },
+    "R99": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md#r99--catalejo"
+    },
+    "R103": {
+      "estado": "I",
+      "nota": "research/recorrido_vga.md#carpa-del-circo"
+    },
+    "R163": {
+      "estado": "I",
+      "nota": "research/auditoria_pueblo.md#r163"
+    },
+    "R161": {
+      "estado": "C",
+      "original": "research/auditoria_pueblo.py",
+      "motor": "research/auditoria_pueblo.cpp",
+      "medida": "Llegada a (150,128) y seis órdenes en el límite del aire con las dos ranuras activas. La recogida en 6.005 gana antes que el agotamiento.",
+      "regresion": "tests/pueblo.cpp",
+      "nota": "research/auditoria_pueblo.md#r161"
+    },
+    "R101": {
+      "estado": "C",
+      "original": "research/auditoria_imagen_isla.py",
+      "motor": "research/auditoria_imagen_isla.cpp",
+      "medida": "1.878 ciclos con 3.113 estados de ave activa y 671.160 píxeles superpuestos. Control de 59.904 puntos y de la estela.",
+      "regresion": "tests/isla.cpp",
+      "nota": "research/auditoria_isla.md#r101--dos-aves"
+    },
+    "R53": {
+      "estado": "V",
+      "original": "research/reloj_sonidos.py",
+      "motor": "tests/pueblo.cpp",
+      "medida": "Dos objetos de tiendas con 3, 6, 3 y 6 pasos de gesto y sonido, apertura en el 9 y cierre en el 6.",
+      "nota": "research/fidelidad/ciclos-vga.md#inmersión-aves-y-puertas"
     }
   },
   "fallos": {
@@ -298,32 +381,40 @@
         "R161",
         "R163"
       ],
-      "estado": "D",
-      "observacion": "Orden de giros de peces y pausas distinto en la inmersión."
+      "estado": "C",
+      "observacion": "Orden de giros de peces y pausas distinto en la inmersión.",
+      "comparacion": "research/auditoria_pueblo.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D009": {
       "casos": [
         "R161",
         "R163"
       ],
-      "estado": "D",
-      "observacion": "Mirar objetos bajo el agua responde antes del acercamiento."
+      "estado": "C",
+      "observacion": "Mirar objetos bajo el agua responde antes del acercamiento.",
+      "comparacion": "research/auditoria_pueblo.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D010": {
       "casos": [
         "R200",
         "L19"
       ],
-      "estado": "D",
-      "observacion": "El diálogo de la tripulación ofrece el mapa después de quemar el papel 91."
+      "estado": "C",
+      "observacion": "El diálogo de la tripulación ofrece el mapa después de quemar el papel 91.",
+      "comparacion": "research/auditoria_mar.py",
+      "regresion": "tests/sopa.cpp"
     },
     "D011": {
       "casos": [
         "R200",
         "L19"
       ],
-      "estado": "D",
-      "observacion": "LS 204 omite posturas y devuelve el control antes de tiempo."
+      "estado": "C",
+      "observacion": "LS 204 omite posturas y devuelve el control antes de tiempo.",
+      "comparacion": "research/auditoria_mar.py",
+      "regresion": "tests/sopa.cpp"
     },
     "D012": {
       "casos": [
@@ -331,8 +422,10 @@
         "L19",
         "R23"
       ],
-      "estado": "D",
-      "observacion": "LS 205 elige por turnos al tripulante en lugar de sortearlo."
+      "estado": "C",
+      "observacion": "LS 205 elige por turnos al tripulante en lugar de sortearlo.",
+      "comparacion": "research/auditoria_mar.py",
+      "regresion": "tests/sopa.cpp"
     },
     "D013": {
       "casos": [
@@ -431,8 +524,10 @@
         "L14",
         "R69"
       ],
-      "estado": "D",
-      "observacion": "Tras usar seis objetos con la cacerola, se conservan artículos que SC 4, SC 2 y OC 176 descartan."
+      "estado": "C",
+      "observacion": "Tras usar seis objetos con la cacerola, se conservan artículos que SC 4, SC 2 y OC 176 descartan.",
+      "comparacion": "research/auditoria_mar_olla.py",
+      "regresion": "tests/sopa.cpp"
     },
     "D023": {
       "casos": [
@@ -530,8 +625,10 @@
         "R161",
         "R163"
       ],
-      "estado": "D",
-      "observacion": "La proyección de llegada a la sala 42 queda en (150, 128). El motor conserva (150, 130)."
+      "estado": "C",
+      "observacion": "La proyección de llegada a la sala 42 queda en (150, 128). El motor conserva (150, 130).",
+      "comparacion": "research/auditoria_pueblo.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D033": {
       "casos": [
@@ -553,8 +650,10 @@
       "casos": [
         "R101"
       ],
-      "estado": "D",
-      "observacion": "La entrada de dos cuadros del actor del avistamiento muestra píxeles que el original omite cuando la celda excede la línea 255."
+      "estado": "C",
+      "observacion": "La entrada de dos cuadros del actor del avistamiento muestra píxeles que el original omite cuando la celda excede la línea 255.",
+      "comparacion": "research/auditoria_imagen_isla.py",
+      "regresion": "tests/isla.cpp"
     },
     "D036": {
       "casos": [
@@ -611,23 +710,29 @@
         "L51",
         "R121"
       ],
-      "estado": "D",
-      "observacion": "Los hermanos del circo conservan la escala máxima incluso en el fondo de la pista."
+      "estado": "C",
+      "observacion": "Los hermanos del circo conservan la escala máxima incluso en el fondo de la pista.",
+      "comparacion": "research/recorrido_vga_circo.py",
+      "regresion": "tests/ruta_circo.hpp"
     },
     "D043": {
       "casos": [
         "L59"
       ],
-      "estado": "D",
-      "observacion": "Tras una segunda oferta de Stan, el inventario de la copia conserva dos tarjetas 683. Isla solo muestra una."
+      "estado": "C",
+      "observacion": "Tras una segunda oferta de Stan, el inventario de la copia conserva dos tarjetas 683. Isla solo muestra una.",
+      "comparacion": "research/ruta_vga_stan.py",
+      "regresion": "tests/ruta_stan.hpp"
     },
     "D044": {
       "casos": [
         "L14",
         "R69"
       ],
-      "estado": "D",
-      "observacion": "Usar la receta 91 o el marcapágina 92 permite encenderlo. La copia abre la receta o rechaza la orden."
+      "estado": "C",
+      "observacion": "Usar la receta 91 o el marcapágina 92 permite encenderlo. La copia abre la receta o rechaza la orden.",
+      "comparacion": "research/auditoria_mar_vivo.py",
+      "regresion": "tests/sopa.cpp"
     },
     "D045": {
       "casos": [
@@ -686,6 +791,108 @@
       ],
       "estado": "D",
       "observacion": "La orden secundaria de la barca activa el viaje sin examinar su nombre."
+    },
+    "D052": {
+      "casos": [
+        "L48",
+        "R167"
+      ],
+      "estado": "D",
+      "observacion": "El permiso de acceso al poste 598 se concede al cruzar el cable sin haberse subido por ese poste."
+    },
+    "D053": {
+      "casos": [
+        "L48",
+        "R167"
+      ],
+      "estado": "D",
+      "observacion": "El pie al bajar de cada poste conserva la posición sin ajustar al suelo."
+    },
+    "D054": {
+      "casos": [
+        "L48",
+        "R167"
+      ],
+      "estado": "D",
+      "observacion": "Pulsar sobre el fondo con un verbo distinto de Ir a pierde la selección en lugar de conservarla."
+    },
+    "D055": {
+      "casos": [
+        "L70",
+        "R191"
+      ],
+      "estado": "D",
+      "observacion": "El protagonista conversa con Bob en (110,96). Se observa la posición (118,99) en la partida original."
+    },
+    "D056": {
+      "casos": [
+        "L83",
+        "R191"
+      ],
+      "estado": "D",
+      "observacion": "Al regresar tras la entrega de la raíz, el protagonista debe mirar a la izquierda."
+    },
+    "D057": {
+      "casos": [
+        "L134",
+        "L78",
+        "R27"
+      ],
+      "estado": "D",
+      "observacion": "En el regreso, andar hacia la puerta cerrada de la iglesia la abre sin haberlo ordenado."
+    },
+    "D058": {
+      "casos": [
+        "L70",
+        "R191"
+      ],
+      "estado": "D",
+      "observacion": "LS 205 señala la oferta del barco incluso después de preguntar por la cabeza."
+    },
+    "D059": {
+      "casos": [
+        "L61",
+        "R143"
+      ],
+      "estado": "D",
+      "observacion": "El inicio del barranco al seguir al tendero se proyecta en (111,110) durante la carga y conserva Y=125 en Isla."
+    },
+    "D060": {
+      "casos": [
+        "L85",
+        "R143"
+      ],
+      "estado": "D",
+      "observacion": "El objeto 866 realiza otra proyección al cargar el mapa desde el bosque. El destino es (71,86)."
+    },
+    "D061": {
+      "casos": [
+        "L37",
+        "L59",
+        "R123",
+        "R151"
+      ],
+      "estado": "C",
+      "observacion": "Los rótulos de Stan y Meathook y sus zonas de selección no respetaban la primera fila Y=145 y la separación de ocho píxeles.",
+      "comparacion": "research/auditoria_comercio_menus.py",
+      "regresion": "research/auditoria_comercio_menus.cpp"
+    },
+    "D062": {
+      "casos": [
+        "L28",
+        "R59"
+      ],
+      "estado": "D",
+      "observacion": "Antes de entrar a la cocina hay un segundo ajuste de la rampa hasta (592,126) que falta en el recorrido de ida."
+    },
+    "D063": {
+      "casos": [
+        "L14",
+        "R45",
+        "R83"
+      ],
+      "estado": "D",
+      "observacion": "En 42 de las 192 combinaciones de fase del sonido de vapor, la espera acaba tres pasos antes de la única duración del motor."
     }
   },
   "internas": {}

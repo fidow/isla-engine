@@ -26,7 +26,7 @@ LS 207 ordena la acción 8 durante la segunda frase de los hermanos en 0E0C y la
 
 En LS 202 Guybrush se acerca a (327,121), mira a la derecha y dice «ECO». Después de terminar la frase hay cuatro pausas. El segundo «eco» se imprime sin esperar su final, de modo que puede verse durante el regreso al cañón. El guion imprime como actor 255 sin coordenadas explícitas. La rutina de texto del original deja el centro y el borde superior en (160,8). La primera voz en esa misma vista está en (215,41).
 
-En 0ECF LS 207 manda al actor a (318,122), lo gira al frente y espera otros tres ciclos antes de LS 203. Las comprobaciones de esta secuencia están en `tests/pueblo.cpp`.
+En 0ECF LS 207 solicita (318,122). CE06 trunca la proyección sobre la rampa de la caja 1 y el actor se detiene en (317,122) antes del giro al frente. Tras tres ciclos comienza LS 203. Véanse la prueba en [pueblo](../tests/pueblo.cpp) y las [cinco decisiones de la sala 51](recorrido_vga.md#carpa-del-circo).
 
 ## Respuesta del casco
 

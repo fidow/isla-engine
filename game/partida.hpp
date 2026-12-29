@@ -30,6 +30,8 @@ inline std::string saveGame(const Coast& game){
     for(int exit:town.exits)out<<' '<<exit;
     out<<' '<<game.stew.encode()<<' '<<game.supplies.encode();
     if(game.mutiny.flags)out<<':'<<std::bitset<7>(game.mutiny.flags);
+    if(game.location==Location::Deck&&game.mutiny.restState())
+        out<<'~'<<std::bitset<10>(game.mutiny.restState());
     auto& cabin=game.cabin;
     out<<' '<<cabin.drawer<<' '<<cabin.book<<' '<<cabin.bookmark<<' '<<cabin.pen<<' '<<cabin.ink<<' '<<cabin.chest<<' '<<cabin.door;
     game.yard.write(out,game.purse);
@@ -374,6 +376,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(version>=22){
         std::string bits;
         if(!(in>>bits))return {};
+        if(auto pos=bits.find('~');pos!=bits.npos){
+            auto rest=bits.substr(pos+1);
+            if(Location(room)!=Location::Deck||rest.size()!=10||rest.find_first_not_of("01")!=rest.npos)return {};
+            if(!game->mutiny.resumeRest(unsigned(std::bitset<10>(rest).to_ulong())))return {};
+            bits.resize(pos);
+        }
         if(auto pos=bits.find(':');pos!=bits.npos){
             auto topics=bits.substr(pos+1);
             if(!aboard||topics.size()!=7||topics.find_first_not_of("01")!=topics.npos)return {};
@@ -594,6 +602,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(!game->stew.restore(ingredients,onIsland?Location::Deck:Location(room),game->supplies,cabin.ink,v.chicken,game->shop.mintBought))return {};
     if(game->stew.toolDiscarded&&!yard.raided)return {};
     if((game->stew.keptMap&&!game->vendor.owns)||
+       (game->stew.discarded(80)&&!cabin.book)||
+       (game->stew.discarded(81)&&!cabin.pen)||
+       (game->stew.discarded(92)&&!cabin.bookmark)||
+       (game->stew.discarded(175)&&!game->supplies.prize)||
        (game->stew.discarded(721)&&!c.hasShirt(game->barTalk.memory))||
        (game->stew.discarded(729)&&!game->excavation.complete)||
        (game->stew.discarded(683)&&!game->yard.card)||
@@ -733,7 +745,8 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(version<23||in.eof()||in.peek()!='@'||data.compare(size_t(in.tellg()),11,"@MELEEORDER")!=0)return true;
         std::string tag;
         int count;
-        if(!(in>>tag>>count)||tag!="@MELEEORDER"||count<1||count>26)return false;
+        // Hasta 26 referencias distintas y otras cuatro tarjetas de Stan.
+        if(!(in>>tag>>count)||tag!="@MELEEORDER"||count<1||count>30)return false;
         townOrder.resize(count);
         for(auto& id:townOrder)if(!(in>>id))return false;
         in>>std::ws;

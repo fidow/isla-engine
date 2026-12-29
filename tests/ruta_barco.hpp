@@ -76,10 +76,10 @@ static void rutaBarco(Recorrido& r){
         }
     }
     r.check(woke&&!g.crossing.busy()&&!g.stew.seen,"Despertar antes de avistar la isla");
-    r.page(3);r.key('u');r.click(165,174);
-    r.check(g.food.selected==91,"Seleccionar el papel de la receta");
+    r.page(1);r.key('u');r.click(165,156);
+    r.check(g.food.selected==81,"Seleccionar la pluma");
     r.world(192,116);settle();
-    r.check(stock.flame&&g.cabin.page==5,"Prender el papel en el fuego de la cocina");
+    r.check(stock.flame&&g.cabin.page==5,"Prender la pluma en el fuego de la cocina");
     r.key('u');r.click(165,165);
     r.check(g.food.selected==951,"Masa en llamas en la segunda fila");
     r.key('w');
@@ -122,7 +122,7 @@ static void rutaBarco(Recorrido& r){
     auto saved=r.guardar();
     auto copy=r.cargar(saved);
     r.check(copy&&copy->supplies.loaded&&copy->supplies.fuse&&copy->supplies.flame&&
-            copy->supplies.burnt==stock.burnBit(91),"Guardar el cañón preparado");
+            copy->supplies.burnt==stock.burnBit(81),"Guardar el cañón preparado");
     const auto& hiss=lookout::sounds::effect0030;
     const auto& shot=lookout::sounds::effect0029;
     auto ignite=[&](Recorrido& test){

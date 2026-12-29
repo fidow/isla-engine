@@ -134,6 +134,9 @@ struct Screen {
         int y=origin.y+scaledOffset(c.y,phaseY,scale);
         int first=0,end=c.w;
         if(ink<0){
+            // E1C1. El alto original del traje es un byte. Si su suma
+            // con la primera fila desborda, se omite la celda entera.
+            if(y+Byte(c.h)>=256)return;
             // E0F0–E169 recorta columnas fuente. Al entrar en pantalla la
             // primera columna conservada vuelve a usar la fase inicial.
             if(start<=0||start>=width||start-c.w<0||start+c.w>width){

@@ -17,19 +17,36 @@ def medir(g, orden):
     activos = set()
     roles = set()
     marcas = []
+    plano = {}
+    pares = set()
 
     def observar(p):
         if not salas or salas[-1][1] != p.room:
             salas.append((p.frame, p.room))
-        if p.room in (37, 44, 61, 70):
-            for _, _, tipo, guion, _ in p.slots():
+        if p.room in (37, 44, 50, 61, 70):
+            guiones = {}
+            for ranura, _, tipo, guion, _ in p.slots():
                 if tipo == 2 and guion in (49, 60, 61, 118, 200, 201, 202):
                     activos.add((p.room, guion))
+                    guiones[guion] = ranura
+            if p.room == 50:
+                plano.setdefault("entrada", p.frame)
+                if 49 in guiones and 200 in guiones:
+                    pares.add((guiones[200], guiones[49]))
+                    plano.setdefault("ambos", p.frame)
+                    plano["último"] = p.frame
+            if p.room == 37 and "entrada" in plano:
+                plano.setdefault("vuelta", p.frame)
+                if p.control[1] and 49 in guiones:
+                    plano.setdefault("control", p.frame)
 
     def marca(nombre):
         actuales = [i for i in (76, 88, 89) if g.bit(i)]
         if nombre.startswith("antes_"):
             roles.add(len(actuales))
+        if nombre in ("meathook_noticia", "meathook_plan", "meathook_prueba", "meathook_loro"):
+            base = "ruta_" + orden + "_" + nombre
+            g.dump(base).snapshot(base)
         marcas.append([nombre, g.frame, g.room, g.hero, actuales, g.bit(447), g.control])
 
     observar(g)
@@ -42,8 +59,12 @@ def medir(g, orden):
         raise AssertionError((orden, roles, salas))
     if (37, 49) not in activos or (70, 118) not in activos or (44, 61) not in activos:
         raise AssertionError((orden, activos))
+    if len(pares) != 1 or not plano.get("control") or plano["control"] < plano["vuelta"]:
+        raise AssertionError((orden, pares, plano))
+    plano["LS200_SC49"] = pares.pop()
+    print(orden, plano, flush=True)
     return dict(orden=orden, salas=salas, marcas=marcas, guiones=sorted(activos),
-                saldo=g.var(194), inventario=g.inventory, azar=g.rng)
+                plano=plano, saldo=g.var(194), inventario=g.inventory, azar=g.rng)
 
 
 def main():

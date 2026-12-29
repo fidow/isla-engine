@@ -2,6 +2,7 @@
 #include "game/dialogues/taberna.hpp"
 #include "game/dialogues/apellido.hpp"
 #include "game/dialogues/espera.hpp"
+#include "game/dialogues/respuestas.hpp"
 #include "engine/core/script_clock.hpp"
 #include "engine/inventory/actions.hpp"
 #include "game/rooms/isla.hpp"
@@ -11,6 +12,7 @@
 #include "game/cinematics/aire.hpp"
 #include "engine/animation/walk.hpp"
 #include "game/cinematics/paseantes.hpp"
+#include <utility>
 
 namespace lookout::pier {
 // Sala 33, LS 201. Solo se limita el encuadre al volver de la sala 83.
@@ -83,6 +85,8 @@ struct Fall {
     Actor player{guybrush,{100,105},Left,{}};
     int ropeTarget=128;
     bool takingIdol=false;
+    int diveObject=0,sourceObject=0,diveWait=0;
+    Verb diveVerb=Verb::Walk;
     WalkCycle diveWalk;
     void swimTo(Point goal){
         player.path={goal};
@@ -137,9 +141,8 @@ struct Fall {
         }
         checkMusic();
     }
-    void start(const Town& town,bool sword,const Actor& hero,int excuse=0){
+    void start(const Town&,bool sword,const Actor& hero,int excuse=0){
         fishInPants=excuse==4;
-        passers.seed=town.seed;
         armed=sword;phase=Approach;ticks=0;
         player.pos=hero.pos;player.facing=hero.facing;
         approachWalk.reset(player,estate::foyer::broken);
@@ -202,9 +205,12 @@ struct Fall {
         case Throw:
             phase=Farewell;sheriff.pose=0;sheriff.tick=0;say("lucky");break;
         case Farewell:
-            // SC 62, 024A, restablece ambos efectos antes de seguir al actor.
-            reveal={};sheriff.path.clear();sheriff.pose=player.pose=0;
-            fauna.start();phase=Tied;player.pos={150,130};player.facing=Front;player.tick=0;break;
+            sheriff.path.clear();sheriff.pose=player.pose=0;
+            // SC 62 pide Y=130. Al cargar la sala 42 se proyecta en la caja 1.
+            // EN 42 sortea el primer recorrido antes de disolver la pantalla.
+            fauna.start(draw);
+            leaveCloseup(draw);
+            phase=Tied;player.pos={150,128};player.facing=Front;player.tick=0;break;
         case Oath:hasLetter=true;[[fallthrough]];
         case Reunion:phase=Pier;player.path.clear();player.pos={abducted?160:185,121};player.facing=Front;break;
         case Guard:phase=Ask;wait.open(draw);break;
@@ -390,6 +396,16 @@ struct Fall {
         auto obj=sea::scene.find(p);
         return obj&&obj->id==950&&!armed?nullptr:obj;
     }
+    void replyInWater(){
+        int id=std::exchange(diveObject,0);
+        pages.clear();
+        if(id==585&&diveVerb==Verb::Walk)say("tied",true);
+        else if((id==586||id>=944)&&diveVerb==Verb::Look)
+            say(("look"+std::to_string(id)).c_str(),true);
+        else if(id>=944)refusal(pages,"reach");
+        else refusal(pages,diveVerb);
+        if(!pages.empty())passers.playerSpoke();
+    }
     void click(Point p,bool secondary,Actions& actions){
         if(phase==Drowned){
             if(!Air::panel(ticks))return;
@@ -398,7 +414,7 @@ struct Fall {
             choiceTicks=pressed<0?0:ScriptClock::delay(60);
             return;
         }
-        if(!pages.empty()){pages.advance();checkMusic();return;}
+        if(phase!=Tied&&!pages.empty()){pages.advance();checkMusic();return;}
         if(phase==Pier){
             if(p.y>143)return;
             if(p.x<16||p.x>=304){phase=Exit;exitX=p.x<16?308:566;player.path={{p.x<16?-25:345,121}};}
@@ -407,7 +423,7 @@ struct Fall {
         }
         if(phase!=Tied)return;
         int button=Actions::hit(p);
-        if(button>=0){actions.selected=verbs[button].verb;return;}
+        if(button>=0){sourceObject=0;actions.selected=verbs[button].verb;return;}
         if(p.y>=144)return;
         auto obj=hit(p);
         auto verb=actions.selected;
@@ -415,29 +431,51 @@ struct Fall {
         // su punto de acceso se proyecta en la única franja transitable.
         if(obj)ropeTarget=std::clamp(obj->approach.x,74,184);
         else if(verb==Verb::Walk)ropeTarget=p.x;
-        actions.selected=Verb::Walk;
-        takingIdol=false;
-        if(obj){
-            if(secondary)verb=obj->id==586?Verb::Take:Verb::Look;
-            if(obj->id==586&&verb==Verb::Take){
-                // SC 2 espera al actor antes de ejecutar OC 586. El clic aún se puede cancelar.
-                swimTo({137,128});takingIdol=true;return;
-            }
-            if(obj->id==585){say("tied",true);return;}
-            if(verb==Verb::Look){say(("look"+std::to_string(obj->id)).c_str(),true);return;}
-            p=obj->approach;
+        if(secondary&&obj){sourceObject=0;verb=obj->id==586?Verb::Take:obj->id==585?Verb::Walk:Verb::Look;}
+        if(!obj&&verb!=Verb::Walk)return;
+        // SC 8. Solo el ídolo tiene la clase 130 («con»).
+        if(obj&&!sourceObject&&(verb==Verb::Give||(verb==Verb::Use&&obj->id==586))){
+            sourceObject=obj->id;
+            return;
         }
-        swimTo({std::clamp(p.x,74,184),128});
+        if(sourceObject&&obj&&obj->id==sourceObject)return;
+        actions.selected=Verb::Walk;
+        if(sourceObject){
+            for(const auto& item:sea::scene.objects)if(item.id==sourceObject)obj=&item;
+            sourceObject=0;
+        }
+        diveVerb=verb;
+        diveObject=obj?obj->id:0;
+        takingIdol=diveObject==586&&verb==Verb::Take;
+        Point goal{obj?std::clamp(obj->approach.x,74,184):std::clamp(p.x,74,184),128};
+        // SC 2, 026B. Usar dos objetos sin dueño termina sin desplazamiento.
+        if(diveObject==586&&verb==Verb::Use)goal=player.pos;
+        diveWait=0;
+        if(goal==player.pos){
+            player.path.clear();
+            if(diveObject)diveWait=ScriptClock::cycles(1);
+        }else swimTo(goal);
     }
     void step(tavern::Memory& memory,ScriptRandom& random){
-        if(underwater()){fauna.step();passers.step();}
+        if(underwater()){
+            fauna.step(random);
+            // LS 203 puede cancelar LS 209 en su último ciclo o decidir
+            // la vuelta de LS 210 antes del primer paso de los paseantes.
+            if(phase==Tied&&takingIdol&&diveWait==1)passers.interrupt();
+            else passers.step(random,!pages.empty());
+            if(!passers.words.empty())pages.clear();
+        }
         if(choiceTicks&&!--choiceTicks)lastChoice=0;
         // LS 203 espera la llegada y la última frase antes de contar las pausas.
         if(phase==Ladder&&!pages.empty())ticks=0;
         else ++ticks;
         if(phase==Approach){approachSheriff(random);return;}
         if(phase==Excuse||phase==Ask)wait.step(random);
-        if(underwater())diveWalk.stepScaled(player,[]{return 255;},true,{4,2},[]{return 0;});
+        if(underwater()){
+            // LS 205 detiene al actor antes de B81C durante el último ciclo.
+            if(phase!=Tied||air+1<Air::expired)
+                diveWalk.stepScaled(player,[]{return 255;},true,{4,2},[]{return 0;});
+        }
         else if(phase>=Reunion&&phase<=Oath)walkPlayer.step(player);
         else player.step(phase>=Emerge?8:4,2);
         if(phase==Farewell)walkGuard.step(sheriff);
@@ -447,15 +485,21 @@ struct Fall {
         pages.step();
         checkMusic();
         if(phase==Tied){
-            if(takingIdol&&player.path.empty()){
-                // LS 203, 0002–001F. Ahora se detienen el aire, la visita y la cuerda.
-                takingIdol=false;
-                passers.interrupt();
-                phase=Lift;ticks=player.tick=0;player.facing=Front;return;
+            // La marcha sigue a las ranuras. SC 2 reanuda WaitForActor
+            // en el turno siguiente, aún antes de que venza LS 205.
+            if(diveObject&&player.path.empty()){
+                if(!diveWait)diveWait=ScriptClock::cycles(1);
+                else if(!--diveWait){
+                    if(takingIdol){
+                        takingIdol=false;diveObject=0;
+                        phase=Lift;ticks=player.tick=0;player.facing=Front;return;
+                    }
+                    replyInWater();
+                }
             }
             ++air;
             if(air==Air::warning)say("air",true);
-            if(air>=Air::expired){pages.clear();phase=Drowned;takingIdol=false;player.path.clear();ticks=0;}
+            if(air>=Air::expired){pages.clear();phase=Drowned;takingIdol=false;diveObject=sourceObject=0;player.path.clear();ticks=0;}
             return;
         }
         if(phase==Reunion){reunionStep(random);return;}
@@ -571,7 +615,15 @@ struct Fall {
             if(idolRemoved())screen.tile(sea::cover586,{120,112},0);
             if(swordRemoved())screen.tile(sea::cover950,{256,96},0);
             drawWater(screen,ego);
-            if(phase==Tied)actions.draw(screen,hit(actions.cursor));
+            if(phase==Tied){
+                auto panel=actions;
+                if(sourceObject){
+                    for(const auto& obj:sea::scene.objects)if(obj.id==sourceObject)panel.firstItem=obj.name;
+                    panel.sourceObject=sourceObject;
+                    panel.link=actions.selected==Verb::Give?U"a":U"con";
+                }
+                panel.draw(screen,hit(actions.cursor));
+            }
             if(phase==Drowned&&Air::panel(ticks)){
                 int hover=lastHit(actions.cursor);
                 for(int i=0;i<6;++i)

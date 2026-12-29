@@ -23,6 +23,13 @@ def objeto(g, numero):
 def pueblo(g):
     sala(g, 85)
     g.click(67, 126, after=1095)
+    if g.room == 49:
+        if __package__:
+            from .ruta_vga_pueblo import _viajar
+        else:
+            from ruta_vga_pueblo import _viajar
+        _viajar(g, 67, 126, 33)
+        g.step(820)
     sala(g, 33)
 
 
@@ -85,13 +92,27 @@ def ayuda(g, marca):
     g.world(671, 107, True, after=545)
     if g.room == 34:
         g.world(671, 107, after=351)
+    if g.room == 34:
+        if not (g.b(0x456A + 446) >> 4):
+            g.key('o', after=25).world(671, 107, hold=12, after=500)
+        g.world(671, 107, hold=12, after=502)
     sala(g, 30)
-    g.click(60, 174)
-    g.click(289, 107, after=865)
+    if g.actor(11)['room'] != 30:
+        g.click(268, 117, True, after=2390)
+    else:
+        g.click(60, 174)
+        g.click(289, 107, after=865)
+    g.wait(lambda: g.actor(11)['room'] == 30 and g.control[1] and g.bit(388), 3200, 5)
     g.click(72, 156, after=2565)
+    if 409 not in g.inventory:
+        raise AssertionError(('Comprar las mentas', g.status()))
     marca('menta')
     g.click(32, 164, after=715)
     g.click(69, 102, after=584)
+    if g.room == 30:
+        if not (g.b(0x456A + 401) >> 4):
+            g.click(75, 109, True, after=290)
+        g.click(75, 109, after=490)
     carcel(g)
     g.click(60, 182)
     objeto(g, 409)

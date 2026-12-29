@@ -156,7 +156,8 @@ static int traceVillageClock(){
     }
     pier::Fall water;
     water.player.pos={150,128};
-    water.passers.enter();
+    isla::ScriptRandom costumes;
+    water.passers.enter(costumes);
     for(int a:{70,80,120})for(int b:{70,80,120})for(int shoal:{0,80})
     for(bool walkers:{false,true})for(bool tied:{false,true}){
         water.fauna.fish[0].pos.y=a;

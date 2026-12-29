@@ -148,7 +148,7 @@ struct Show {
     // cacerola desde el inventario lleva a la misma demostración.
     int recipient=3,shownItem=-1;
     int brotherAt(Point world)const{
-        // LS 200, actorFromPos. En la carpa ambos están a escala completa.
+        // LS 200, actorFromPos. Durante la entrega ambos están en Y=138, a escala completa.
         // Las capas marcan franjas de ocho píxeles y comparten los límites verticales.
         auto hit=[&](const Actor& actor){
             Point offset{};
@@ -217,7 +217,8 @@ struct Show {
         if(phase==Phase::Follow&&!lines.empty()&&lines.current().pose==4&&hero.pose!=8){
             hero.pose=8;hero.tick=0;
         }
-        if(phase==Phase::Interrupt){
+        // LS 207 (01FD) arranca LS 205 antes de habilitar el menú.
+        if(phase==Phase::Interrupt||(phase==Phase::Enter&&lines.empty()&&hero.path.empty())){
             argument.step();
             if(argument.empty()){
                 // LS 205. Cada grupo termina con la misma réplica. El cuarto sólo la repite.
@@ -386,6 +387,11 @@ struct Show {
         }else frame.pose=id==3?3:8;
         return frame;
     }
+    static int brotherScale(const Actor& actor){
+        // El traje 27 sigue la escala de la pista también en los saltos de LS 208.
+        const auto& area=walkmap.areas.at(nearest(walkmap,actor.pos).area);
+        return scene.actorScale(area,actor.pos.y);
+    }
     static Actor helmetFrame(const Actor& hero){
         auto gesture=hero;
         gesture.tick=5*std::min(4,hero.tick/cycle);
@@ -402,13 +408,13 @@ struct Show {
         auto left=brotherFrame(3,line);
         auto right=brotherFrame(4,line);
         bool alfredoInFront=phase==Phase::WalkAcross&&alfredo.pos.y>hero.pos.y;
-        if(!alfredoInFront)left.render(screen,0,255,false);
+        if(!alfredoInFront)left.render(screen,0,brotherScale(left),false);
         auto colors=std::array<Color,256>{};
         std::copy_n(scene.colors,256,colors.begin());
         colors[brothersSheet.colors[5]]=scene.colors[2];
         colors[brothersSheet.colors[13]]=scene.colors[10];
         screen.palette=colors.data();
-        right.render(screen,0,255,false);
+        right.render(screen,0,brotherScale(right),false);
         screen.palette=scene.colors;
         if(phase>=Phase::Flight&&phase<=Phase::Farewell)
             airborne.render(screen,0,255,false);
@@ -424,7 +430,7 @@ struct Show {
             auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
             hero.render(screen,0,scene.actorScale(area,hero.pos.y),area.depth,who==1);
         }
-        if(alfredoInFront)left.render(screen,0,255,false);
+        if(alfredoInFront)left.render(screen,0,brotherScale(left),false);
         // LS 202 imprime la respuesta del eco con el narrador 255.
         if(!echo.empty())screen.fixedSpeech(echo.current().text,160,8,15);
         if(who){

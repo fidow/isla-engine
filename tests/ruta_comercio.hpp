@@ -337,6 +337,17 @@ static void checkStanObjects(){
         CHECK(yard.cards()==count);
     }
     depart("tooMany","thanks");CHECK(yard.cards()==5);
+    {
+        game->townList=true;
+        game->townScroll=999;
+        CHECK(game->restoreTownOrder({683,800,683,683,683,683}));
+        CHECK(!game->restoreTownOrder({683,800,683,683,683,683,683}));
+        auto items=game->inventorySlots();
+        CHECK(items.size()==6&&items[1].id==800&&
+              std::count_if(items.begin(),items.end(),[](auto& e){return e.id==683;})==5);
+        game->townList=false;
+        game->townScroll=0;
+    }
     // El objeto 683 reenvía Usar al segundo objeto. OC 329 quema todas
     // las copias a la vez. Volver a Stan no vuelve a entregar la brújula.
     game->location=Location::Bar;
@@ -364,6 +375,28 @@ static void checkStanObjects(){
     for(bool ship:{false,true}){
         auto visit=debug::create(debug::destinations[ship?debug::Cabin:debug::GuideStart]);
         CHECK(visit&&visit->yard.compass&&visit->yard.card);
+        {
+            auto copy=loadGame(saveGame(*visit));
+            CHECK(copy);
+            copy->yard.copies=2;
+            CHECK(copy->restoreTownOrder({683,800,683}));
+            if(ship)copy->cargoList=true;
+            else{copy->islandList=true;copy->landedBag=true;}
+            copy=loadGame(saveGame(*copy));
+            CHECK(copy&&copy->yard.cards()==2);
+            std::vector<int> bag;
+            for(int offset=0;offset<80;++offset){
+                if(ship)copy->cargoScroll=offset;
+                else copy->islandScroll=offset;
+                auto items=copy->inventorySlots();
+                if(items.empty())break;
+                if(!offset)for(auto& i:items)bag.push_back(i.id);
+                else if(items.back().id!=bag.back())bag.push_back(items.back().id);
+            }
+            auto card=std::find(bag.begin(),bag.end(),683);
+            CHECK(std::count(bag.begin(),bag.end(),683)==2&&bag.end()-card>=3&&
+                  card[1]==800&&card[2]==683);
+        }
         auto& run=*visit;
         auto& text=ship?run.talk.pages:run.landing.text;
         auto check=[&](const auto& pages){

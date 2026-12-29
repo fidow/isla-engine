@@ -91,10 +91,18 @@ static void rutaStan(Recorrido& r){
     r.check(g.location==L::Island&&yard.trade.quote()==7200,"Salir del astillero para rebajar el precio");
     auto saved=r.cargar(r.guardar());
     r.check(saved&&saved->yard.trade.lastOffer()==4000&&saved->shop.hasCredit(),"Conservar la primera oferta");
+    std::ostringstream antes;
+    saved->writeTownOrder(antes);
+    r.check(saved->yard.cards()==2&&antes.str().ends_with(" 683 800 411 683"),
+            "Conservar las dos tarjetas, la brújula y el pagaré tras cargar");
     r.melee(204,142);r.run(180);
     stan.choose("makeOffer");stan.choose("five");stan.choose("makeOffer");stan.choose("repeatFive");stan.settle();
     r.check(yard.bought()&&g.shop.redeemed&&!g.shop.hasCredit()&&g.purse.balance==coins&&yard.compass,
             "Comprar el Sea Monkey a crédito");
+    std::ostringstream después;
+    g.writeTownOrder(después);
+    r.check(yard.cards()==2&&después.str().ends_with(" 683 800 683"),
+            "Retirar solo el pagaré al comprar el barco");
     for(int i=0;i<6&&g.location==L::Shipyard;++i){
         r.click(12,121);r.run(320);
     }

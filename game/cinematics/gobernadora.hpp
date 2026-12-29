@@ -31,9 +31,10 @@ struct Meeting {
     using enum Speaker;
     Phase phase=Idle;
     int excuse=-1,round=0,blink=0;
-    // LS 200 al terminar el parpadeo deja a SC 116 la consulta del ciclo siguiente.
+    // En la conversación completa LS 200 ocupa la ranura 1 y SC 116 la 3.
+    // Los siete parpadeos acaban antes de la consulta del padre en ese ciclo.
     using Clock=isla::ScriptClock;
-    static constexpr int blinkDuration=Clock::cycles(4)+Clock::delay(30)+Clock::cycles(1);
+    static constexpr int blinkDuration=Clock::cycles(4)+Clock::delay(30);
     enum class AfterLine { None, Blink, Smile, Relax };
     AfterLine after=AfterLine::None;
     int pause=0;

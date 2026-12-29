@@ -66,7 +66,7 @@ La tabla pertenece a la primera medición interna, sobre la base 1.3.3 con la in
 | OCM | 272278 | 273 | 268303 | 227 |
 | OMC | 272218 | 273 | 268243 | 227 |
 
-En la revisión de las [24 grabaciones de Isla](recorrido_vga.json) los ciclos y ubicaciones se conservaron con y sin recargas. Se registraron 6 564 940 pasos, 6084 marcas de ubicación, 57 112 entradas, 126 032 eventos y 143 072 dibujos. Cada partida con recargas sustituye el estado tras completar la tripulación y al comenzar los tramos de cuevas y final. Las restantes cargas son controles sobre copias.
+La [matriz de 24 grabaciones de Isla](recorrido_vga.json) corresponde al motor con los menús de esgrima corregidos, antes del ajuste de la carpa. Los ciclos y ubicaciones se conservaron con y sin recargas. Las huellas identifican esa revisión y cambian si se corrige un dibujo o estado. Se registraron 6 564 940 pasos, 6084 marcas de ubicación, 57 112 entradas, 126 032 eventos y 143 072 dibujos. Cada partida con recargas sustituye el estado tras completar la tripulación y al comenzar los tramos de cuevas y final. Las restantes cargas son controles sobre copias.
 
 Las rutas leen destinos de los objetos, movimientos de viajeros, diálogos y respuestas aprendidas para decidir qué pulsar. También consultan en copias las alternativas de navegación y el resultado del cañón. Los ensayos descartados sobre copias quedan fuera de la traza principal. Ninguna de las dos partidas principales usa `skip()` ni inyecta valores de azar. Hay clics que adelantan texto y esperas largas para las escenas. Un paso de Isla y un fotograma de la copia local miden cosas distintas. Para contrastar hay que sincronizar por menú, sala y estado observable.
 
@@ -88,11 +88,44 @@ python -B -X utf8 research/recorrido_vga_duelos.py --motor build/registro/pueblo
 | Respuesta en carretera | 49 | 76 | 8 | 40 |
 | Respuesta ante Carla | 44 | 76 | 16 | 56 |
 
-En el original se registran los cambios de Var[193], los desplazamientos independientes 237/238, la lista desde 309 y la frase emitida en 239/240. En [pueblo.cpp](../tests/pueblo.cpp), `--menus-duelo` reconstruye las listas observadas y usa la entrada pública de Isla. La equivalencia de verbos de Isla se infiere del desplazamiento realizado o de la fila realmente elegida.
+En el original se registran los cambios de Var[193], los desplazamientos independientes 237/238, la lista desde 309 y la frase emitida en 239/240. En [pueblo.cpp](../tests/pueblo.cpp), `--menus-duelo` reproduce las listas de la tabla y usa la entrada pública de Isla. La sonda pasa `--listas` para alimentar al test solo con los identificadores de frase alcanzados en esa sesión. Se verifican con independencia el desplazamiento, la entrada y el resultado. En Isla el código de verbo se infiere del desplazamiento realizado o de la fila realmente elegida.
 
 - **Corregido**. Q y A emiten los verbos 109 y 110 al subir o bajar. Las teclas 7 y 8 dejan el menú intacto. Los límites bloquean el desplazamiento sin emitir verbo.
 - **Corregido**. Las flechas ocupan x de 0 a 15 e y de 145 a 168 o de 172 a 195. La primera fila comienza en (16,145), la sexta termina en y=192. Las frases reciben los verbos 120 a 125. El espacio exterior queda inactivo.
 - **Coincide**. Las 152 entradas de los cuatro casos dan el mismo desplazamiento, verbo y frase seleccionada. Se comparan además las huellas de los 17 920 píxeles por panel en diez posiciones, con seis bits por componente del DAC. El cursor se aparta de la zona medida.
 - **Límite de la comparación RGB**. Antes de la presentación, Isla conserva los niveles 171 para el verde del texto y el azul de las flechas donde la captura de la copia local devuelve 170. Se registra por separado la huella RGB de ocho bits. El resto de la escena, los tiempos de redibujado y el audio quedan fuera de esta prueba.
 
-La [evidencia de la comparación](recorrido_vga_duelos.json) incluye las 152 entradas. La salida local proporciona `build/menus-vga/menus.json` y los PNG. En los resultados cada panel se expresa como desplazamiento, huella de seis bits, píxeles de texto, píxeles de flechas y huella RGB anterior a la presentación. Las parejas de `verbs` de cada entrada dan el fotograma relativo y el código visto en el original. Los controles de la copia local usan teclado y ratón. Restaurar estas instantáneas de la máquina para comparar entradas no acredita las funciones de guardado y carga del juego.
+La [evidencia de la comparación](recorrido_vga_duelos.json) incluye esas 152 entradas. La lista aprendida depende de los encuentros y del tiempo transcurrido. En una segunda partida desde el arranque se obtuvieron 6, 8, 8 y 15 opciones, con 148 entradas coincidentes y los diez paneles coincidentes a seis bits.
+La salida local proporciona `build/menus-vga/menus.json` y los PNG. En los resultados cada panel se expresa como desplazamiento, huella de seis bits, píxeles de texto, píxeles de flechas y huella RGB anterior a la presentación. Las parejas de `verbs` de cada entrada dan el fotograma relativo y el código visto en el original. Los controles de la copia local usan teclado y ratón. Restaurar estas instantáneas de la máquina para comparar entradas no acredita las funciones de guardado y carga del juego.
+
+## Carpa del circo
+
+Se cotejaron las cinco decisiones de la sala 51 de [la ruta de inicio](ruta_vga_inicio.py) con las entradas correspondientes del recorrido de Herman. La [tabla de medidas](recorrido_vga_circo.csv) registra cuadro de la copia local, paso de Isla, cámara, héroe, inventario y píxeles distintos. Las capturas internas de Isla excluyen el cursor. La comparación conserva ese puntero en la imagen original. El tiempo acumulado incluye esperas de las dos rutas.
+
+- **Corregido**. En la primera interrupción Guybrush conserva la orientación 0 al llegar a (243,135). Mira a los hermanos hasta que LS 207 pide el giro al frente. Al aparecer las opciones ya se ha iniciado la discusión de LS 205.
+- **Corregido**. Los actores 3 y 4 usan la tabla de escala 0 de la sala. La copia local registra 32768 en DS:38C2 + 2 × actor, con cajas 4 y 3. La escala calculada para Y=110, 138 y 115 es 138, 255 y 167 respectivamente. La entrega de la cacerola ocurre en la parte delantera, a escala completa.
+- **Corregido**. LS 207, en 0ECF, solicita (318,122). La proyección entera de CE06 sobre el tramo desde (396,119) hasta (308,122) lo deja en (317,122). Se observó directamente esa posición al terminar el paseo, al cambiar al traje 40 y al recuperar el control. El actor 11, que representa la caída, está en (170,105).
+- **Coincide**. En las cinco decisiones coinciden la sala, ambas coordenadas, la cámara, la orientación y el orden del inventario. Los [controles de pueblo](../tests/pueblo.cpp) verifican la escala y el momento del giro. Los [dos recorridos](../tests/ruta_circo.hpp) cubren la primera frase, orientación y posición al terminar.
+
+```powershell
+python -B -X utf8 research/captura_vga.py --salida build/registro/inicio --estados
+@('opcion1 51 1 2','opcion2 51 1 1','opcion3 51 2 2','opcion4 51 1 g','caida 51 3 2') | Set-Content -Encoding ascii build/registro/circo.txt
+python -B -X utf8 research/comparar_vga.py build/registro/inicio build/recorrido-vga/herman-COM-continua.jsonl build/registro/tomas build/registro/contraste --marcas build/registro/circo.txt --solo-csv --extraer build/registro/traza.exe
+```
+
+La [segunda medición](recorrido_vga_circo.json) repite desde `circo.estado` las acciones de la copia local. La [sonda](recorrido_vga_circo.py) toma el primer cuadro con control y panel inferior idéntico al de su propia captura, sin consultar la imagen de Isla para elegirlo. Además, exige reproducir las cinco capturas archivadas completas, incluidos los ocho bits y el puntero. Las diferencias entre motores se cuentan a seis bits por componente. Las zonas de los actores y del puntero son rectángulos de diagnóstico.
+
+| Marca | Cuadro con panel completo | Píxeles distintos en escena y panel | Cuadro archivado | Píxeles distintos en escena y panel |
+| --- | ---: | ---: | ---: | ---: |
+| Opción 1 | 61 156 | 0 y 0 | 61 176 | 128 y 0 |
+| Opción 2 | 64 351 | 110 y 0 | 64 374 | 24 y 0 |
+| Opción 3 | 64 854 | 82 y 0 | 64 881 | 24 y 0 |
+| Opción 4 | 66 020 | 62 y 640 | 66 045 | 24 y 640 |
+| Caída | 68 825 | 0 y 0 | 68 861 | 24 y 0 |
+
+- **Coincide**. Los 64 000 píxeles de la primera pregunta y de la caída coinciden en el primer cuadro con el panel completo. Veinte cuadros después de la primera pregunta han cambiado 82 píxeles de antorcha, 22 en Alfredo y 24 en la zona del puntero. En las otras capturas archivadas las diferencias de escena se limitan a esos 24 píxeles del puntero.
+- **Limitación**. Las opciones 2 a 4 conservan diferencias de fase de la antorcha en el primer cuadro. En la segunda hay también 42 píxeles distintos alrededor de la cabeza del protagonista. El panel del inventario de la cuarta aún difería en 640 píxeles en esta medición, anterior al ajuste global de interfaz. Las duraciones acumuladas y el historial de sorteos son distintos entre los dos recorridos.
+
+```powershell
+python -B -X utf8 research/recorrido_vga_circo.py build/registro/inicio build/registro/contraste/medidas.csv build/registro/tomas build/registro/primeros.json
+```

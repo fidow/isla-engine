@@ -15,13 +15,15 @@ struct Stew {
     static constexpr const char* reactions[]={"drop",nullptr,nullptr,"taste","enough","mint","discard","cinnamonSoup"};
     std::bitset<8> added;
     bool portion=false,seen=false,stirred=false,toolDiscarded=false;
+    // SC 2, 0382. El actor llega antes de que OC 176 cambie el propietario.
+    int reach=0;
     bool quietReturn=false; // OC 184 ya cortó el tema y aún no hemos subido a cubierta.
     // OC 176, 0442. Estos objetos se pierden sin contar como ingredientes.
-    static constexpr int optionalItems[]={721,729,683,670};
+    static constexpr int optionalItems[]={721,729,683,670,80,81,91,92,175,940};
     unsigned discardedItems=0;
     bool keptMap=false;
     static constexpr unsigned discardBit(int id){
-        for(int i=0;i<4;++i)if(optionalItems[i]==id)return 1u<<i;
+        for(unsigned i=0;i<std::size(optionalItems);++i)if(optionalItems[i]==id)return 1u<<i;
         return 0;
     }
     bool discarded(int id)const{return (discardedItems&discardBit(id))!=0;}
@@ -58,11 +60,20 @@ struct Stew {
         portion=true;
         return added[Barrel]?"moreBarrel":"firstBarrel";
     }
-    unsigned encode()const{return unsigned(added.to_ulong())+256*portion+512*seen+1024*stirred+2048*toolDiscarded+4096*keptMap+(discardedItems<<13)+(unsigned(quietReturn)<<17);}
+    // Los descartes antiguos ocupan 13–16 y la vuelta a la cocina el 17.
+    // Solo se activa la extensión al perder uno de los otros seis objetos.
+    static constexpr unsigned extended=1u<<24;
+    unsigned encode()const{
+        unsigned extra=discardedItems>>4;
+        return unsigned(added.to_ulong())+256*portion+512*seen+1024*stirred+2048*toolDiscarded+
+            4096*keptMap+((discardedItems&15)<<13)+(unsigned(quietReturn)<<17)+
+            (extra?extended|(extra<<18):0);
+    }
     bool restore(unsigned value,Location room,const Supplies& stock,bool ink,bool chicken,bool mint){
-        if(value>262143)return false;
+        unsigned extra=(value>>18)&63;
+        if(value>=2*extended||bool(value&extended)!=bool(extra))return false;
         keptMap=value&4096;
-        discardedItems=(value>>13)&15;
+        discardedItems=((value>>13)&15)|(extra<<4);
         quietReturn=value&(1u<<17);
         for(int id:optionalItems)if(discarded(id)&&(stock.burnt&stock.burnBit(id)))return false;
         added=value&255;portion=value&256;seen=value&512;stirred=value&1024;toolDiscarded=value&2048;
@@ -77,14 +88,11 @@ struct Stew {
     }
 };
 
-inline void restingCrew(Screen& screen,int time){
-    auto relax=[&](const Costume& costume,Point pos,int offset){
-        int tick=(time+offset)%240;
-        Actor{costume,pos,Front,{},tick,tick<30?6:3}.render(screen,0,255,false);
-    };
-    relax(departure::hammock,{155,120},0);
-    relax(departure::resting,{199,119},80);
-    relax(departure::sun,{231,118},160);
+inline void restingCrew(Screen& screen){
+    // LS 206 abre una escena de modo 1 y congela la demora de LS 205.
+    Actor{hammock,{155,120},Front}.render(screen,0,255,0);
+    Actor{resting,{199,119},Front}.render(screen,0,255,0);
+    Actor{sun,{231,118},Front}.render(screen,0,255,0);
 }
 
 // SC 105, LS 201 y 202. El clic despierta al personaje incluso si se omite la narración.
@@ -93,7 +101,8 @@ struct PassageScene {
     using Clock=isla::ScriptClock;
     static constexpr int cycle=Clock::cycles(1);
     // SC 105 consulta el efecto 28 una vez por ciclo. En AD termina
-    // en la actualización 358 y la primera consulta posterior es la 31.
+    // en la actualización 358. Según la fase, el guion lo detecta en
+    // el ciclo 30 o 31. A 30 Hz el 31 ya supera las 133429 muestras.
     static constexpr int startMusic=Clock::cycles(31)+Clock::delay(30);
     static constexpr int startDizzy=startMusic+Clock::delay(120);
     // SC 147 llena la paleta con un color y SC 105 cambia después la entrada cero.
@@ -241,7 +250,7 @@ struct PassageScene {
             return;
         }
         if(!deckView)supplies.draw(s,Location::Galley,tick);
-        else restingCrew(s,tick);
+        else restingCrew(s);
         int zone=deckView||stage==Vapour?motion.area(hero,current):nearest(current.map,hero.pos).area;
         const auto& area=current.map.areas.at(zone);
         if(stage==Sleeping||(stage==Rising&&tick<riseSteps)){

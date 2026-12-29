@@ -891,6 +891,27 @@ static void checkSeaBirds(){
     }
 }
 static void checkVultures(){
+    // Entrada de SC 38. La primera celda mide 62 filas y empieza en
+    // pos.y - 36. E1C1 acepta 193 + 62, pero rechaza 194 + 62.
+    {
+        std::array<isla::Color,256> palette{};
+        Screen screen(palette.data(),{},font);
+        screen.mask.height=200;
+        departure::Vultures entry;
+        entry.stage=1;
+        entry.enter({160,100});
+        auto coverage=[&](int origin){
+            entry.birds[0].pos.y=origin;
+            screen.pixels.fill(1);
+            departure::drawVultures(screen,entry);
+            return std::count(screen.pixels.begin(),screen.pixels.end(),0);
+        };
+        CHECK(coverage(234)==0);
+        CHECK(coverage(230)==0);
+        CHECK(coverage(229)==31);
+        for(int i=0;i<3;++i)entry.step({160,100},true);
+        CHECK(coverage(228)==30);
+    }
     departure::Vultures flock;
     const Point hero{160,100};
     const auto& a=flock.birds[0];

@@ -23,6 +23,8 @@ static void rutaCirco(Recorrido& r){
         r.check(false,"Esperar la siguiente decisión en el circo");
     };
     menu(Phase::Interrupt);
+    r.check(!show.argument.empty()&&show.argument.current().cue==int(lookout::circus::Cue::argument1),
+            "Iniciar la discusión al abrir el menú de la carpa");
     r.check(g.hero.pos==isla::Point{243,135}&&g.hero.facing==isla::Left,"Mirar a los hermanos al interrumpirlos");
     r.key('2');
     menu(Phase::Offer);r.key('1');

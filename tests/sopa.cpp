@@ -186,18 +186,88 @@ static int checkArrival(bool trace=false){
     int replies=0;
     for(int i=0;i<128;++i){
         auto before=random;
-        crew.talk(true,pages);
+        crew.talk(true,pages,random);
         CHECK(crew.scene==Mutiny::Repeat&&pages.current().text==lines.at("crewNoHelp").front());
         g.step();CHECK(random==before);
         g.click({90,38});g.step();
-        CHECK(!crew.staging()&&!(random==before));
+        CHECK(crew.staging()==!pages.empty()&&!(random==before));
         if(trace)std::cout<<random.first<<" "<<random.second<<" "<<!pages.empty()<<"\n";
         if(pages.empty())continue;
         ++replies;
         CHECK(pages.current().text==lines.at("crewTrue").front()&&pages.current().pose==8);
+        CHECK(crew.hidesPanel()&&crew.pose(8)==9);
         g.click({90,38});
+        g.step();
+        CHECK(!crew.staging());
     }
     CHECK(replies>0&&replies<128);
+    return 0;
+}
+// auditoria_mar.py contrasta el estado que producen los clics con LS 204.
+static int checkCrewQuestions(){
+    auto visit=debug::create(debug::destinations[debug::Recipe]);
+    CHECK(visit);
+    auto& g=*visit;
+    g.location=Location::Deck;
+    g.hero.pos=Mutiny::feet(1);g.screen.camera=0;
+    auto& crew=g.mutiny;
+    auto& pages=g.talk.pages;
+    auto ask=[&]{
+        g.draw();g.click({218,118},true);
+        for(int i=0;i<200&&!crew.choosing&&!crew.staging();++i)g.step();
+        return crew.choosing;
+    };
+    auto line=[&](const char* key,int actor){
+        return !pages.empty()&&pages.current().text==lines.at(key).front()&&pages.current().pose==actor;
+    };
+    auto original=saveGame(g);
+    CHECK(!original.empty()&&original.find('~')==original.npos);
+    CHECK(ask());
+    auto clock=crew.restTick;
+    g.click({319,161}); // Fuera del rótulo, a la misma altura.
+    CHECK(crew.choosing&&pages.empty());
+    g.click({4,161});
+    CHECK(line("crewMap",0));
+    for(int t=0;t<534;++t){
+        CHECK(crew.hidesPanel()&&saveGame(g).empty()&&crew.restTick==clock);
+        CHECK(bool(crew.flags&Mutiny::Map)==(t>=105));
+        if(t==99||t==104||t==296||t==428||t==510)CHECK(pages.empty());
+        if(t==108)CHECK(crew.pose(8)==11);
+        if(t==144)CHECK(crew.pose(8)==10);
+        if(t==192)CHECK(crew.pose(4)==11&&crew.pose(5)==11);
+        if(t==297)CHECK(line("crewSo",8));
+        if(t==429)CHECK(line("crewSoToo",4));
+        if(t==468)CHECK(!pages.empty()&&pages.current().text==lines.at("crewSoToo")[1]);
+        g.step();
+    }
+    CHECK(!crew.staging()&&pages.empty()&&crew.restTick==clock);
+    auto saved=loadGame(saveGame(g));
+    CHECK(saved&&saved->mutiny.flags==crew.flags&&saved->mutiny.restTick==clock);
+    // Las partidas antiguas permitían quemar el papel 91. Siguen dando
+    // acceso a la receta sin ofrecer el papel en cubierta.
+    auto old=loadGame(original);
+    CHECK(old&&old->mutiny.restState()==0);
+    old->supplies.burnt=Supplies::burnBit(91);
+    old->supplies.flame=true;
+    old->draw();old->click({218,118},true);
+    for(int i=0;i<100&&!old->mutiny.choosing;++i)old->step();
+    CHECK(old->mutiny.choosing);
+    old->key('3');
+    CHECK(!old->talk.pages.empty()&&old->talk.pages.current().text==lines.at("crewMutiny").front());
+    // SC 18 deja avanzar LS 251, que arrancó con la marca F.
+    g.supplies.holdRope=g.supplies.fuse=g.supplies.loaded=true;
+    g.supplies.cuts=1;g.stew.portion=false;
+    g.supplies.burning=1;
+    CHECK(ask()&&g.supplies.burning);
+    clock=crew.restTick;
+    int remaining=CannonTiming::timeout+1-g.supplies.burning;
+    for(int i=0;i<remaining;++i)g.step();
+    CHECK(crew.choosing&&crew.restTick==clock);
+    CHECK(!g.supplies.burning&&!g.supplies.loaded&&g.supplies.blast);
+    g.click({80,60});
+    CHECK(line("crewBack",0));
+    for(int t=0;t<102;++t)g.step();
+    CHECK(!crew.staging()&&pages.empty());
     return 0;
 }
 static int checkChestMotion(bool trace=false){
@@ -560,6 +630,15 @@ static int checkLandedBag(){
     CHECK(std::search(inherited.begin(),inherited.end(),sequence.begin(),sequence.end())!=inherited.end());
     auto loaded=loadGame(saveGame(*restored));
     CHECK(loaded&&scan(*loaded)==inherited);
+    auto visitWithoutBook=loadGame(saved);
+    CHECK(visitWithoutBook);
+    visitWithoutBook->stew.discardedItems|=Stew::discardBit(80)|Stew::discardBit(940);
+    visitWithoutBook->islandScroll=0;
+    auto afterPot=loadGame(saveGame(*visitWithoutBook));
+    CHECK(afterPot);
+    auto reduced=scan(*afterPot);
+    CHECK(reduced.size()+2==beach.size());
+    for(int id:{80,940})CHECK(std::find(reduced.begin(),reduced.end(),id)==reduced.end());
     return 0;
 }
 static int checkHermanMints(){
@@ -658,6 +737,45 @@ static int checkPotPetal(){
     }
     return 0;
 }
+static int checkPotObjects(){
+    auto ship=debug::create(debug::destinations[debug::Recipe]);
+    CHECK(ship&&ship->location==Location::Galley&&ship->supplies.paper);
+    struct Cargo {int id,page,row;};
+    auto put=[&](Cargo item){
+        auto& g=*ship;
+        if(g.cargoList)g.click({20,193});
+        for(int i=0;i<6&&g.cabin.page!=item.page;++i)g.click({85,193});
+        g.draw();
+        g.key('u');g.click({196-g.screen.camera,94});
+        if(g.food.selected!=176)return false;
+        g.click({170,157+9*item.row});
+        if(!g.pending||g.pending->id!=176||g.food.usingItem!=item.id)return false;
+        for(int i=0;i<200&&(g.pending||!g.hero.path.empty());++i)g.step();
+        return !g.pending&&g.hero.path.empty();
+    };
+    unsigned discarded=0;
+    for(auto item:std::array<Cargo,6>{{{80,0,3},{81,1,0},{91,3,2},{92,0,4},{175,3,1},{940,2,3}}}){
+        CHECK(put(item));
+        discarded|=Stew::discardBit(item.id);
+        CHECK(!ship->supplies.flame&&ship->stew.discardedItems==discarded);
+        CHECK(ship->stew.added.none()&&ship->talk.pages.empty());
+        ship=loadGame(saveGame(*ship));
+        CHECK(ship&&ship->stew.discardedItems==discarded);
+        ship->key('q');
+        for(int i=0;i<40;++i){
+            for(const auto& row:ship->inventorySlots())CHECK(!ship->stew.discarded(row.id));
+            int previous=ship->cargoScroll;
+            ship->key('a');
+            if(ship->cargoScroll==previous)break;
+        }
+    }
+    // OC 83 dejó activo Bit 531 aunque ya no haya papel en la bolsa.
+    CHECK(put({88,1,1})&&ship->stew.added[Stew::Ink]);
+    CHECK(!ship->talk.pages.empty()&&ship->talk.pages.current().text==lines.at("drop").front());
+    ship->key('l');
+    CHECK(ship->actions.selected==isla::Verb::Look&&!ship->talk.pages.empty());
+    return 0;
+}
 static int checkForwarding(){
     auto visit=debug::create(debug::destinations[debug::Hold]);
     CHECK(visit&&visit->location==Location::Hold);
@@ -738,6 +856,29 @@ static int checkForwarding(){
         CHECK(input(pot,0,{192,116})&&!pot.supplies.flame&&!(pot.supplies.burnt&Supplies::burnBit(670)));
         if(page==2)CHECK(speech(pot.talk.pages,replies::lines.at("other")));
         else CHECK(speech(pot.talk.pages,departure::lines.at("fireWontLight")));
+    }
+    // Partida VGA, LF 14. Los cuatro intentos comparten el estado al
+    // despertar. Solo el libro y la pluma esperan un segundo objeto.
+    for(int id:{91,92,81,80}){
+        auto test=debug::create(debug::destinations[debug::Land]);
+        CHECK(test);
+        auto& copy=*test;
+        copy.location=Location::Galley;
+        copy.screen.camera=0;
+        copy.hero.pos={197,136};
+        copy.cabin.page=id==91?3:id==81?1:0;
+        int row=id==91?2:id==92?4:id==81?0:3;
+        CHECK(input(copy,'u',{170,156+9*row}));
+        CHECK(!copy.supplies.flame&&!copy.supplies.burnt);
+        if(id==91||id==92){
+            CHECK(copy.actions.selected==isla::Verb::Walk&&copy.food.selected<0);
+            CHECK(copy.supplies.reading==(id==91));
+            if(id==92)CHECK(speech(copy.talk.pages,replies::lines.at("other")));
+        }else{
+            CHECK(copy.food.selected==id&&!copy.supplies.reading);
+            CHECK(input(copy,0,{192,116})&&copy.supplies.flame);
+            CHECK(copy.supplies.burnt==Supplies::burnBit(id));
+        }
     }
     auto aboard=debug::create(debug::destinations[debug::Land]);
     CHECK(aboard&&aboard->location==Location::Deck);
@@ -965,8 +1106,8 @@ int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--baul")return checkChestMotion(true);
     if(argc==2&&std::string_view(argv[1])=="--motin")return checkArrival(true);
     if(argc==2&&std::string_view(argv[1])=="--botin")return checkChestPickup(true);
-    if(checkChestPickup()||checkCabinLoot()||checkChestMotion()||checkArrival())return 1;
-    if(checkCargo()||checkCargoSave()||checkLandedBag()||checkHermanMints()||checkPotPetal()||checkForwarding())return 1;
+    if(checkChestPickup()||checkCabinLoot()||checkChestMotion()||checkArrival()||checkCrewQuestions())return 1;
+    if(checkCargo()||checkCargoSave()||checkLandedBag()||checkHermanMints()||checkPotPetal()||checkPotObjects()||checkForwarding())return 1;
     Supplies stock;
     {
         Supplies ship;
@@ -1195,7 +1336,7 @@ int main(int argc,char** argv){
         CHECK(restored.encode()==extras.encode());
         auto lost=stock;
         lost.burnt=lost.burnBit(id);lost.flame=true;
-        CHECK(!restored.restore(extras.encode(),Location::Galley,lost,true,true,true));
+        if(lost.burnt)CHECK(!restored.restore(extras.encode(),Location::Galley,lost,true,true,true));
     }
     CHECK(std::string_view(extras.mix(95,true))=="fibre");
     CHECK(std::string_view(extras.mix(951,true))=="hot");

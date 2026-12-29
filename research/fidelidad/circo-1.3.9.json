@@ -1,0 +1,147 @@
+[
+  {
+    "marca": "opcion1",
+    "seq": 276,
+    "paso": 12459,
+    "control": 61155,
+    "dac_isla": "2c244486f011436dc48ea31c47a2596a2e44ba627ee31188bff12e3a13be521e",
+    "primero": {
+      "cuadro": 61156,
+      "dac_original": "ebc27c70e2afe7ff3c1f4a28bf1e09bc801154d48598125f1e76b6d070a8d4da",
+      "escena": 82,
+      "panel": 0,
+      "antorcha": 82,
+      "alfredo": 0,
+      "protagonista": 0,
+      "entorno_puntero": 0,
+      "resto_escena": 0
+    },
+    "captura": {
+      "cuadro": 61176,
+      "dac_original": "f6ba8f9edd379eae1be90ca15a9e49afea9b73198b939e51533e4d3c06ad3080",
+      "escena": 46,
+      "panel": 0,
+      "antorcha": 0,
+      "alfredo": 22,
+      "protagonista": 0,
+      "entorno_puntero": 24,
+      "resto_escena": 0
+    }
+  },
+  {
+    "marca": "opcion2",
+    "seq": 278,
+    "paso": 14374,
+    "control": 64351,
+    "dac_isla": "6ca3aa66b5e7274dc4e2d58c45bfea6b5ad8a55bf6eb7b0e24c34bda7b2051fe",
+    "primero": {
+      "cuadro": 64351,
+      "dac_original": "c95730f2f21bd0513baea2ac60eb13c61cbf5b92d551c4325ae3cab514c9051c",
+      "escena": 42,
+      "panel": 0,
+      "antorcha": 0,
+      "alfredo": 0,
+      "protagonista": 42,
+      "entorno_puntero": 0,
+      "resto_escena": 0
+    },
+    "captura": {
+      "cuadro": 64374,
+      "dac_original": "e1844410ab3f4440e643d0fac6b869e0b4a5723309d027d1896dfd14a353f008",
+      "escena": 92,
+      "panel": 0,
+      "antorcha": 68,
+      "alfredo": 0,
+      "protagonista": 0,
+      "entorno_puntero": 24,
+      "resto_escena": 0
+    }
+  },
+  {
+    "marca": "opcion3",
+    "seq": 280,
+    "paso": 14554,
+    "control": 64853,
+    "dac_isla": "ee0445c8a515b786fb7e267d7c06b0fef371ae8704c40c55d0d4762ba483e078",
+    "primero": {
+      "cuadro": 64854,
+      "dac_original": "d68922a26034b6dbfcba0a5dda3efba29fb8aa7718cc9b2f559cff776bd9e6a1",
+      "escena": 82,
+      "panel": 0,
+      "antorcha": 82,
+      "alfredo": 0,
+      "protagonista": 0,
+      "entorno_puntero": 0,
+      "resto_escena": 0
+    },
+    "captura": {
+      "cuadro": 64881,
+      "dac_original": "c5e5168d90e929410fdea34a341b3bb2fcd415a895c6e1d44b5bca8d6e075e51",
+      "escena": 24,
+      "panel": 0,
+      "antorcha": 0,
+      "alfredo": 0,
+      "protagonista": 0,
+      "entorno_puntero": 24,
+      "resto_escena": 0
+    }
+  },
+  {
+    "marca": "opcion4",
+    "seq": 282,
+    "paso": 14994,
+    "control": 66019,
+    "dac_isla": "c1d46614366e0ec838ef007d0118c7cb2f0899325a3f69dbd75bd1c1fdc63bd0",
+    "primero": {
+      "cuadro": 66020,
+      "dac_original": "27f7a03663d8547882d176e1778d6b200c2a586d941260b833804d48c2844622",
+      "escena": 0,
+      "panel": 640,
+      "antorcha": 0,
+      "alfredo": 0,
+      "protagonista": 0,
+      "entorno_puntero": 0,
+      "resto_escena": 0
+    },
+    "captura": {
+      "cuadro": 66045,
+      "dac_original": "e048a2b42c882b0d04c0e1d3b5fb3dc4d31dc0b647b7e3362b1b650289df16fe",
+      "escena": 86,
+      "panel": 640,
+      "antorcha": 62,
+      "alfredo": 0,
+      "protagonista": 0,
+      "entorno_puntero": 24,
+      "resto_escena": 0
+    }
+  },
+  {
+    "marca": "caida",
+    "seq": 288,
+    "paso": 16009,
+    "control": 68825,
+    "dac_isla": "bcfeb097d91bdb6db33f332cf6bd4d5d70ee90d5ba9c39c9028a1851be636315",
+    "primero": {
+      "cuadro": 68825,
+      "dac_original": "bcfeb097d91bdb6db33f332cf6bd4d5d70ee90d5ba9c39c9028a1851be636315",
+      "escena": 0,
+      "panel": 0,
+      "antorcha": 0,
+      "alfredo": 0,
+      "protagonista": 0,
+      "entorno_puntero": 0,
+      "resto_escena": 0
+    },
+    "captura": {
+      "cuadro": 68861,
+      "dac_original": "a378fddf6c63c88fb2c06d0aec1d22430f161a9d73a58450d4ada01708b74c8b",
+      "escena": 24,
+      "panel": 0,
+      "antorcha": 0,
+      "alfredo": 0,
+      "protagonista": 0,
+      "entorno_puntero": 24,
+      "resto_escena": 0
+    }
+  }
+]

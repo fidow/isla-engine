@@ -67,6 +67,7 @@ def compra(g, marca):
     _comprobar(g, g.var(202) == 8200, 'Precio tras retirar cinco extras')
     marca('stan_precio')
     _decir(g, 2)
+    marca('stan_ofertas')
     _decir(g, 3)
     _decir(g, 4)
     _salir(g, 2)

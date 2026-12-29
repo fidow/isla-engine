@@ -89,6 +89,7 @@ class Coast : public Mirador {
         screen.resetLights();
         // SC 7 conserva la sala lógica, incluso si comparte fondo con el destino.
         previousRoom=location;
+        if(dest==Location::Deck)mutiny.enterDeck();
         if(location==Location::Mansion)estateState.leaveYard();
         if(dest==Location::Mansion){
             estateState.yardVisited=true;
@@ -353,6 +354,11 @@ class Coast : public Mirador {
         for(auto& text:departure::lines.at(key))
             talk.pages.sayWrapped(Voice::Player,text,prologue::smallFont,screen.actorSpeechWidth(hero.pos));
     }
+    // OC 176 y la entrada Usar de OC 267 terminan sin WaitForMessage.
+    void shipRemark(const char* key){
+        talk.pages.sayInterruptible(Voice::Player,departure::lines.at(key).front());
+        talk.pages.wrapCurrent(prologue::smallFont,screen.actorSpeechWidth(hero.pos));
+    }
     void inspectHoldRope(){
         for(auto text:departure::lines.at("holdRopeLook")){
             auto pos=text.find(U"{objeto}");
@@ -394,6 +400,7 @@ class Coast : public Mirador {
         return (location==Location::Galley&&id==176)||(location==Location::Deck&&(id==260||id==264));
     }
     bool lostCargo(int id)const{return burned(id)||stew.discarded(id);}
+    bool carriesRecipe()const{return supplies.paper&&!lostCargo(91);}
     void fireAction(Verb verb,int item){
         if(verb==Verb::Look){narrateShip("fireLook");return;}
         if(verb!=Verb::Use||item<=0){narrateShip("fireHot");return;}
@@ -552,13 +559,13 @@ class Coast : public Mirador {
             return;
         }
         if(id==176){
-            if(verb==Look)narrateShip(stew.stirred?"dirty":"pot");
+            if(verb==Look)shipRemark(stew.stirred?"dirty":"pot");
             if(verb==Use){
                 bool before=stew.complete();
                 auto item=food.usingItem;
                 bool valid=!before&&supplies.paper&&
                     std::find(std::begin(departure::Stew::objects),std::end(departure::Stew::objects),item)!=std::end(departure::Stew::objects);
-                if(auto reply=stew.mix(item,supplies.paper))narrateShip(reply);
+                if(auto reply=stew.mix(item,supplies.paper))shipRemark(reply);
                 if(valid||(!before&&supplies.paper&&(item==892||stew.discarded(item)))){
                     effects.play(sounds::effect0031);
                     if(cabin.page==5&&!extraCargo())cabin.page=2;
@@ -591,14 +598,12 @@ class Coast : public Mirador {
             case 267:
                 if(verb==Talk){
                     hero.facing=Right;
-                    mutiny.talk(stew.seen,talk.pages);
-                }else if(verb==Look)mutiny.look(talk.pages);
+                    mutiny.talk(stew.seen,talk.pages,training.record.scriptRandom);
+                }else if(verb==Look)mutiny.inspect(talk.pages,false);
                 else if(verb==Push||verb==Pull){
-                    narrateShip("crewPush");
-                    departure::Mutiny::say(talk.pages,"crewWhat",4);
-                    narrateShip("crewNothing");
+                    mutiny.inspect(talk.pages,true);
                 }else if(verb==Use){
-                    narrateShip(food.usingItem==95?"crewRope":food.usingItem>0?"crewUse":"crewAlone");
+                    shipRemark(food.usingItem==95?"crewRope":food.usingItem>0?"crewUse":"crewAlone");
                     food.usingItem=-1;
                 }
                 break;
@@ -752,9 +757,9 @@ class Coast : public Mirador {
                                 landing.gap.oars?U"remos":U"",landing.atlas.title(),landing.atlas.rockName()};
         if(!page)return {landing.fruitName(),yard.compass?U"brújula magnética":U"",
             yard.card&&!lostCargo(683)?U"tarjeta de visita":U"",!lostCargo(721)&&carla.hasShirt(barTalk.memory)?U"camiseta":U"",
-            plunge.hasLetter?pier::lines.at("letter").front():U""};
+            plunge.hasLetter&&!lostCargo(940)?pier::lines.at("letter").front():U""};
         return {departure::leaflets[0].label,(landing.atlas.tribe.guide||landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide)?U"":departure::navigationLeaflet.label,departure::leaflets[2].label,
-                !burned(80)&&cabin.book?U"libro polvoriento":U"",purse.name()};
+                !lostCargo(80)&&cabin.book?U"libro polvoriento":U"",purse.name()};
     }
     // La fila seleccionada depende del puzle. El equipo del navegante se
     // resalta aparte porque llevarlo puesto no inicia una orden.
@@ -827,6 +832,15 @@ class Coast : public Mirador {
             landing.text.say(Voice::Player,page);
         actions.selected=Verb::Walk;
     }
+    template<class Item>
+    void addCardCopies(std::vector<Item>& entries)const{
+        if(yard.cards()<2)return;
+        auto found=std::find_if(entries.begin(),entries.end(),[](auto& e){return e.id==683;});
+        // La chimenea o la olla pueden haber consumido todas las tarjetas.
+        if(found==entries.end())return;
+        const auto first=*found;
+        entries.insert(entries.end(),yard.cards()-1,first);
+    }
     std::vector<CargoEntry> islandEntries()const{
         std::vector<CargoEntry> entries;
         auto append=[&](int page){
@@ -841,6 +855,7 @@ class Coast : public Mirador {
         for(int page=0;page<=lastGearPage();++page)append(page);
         if(hasToolPage())append(6);
         if(hasLuggage())append(luggagePage);
+        addCardCopies(entries);
         if(landedBag){
             // SC 104 quita solo los objetos descartados. Los supervivientes
             // conservan el orden del barco, incluso al cambiar de capítulo.
@@ -885,7 +900,9 @@ class Coast : public Mirador {
             // LS 210 del vestíbulo entrega los cuatro objetos en este orden.
             loot[0],loot[1],loot[2],loot[3],plunge.hasLetter?940:0,
             mug(373),mug(374),mug(375),mug(376),mug(377),
-            yard.card?683:0,yard.compass?800:0
+            yard.card?683:0,yard.compass?800:0,
+            yard.cards()>=2?683:0,yard.cards()>=3?683:0,
+            yard.cards()>=4?683:0,yard.cards()>=5?683:0
         };
     }
     static std::vector<int> townIds(const auto& snapshot){
@@ -1362,6 +1379,7 @@ class Coast : public Mirador {
                 if(!items[i].empty()&&!lostCargo(id))entries.push_back({page,i,id,std::move(items[i])});
             }
         }
+        addCardCopies(entries);
         return entries;
     }
     std::vector<CargoEntry> packedCargo()const{
@@ -1493,7 +1511,10 @@ class Coast : public Mirador {
         }
         if(usingItem){
             switch(object){
-                case 951:case 80:case 81:case 91:case 92:case 683:case 670:
+                // SC 8 no asigna preposición al papel ni al marcapágina.
+                // El papel abre LF 84 y el marcapágina carece de verbo 8.
+                case 92:reject(Verb::Use);return;
+                case 951:case 80:case 81:case 683:case 670:
                 case 95:case 88:case 105:case 251:case 182:case 108:case 391:case 904:
                 case 497:case 175:
                     food.selected=object;return;
@@ -2299,11 +2320,11 @@ class Coast : public Mirador {
         if(pirates.active())return layoutChoices(screen,pirates.options(),145,8,320);
         if(cookTalk.active())return cookTalk.choices(screen);
         if(reservation.active())return layoutChoices(screen,reservation.options());
-        if(mutiny.choosing)return layoutChoices(screen,talk.pages.empty()?mutiny.options(supplies.paper):std::vector<std::u32string>{});
+        if(mutiny.choosing)return layoutChoices(screen,mutiny.options(carriesRecipe()),145,8,320);
         std::vector<std::u32string> labels;
         if(location==Location::Fortune&&voodoo.active())return layoutChoices(screen,voodoo.options());
-        if(location==Location::Shipyard&&yard.busy())return layoutChoices(screen,yard.options());
-        if(location==Location::House&&house.busy())return layoutChoices(screen,house.options());
+        if(location==Location::Shipyard&&yard.busy())return layoutChoices(screen,yard.options(),145,8,320);
+        if(location==Location::House&&house.busy())return layoutChoices(screen,house.options(),145,8,320);
         if(voyage.active())return layoutChoices(screen,voyage.options());
         if(plunge.active())return layoutChoices(screen,plunge.options());
         if(meeting.active())return layoutChoices(screen,meeting.options());
@@ -2396,6 +2417,7 @@ class Coast : public Mirador {
         append(TownPage::Loot,false);
         if(barTalk.memory.allTrials())append(TownPage::Mugs,false);
         if(yard.compass)append(TownPage::Stan,false);
+        addCardCopies(entries);
         townOrder.arrange(entries);
         return entries;
     }
@@ -2720,7 +2742,7 @@ private:
         else if(actions.selected==Verb::Use){
             int id=aboard()?first->id:originalItem(first->id);
             if(location==Location::Galley&&galleyUse(id))link=U"con";
-            else if(aboard()&&(id==951||id==95||id==105||id==904||id==80||id==81||id==91||id==92))link=U"con";
+            else if(aboard()&&(id==951||id==95||id==105||id==904||id==80||id==81))link=U"con";
             else if(auto it=useLinks.find(id);it!=useLinks.end())link=it->second;
             if(forwardedOrders.forwarding()){
                 const int other=forwardedOrders.first==id?forwardedOrders.second:forwardedOrders.first;
@@ -2739,7 +2761,8 @@ private:
             std::fill(screen.pixels.begin()+320*start,screen.pixels.end(),0xff000000);
             for(const auto& item:layout){
                 int y=item.y;
-                bool scriptMenu=barTalk.active()||pirates.active()||location==Location::Tent||training.active()||toll.active()||cookTalk.active()||shop.active();
+                bool scriptMenu=barTalk.active()||pirates.active()||location==Location::Tent||training.active()||toll.active()||cookTalk.active()||mutiny.choosing||shop.active()||
+                                (location==Location::Shipyard&&yard.busy())||(location==Location::House&&house.busy());
                 bool selected=scriptMenu?item.overText(screen,actions.cursor):item.contains(actions.cursor.y);
                 int color=selected?14:scriptMenu?2:11;
                 if(!scriptMenu)screen.label(std::u32string(1,U'1'+item.index),{1,y},color);
@@ -3137,7 +3160,7 @@ public:
         supplies.reading=false;supplies.recipeBlack=0;
     }
     void handleKey(char code){
-        if(mutiny.staging()||supplies.chestDelay)return;
+        if(mutiny.staging()||supplies.chestDelay||stew.reach)return;
         if(dockPasser.active())return;
         if(crossing.busy())return;
         // SC 63 delega el teclado a SC 4. Las teclas del inventario
@@ -3173,7 +3196,7 @@ public:
         if(inIntro()&&code=='v'){exploreLookout();return;}
         if(landing.atlas.shot.busy()||landing.atlas.water.busy()||landing.atlas.fortBusy()||landing.atlas.art.busy()||landing.atlas.telescope.busy())return;
         if(mutiny.choosing){
-            if(talk.pages.empty()&&code>='1'&&code<='9')mutiny.choose(code-'1',supplies.paper,talk.pages);
+            if(code>='1'&&code<='9')mutiny.choose(code-'1',carriesRecipe(),talk.pages);
             return;
         }
         if(encounter.busy()){
@@ -3306,6 +3329,7 @@ public:
     }
     void skip(){trackInventory([&]{handleSkip();});}
     void handleSkip(){
+        if(stew.reach)return;
         forwardedOrders.cancel();
         if(mutiny.staging()||supplies.chestDelay){talk.pages.advance();return;}
         if(dockPasser.active())return;
@@ -3421,6 +3445,7 @@ public:
         return true;
     }
     void handleClick(Point p,bool secondary){
+        if(stew.reach)return;
         if(mutiny.staging()||supplies.chestDelay){talk.pages.advance();return;}
         if(dockPasser.active())return;
         if(readingDocument()){closeDocument();return;}
@@ -3455,9 +3480,9 @@ public:
             return;
         }
         if(mutiny.choosing){
-            if(!talk.pages.empty()){talk.pages.advance();return;}
-            for(const auto& item:choices())if(item.contains(p.y)){
-                mutiny.choose(item.index,supplies.paper,talk.pages);
+            if(p.y<144)mutiny.choose(0,carriesRecipe(),talk.pages,true);
+            else for(const auto& item:choices())if(item.overText(screen,p)){
+                mutiny.choose(item.index,carriesRecipe(),talk.pages);
                 break;
             }
             return;
@@ -3556,7 +3581,10 @@ public:
                 if(dialog!=&voodoo||voodoo.effect()==fortune::Shop::None)dialog->pages.advance();
                 return;
             }
-            for(const auto& item:choices())if(item.contains(p.y)){selectTopic(item.index);return;}
+            for(const auto& item:choices()){
+                bool hit=dialog==&voodoo?item.contains(p.y):item.overText(screen,p);
+                if(hit){selectTopic(item.index);return;}
+            }
             return;
         }
         if(plunge.active()){
@@ -3945,6 +3973,16 @@ public:
         if(hidden&&!crossing.hidesVerbs())finishPassageCutscene();
     }
     void advanceScene(){
+        if(stew.reach){
+            ++hero.tick;
+            if(!--stew.reach){
+                hero.pose=hero.tick=0;
+                auto target=pending;
+                pending=nullptr;
+                interact(*target,pendingAction);
+            }
+            return;
+        }
         if(yard.cardFire&&talk.pages.empty()){yard.fireStep(hero);return;}
         plunge.reveal.step();
         if(dockPasser.active()){
@@ -3961,8 +3999,14 @@ public:
         if(location==Location::Shore)cablePalette.step();
         if(location==Location::Street&&voodoo.streetClose&&!--voodoo.streetClose)
             setDoor(town.shopOpen,false);
-        if(location==Location::Deck&&stepCannon())return;
-        if(mutiny.staging()){
+        if(location==Location::Deck&&!crossing.busy()){
+            // LS 205 se congela con SC 18. Las dos órdenes que encienden
+            // LS 251 llevan la marca F y la mecha continúa en la conversación.
+            if(!mutiny.staging()&&!mutiny.choosing&&!supplies.loading&&!supplies.launch)
+                mutiny.rest(training.record.scriptRandom);
+            if(stepCannon())return;
+        }
+        if(mutiny.staging()||mutiny.choosing){
             mutiny.step(talk.pages,screen.camera,training.record.scriptRandom);
             return;
         }
@@ -4422,6 +4466,15 @@ public:
         else if(talk.active())guard.facing=talk.facePlayer?Right:Front;
         if(pending&&hero.path.empty()&&(location!=Location::Lookout||!lookoutMoving())
            &&(location!=Location::Dock||!dockPath.moving(hero))){
+            // SC 2 comprueba la clase 143 de la cacerola. OC 670 rechaza
+            // la orden antes de llegar al caldero si el pétalo va primero.
+            if(location==Location::Galley&&pending->id==176&&pendingAction==Verb::Use
+               &&(shipTargetFirst||food.usingItem!=670)){
+                hero.facing=Direction(pending->facing);
+                hero.pose=10;hero.tick=0;
+                stew.reach=ScriptClock::delay(20);
+                return;
+            }
             auto target=pending;
             pending=nullptr;
             interact(*target,pendingAction);
@@ -4552,7 +4605,11 @@ public:
         if(supplies.recipeBlack||vendor.black){screen.pixels.fill(0xff000000);return;}
         if(supplies.reading){supplies.scroll(screen);return;}
         if(voyage.active()){voyage.draw(screen);if(!voyage.options().empty())drawPanel();return;}
-        if(plunge.active()){plunge.draw(screen,actions);drawPanel();return;}
+        if(plunge.active()){
+            plunge.draw(screen,actions);
+            if(plunge.underwater()&&!crossing.reduceFlashes)plunge.reveal.cover(screen,144);
+            drawPanel();return;
+        }
         if(carla.fullScreen()){carla.draw(screen,actions.cursor,training.record);return;}
         if(visitAtHouse.indoors()){visitAtHouse.interior(screen);return;}
         if(visitAtHouse.fixedCamera())screen.camera=128;
@@ -4592,8 +4649,7 @@ public:
         }else if(location==Location::Deck){
             if(cabin.door)screen.tile(departure::deck::img261,{88,32},0);
             if(!stew.seen)screen.tile(departure::deck::img263,{304,32},0);
-            if(mutiny.staging())mutiny.draw(screen);
-            else departure::restingCrew(screen,hero.tick);
+            mutiny.draw(screen);
             int age=supplies.fuseAge();
             int fuseFrame=!supplies.fuse?-1:!age?0:age<=departure::CannonTiming::spark?1:2;
             departure::drawCannon(screen,fuseFrame,supplies.blast,supplies.launch,age-1);
@@ -4738,7 +4794,7 @@ public:
                 supplies.crunchAt.x,supplies.crunchAt.y,15);
             return;
         }
-        if(!mutiny.staging())drawPanel();
+        if(!mutiny.hidesPanel())drawPanel();
         if(location==Location::Bridge&&toll.shout)
             toll.speech(screen,bridge::lines.at(bridge::Cue::none).front(),2);
         if(toll.visiblePage()){

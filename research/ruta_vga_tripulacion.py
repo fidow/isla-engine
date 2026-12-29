@@ -65,6 +65,7 @@ def meathook(g, marca):
     g.key('1', after=180)
     g.wait(lambda: g.room == 37 and g.control[1]
            and not g.var(3) and not g.var(193), 11000, 7).step(40)
+    marca('meathook_plan')
     g.key('3', after=220)
     g.wait(lambda: g.room == 37 and g.control[1]
            and not g.var(3) and g.var(32) == 4, 22000, 7).step(130)

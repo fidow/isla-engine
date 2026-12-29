@@ -59,7 +59,8 @@ with sync_playwright() as pw:
     page.wait_for_timeout(600)
     snap('pier-sea')
     click(295,83)
-    page.wait_for_timeout(300)
+    # Nueve ciclos de marcha y el retorno de WaitForActor.
+    page.wait_for_timeout(1300)
     snap('pier-tied')
     def frame(name):
         return Image.open(root/'build'/f'pier-{name}.png').convert('RGB').resize((320,200),Image.Resampling.NEAREST)

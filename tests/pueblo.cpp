@@ -3478,6 +3478,8 @@ int main(int argc,char** argv){
     waitFor(Interrupt);
     CHECK(game.show.options().size()==5&&saveGame(game).empty());
     CHECK((game.hero.pos==Point{243,135})&&game.hero.facing==Left);
+    CHECK(!game.show.argument.empty());
+    CHECK(circus::Show::brotherScale(game.show.alfredo)==138&&circus::Show::brotherScale(game.show.bill)==138);
     checkCircusInterrupt(game);
     game.key('2');
     for(int tick=1;tick<=34;++tick){
@@ -3493,6 +3495,7 @@ int main(int argc,char** argv){
     }
     waitFor(Offer);
     CHECK(game.hero.facing==Front);
+    CHECK(circus::Show::brotherScale(game.show.alfredo)==255&&circus::Show::brotherScale(game.show.bill)==255);
     game.key('2');
     waitFor(Price);
     game.key('2');
@@ -3780,6 +3783,7 @@ int main(int argc,char** argv){
     CHECK(game.show.phase==Relief&&!game.show.lines.empty());
     waitFor(Answer);
     CHECK((game.hero.pos==Point{317,122})&&game.hero.facing==Front&&game.hero.pose==9);
+    CHECK(circus::Show::brotherScale(game.show.alfredo)==167&&circus::Show::brotherScale(game.show.bill)==167);
     CHECK(game.food.place[Kitchen::Pan]==Kitchen::Consumed&&game.purse.balance==0);
     game.key('2');
     for(int i=0;i<500&&game.show.phase==Pay&&!game.show.lines.empty()&&game.show.lines.current().pose==1;++i)game.step();
@@ -5542,9 +5546,9 @@ int main(int argc,char** argv){
         CHECK(!branch.pages.empty()&&branch.pages.current().text==governor::lines.at("governor").front());
         branch.pages.clear();advance();
         // Sala 23. Cada imagen de los ojos dura tres pasos antes de la pausa.
-        for(int tick=0;tick<33;++tick){
+        for(int tick=0;tick<30;++tick){
             int eyes=tick<3?0:tick<6?955:tick<9?956:tick<12?955:954;
-            CHECK(branch.blink==33-tick&&branch.eyeObject()==eyes);
+            CHECK(branch.blink==30-tick&&branch.eyeObject()==eyes);
             CHECK(branch.pages.empty()&&branch.options().empty());
             advance();
         }
@@ -5556,8 +5560,8 @@ int main(int argc,char** argv){
         CHECK(rows.size()==2&&rows[0]==echo.substr(0,24)&&rows[1]==echo.substr(25));
         CHECK(branch.pages.current().characters()==int(echo.size())-1);
         branch.pages.clear();advance();
-        for(int tick=0;tick<33;++tick){
-            CHECK(branch.blink==33-tick&&branch.options().empty());
+        for(int tick=0;tick<30;++tick){
+            CHECK(branch.blink==30-tick&&branch.options().empty());
             branch.choose(0);
             CHECK(branch.round==0&&branch.script.empty());
             advance();
@@ -5584,7 +5588,7 @@ int main(int argc,char** argv){
         }
         CHECK(branch.pages.current().text==governor::lines.at("sweet").front());
         branch.pages.clear();advance();
-        for(int tick=0;tick<33;++tick){CHECK(branch.smile&&!branch.waiting());advance();}
+        for(int tick=0;tick<30;++tick){CHECK(branch.smile&&!branch.waiting());advance();}
         CHECK(branch.waiting()&&branch.smile);
         branch.choose(1);advance();
         CHECK(branch.smile&&branch.speaker==governor::Meeting::Hero);
@@ -5650,17 +5654,18 @@ int main(int argc,char** argv){
     {
         using Pair=pier::Passers;
         Pair pair;
-        for(int i=1;i<2703;++i)pair.step();
+        isla::ScriptRandom ambient;
+        for(int i=1;i<2703;++i)pair.step(ambient);
         CHECK(pair.phase==Pair::Waiting);
-        pair.step();
-        CHECK(pair.phase==Pair::Enter&&pair.a.actor.pos.x==-25&&pair.b.actor.pos.x==355);
-        for(int at:{20,21}){
+        pair.step(ambient);
+        CHECK(pair.phase==Pair::Enter&&pair.a.actor.pos.x==-17&&pair.b.actor.pos.x==347);
+        for(int at:{17,18}){
             auto interrupted=pair;
-            for(int i=0;i<at;++i)interrupted.step();
+            for(int i=0;i<at;++i)interrupted.step(ambient);
             interrupted.interrupt();
             CHECK(interrupted.phase==Pair::Leave&&interrupted.words.empty());
-            CHECK(interrupted.a.actor.path.front().x==(at==20?-25:355));
-            for(int i=0;i<150;++i)interrupted.step();
+            CHECK(interrupted.a.actor.path.front().x==(at==17?-25:355));
+            for(int i=0;i<150;++i)interrupted.step(ambient);
             CHECK(interrupted.phase==Pair::Done);
         }
         int pause=0;
@@ -5671,7 +5676,7 @@ int main(int argc,char** argv){
         }
         int previous=-1;
         for(int i=0;i<4000&&pair.phase!=Pair::Done;++i){
-            pair.step();
+            pair.step(ambient);
             if(pair.phase==Pair::Pause){++pause;CHECK(pair.words.empty());}
             if(pair.words.empty())continue;
             CHECK(pair.a.actor.pos.x==170&&pair.b.actor.pos.x==190);
@@ -5682,6 +5687,73 @@ int main(int argc,char** argv){
         }
         CHECK(pair.phase==Pair::Done&&pause==93&&spoken.size()==15&&spoken==expected);
         CHECK(pair.a.actor.pos.x==355&&pair.b.actor.pos.x==-25);
+    }
+    // Sala 42. Despacho completo de EN, LS 201–210 y SC 2.
+    {
+        using Pair=pier::Passers;
+        Fall surface;
+        surface.phase=Fall::Tied;
+        surface.player.pos={150,128};
+        surface.player.facing=Front;
+        tavern::Memory record;
+        isla::ScriptRandom random;
+        surface.fauna.start(random);
+        auto advance=[&](Fall& dive,int cycles){
+            for(int i=0;i<isla::ScriptClock::cycles(cycles);++i)dive.step(record,random);
+        };
+        CHECK(surface.fauna.shoal.x==-46&&surface.fauna.fish[1].pos.x==231);
+        advance(surface,2);
+        CHECK(surface.fauna.fish[0].pos.x==280&&surface.fauna.fish[1].pose==3);
+        advance(surface,894);
+        for(auto [at,x]:{std::pair{897,0},{903,16},{904,39},{921,175},{922,170}}){
+            auto saved=random;
+            Fall dive=surface;
+            Actions actions;
+            advance(dive,at-897);
+            dive.click({127,120},true,actions);
+            advance(dive,5);
+            CHECK(dive.phase==Fall::Lift&&dive.passers.a.actor.pos.x==x);
+            CHECK(dive.passers.phase==(at==897?Pair::Done:at==922?Pair::Bye:Pair::Leave));
+            random=saved;
+        }
+        advance(surface,35);
+        CHECK(surface.passers.phase==Pair::Talk&&surface.passers.line==0);
+        CHECK(surface.passers.a.variant==1&&surface.passers.b.variant==4);
+        auto look=surface;
+        Actions actions;
+        actions.selected=Verb::Look;
+        look.click({127,120},false,actions);
+        advance(look,4);
+        CHECK(look.player.pos.x==137&&!look.passers.words.empty()&&look.pages.empty());
+        advance(look,1);
+        CHECK(look.passers.words.empty()&&!look.pages.empty());
+        CHECK(look.pages.current().text==pier::lines.at("look586").front());
+        advance(look,31);
+        CHECK(look.pages.empty()&&look.passers.words.empty());
+        advance(look,1);
+        CHECK(!look.passers.words.empty()&&look.passers.line==1);
+        auto saw=surface;
+        actions.selected=Verb::Take;
+        saw.click({14,134},false,actions);
+        advance(saw,20);
+        CHECK(saw.player.pos.x==74&&!saw.pages.empty()&&saw.pages.current().text==replies::lines.at("reach").front());
+        auto use=surface;
+        actions.selected=Verb::Use;
+        use.click({127,120},false,actions);
+        CHECK(use.sourceObject==586&&use.player.path.empty());
+        use.click({14,134},false,actions);
+        advance(use,1);
+        CHECK(!use.sourceObject&&!use.pages.empty()&&use.pages.current().text==replies::lines.at("other").front());
+        advance(surface,5069);
+        CHECK(surface.air==18000);
+        for(int delay=0;delay<4;++delay){
+            auto dive=surface;
+            advance(dive,delay);
+            dive.click({127,120},true,actions);
+            advance(dive,5-delay);
+            CHECK(dive.phase==(delay?Fall::Drowned:Fall::Lift));
+            CHECK(dive.player.pos.x==(!delay?137:134+4*delay));
+        }
     }
     for(int answer=0;answer<4;++answer){
         Fall run;
@@ -5766,7 +5838,7 @@ int main(int argc,char** argv){
             run.skip(scriptRandom);CHECK(run.phase==Fall::Throw);
             run.skip(scriptRandom);
         }
-        CHECK(run.phase==Fall::Tied);
+        CHECK(run.phase==Fall::Tied&&run.player.pos.x==150&&run.player.pos.y==128);
         if(!answer){
             bool left=false,right=false,rest=false,turn=false,forward=false;
             auto& fauna=run.fauna;
@@ -5835,7 +5907,9 @@ int main(int argc,char** argv){
             run.click({100,60},false,actions);
             CHECK(run.ropeTarget==161);
             run.click({295,83},false,actions);
-            CHECK(run.ropeTarget==184&&!run.pages.empty());
+            CHECK(run.ropeTarget==184&&run.pages.empty()&&run.diveObject==585);
+            for(int i=0;i<30&&run.pages.empty();++i)run.step(record,scriptRandom);
+            CHECK(run.player.pos.x==184&&run.pages.current().text==replies::lines.at("look").front());
             run.skip(scriptRandom);
         }
         if(answer==1){
@@ -5867,6 +5941,9 @@ int main(int argc,char** argv){
             for(int i=0;i<80;++i)redirect.step(record,scriptRandom);
             CHECK(!redirect.takingIdol&&redirect.phase==Fall::Tied&&redirect.player.pos.x==74);
             auto warning=run;
+            // Cuando llega el aviso (ciclo 4.801), los paseantes ya se han ido.
+            warning.passers.words.clear();
+            warning.passers.phase=pier::Passers::Done;
             warning.air=pier::Air::warning-1;
             for(int i=0;i<60&&warning.phase==Fall::Tied;++i)warning.step(record,scriptRandom);
             CHECK(warning.phase==Fall::Lift&&!warning.pages.empty());
@@ -5891,6 +5968,8 @@ int main(int argc,char** argv){
             CHECK(run.player.pos.x==x&&run.player.pos.y==128);
         };
         arriveAt(Fall::Tied,137);
+        CHECK(run.phase==Fall::Tied&&run.takingIdol&&run.diveWait==3);
+        for(int i=0;i<3;++i)run.step(record,scriptRandom);
         CHECK(run.phase==Fall::Lift&&!run.takingIdol&&!hasRope(run)&&run.air>airOnClick);
         CHECK(run.passers.phase==(answer==1?pier::Passers::Bye:pier::Passers::Done));
         int airOnArrival=run.air;
@@ -5940,7 +6019,7 @@ int main(int argc,char** argv){
     game.key('2');
     step(2800);
     CHECK(game.plunge.phase==Fall::Tied);
-    walk(297,88,false,1);
+    walk(297,88,false,30);
     CHECK(!game.plunge.pages.empty()&&game.plunge.pages.current().text==pier::lines.at("tied").front());
     game.skip();
     game.key('p');walk(127,120,false,480);
@@ -5982,9 +6061,10 @@ int main(int argc,char** argv){
         transition.enterCloseup();
         transition.phase=Fall::Farewell;
         transition.skip(draw);
-        CHECK(transition.phase==Fall::Tied&&!effect.active()&&effect.next==isla::RoomReveal::Style::Direct);
+        CHECK(transition.phase==Fall::Tied&&effect.active()&&effect.next==isla::RoomReveal::Style::Direct);
+        CHECK(draw.first==606322804u&&draw.second==3404087546u);
         transition.leaveCloseup(draw);
-        CHECK(draw(6)==5&&!effect.active());
+        CHECK(draw(6)==4&&!effect.active());
         // Registros tras el segundo combate aislado de research/sorteo_duelos.py.
         draw={3327674210u,1041954972u};
         transition.enterCloseup();
@@ -6387,14 +6467,17 @@ int main(int argc,char** argv){
                 CHECK(pages.current().voice==(actor==1?isla::Voice::Player:isla::Voice::Other));
                 if(actor!=1)CHECK(pages.current().pose==actor);
                 sold->draw();
-                sold->click({90,38});
+                if(pages.blocksInput())sold->click({90,38});
+                else sold->skip();
             }
+            if(!sold->stew.seen)
+                for(int i=0;i<210&&pages.empty()&&sold->mutiny.staging();++i)sold->step();
         };
         auto crewMenu=[&](std::initializer_list<const char*> keys){
-            auto options=sold->mutiny.options(sold->supplies.paper);
+            auto options=sold->mutiny.topics(sold->supplies.paper);
             CHECK(options.size()==keys.size());
             size_t i=0;
-            for(auto key:keys)CHECK(options[i++]==departure::lines.at(key).front());
+            for(auto key:keys)CHECK(std::string_view(options[i++].key)==key);
         };
         addressCrew('l');
         crewLine("crewLook");crewLine("crewWhat",4);crewLine("crewNothing");
@@ -6637,7 +6720,7 @@ int main(int argc,char** argv){
         addressCrew(0);
         crewLine("crewNoHelp");
         sold->step();
-        if(!sold->talk.pages.empty())crewLine("crewTrue",8);
+        if(!sold->talk.pages.empty()){crewLine("crewTrue",8);sold->step();}
         CHECK(sold->talk.pages.empty()&&!sold->mutiny.choosing);
         std::cerr<<"Sopa: ocho ingredientes, pausa, despertar y avistamiento verificados\n";
         std::cerr<<"Barco: diez accesos, dos usos de llave y lectura de la receta verificados\n";

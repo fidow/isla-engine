@@ -8,34 +8,42 @@ namespace isla {
 // el orden en que aparecieron los objetos desde que se empezó a observar.
 class InventoryOrder {
     std::vector<int> sequence;
-    static bool contains(const std::vector<int>& items,int id){
-        return std::find(items.begin(),items.end(),id)!=items.end();
+    static bool take(std::vector<int>& items,int id){
+        auto it=std::find(items.begin(),items.end(),id);
+        if(it==items.end())return false;
+        items.erase(it);
+        return true;
     }
 public:
     const std::vector<int>& acquired()const{return sequence;}
     bool update(const std::vector<int>& before,const std::vector<int>& now){
-        std::erase_if(sequence,[&](int id){return !contains(now,id);});
+        // Una misma referencia puede ocupar varios puestos. Cada adquisición
+        // debe corresponder a una copia que aún esté en posesión del jugador.
+        auto available=now;
+        std::erase_if(sequence,[&](int id){return !take(available,id);});
+        auto prior=before;
         bool added=false;
-        for(int id:now)if(!contains(before,id)&&!contains(sequence,id)){
+        for(int id:now)if(!take(prior,id)&&take(available,id)){
             sequence.push_back(id);
             added=true;
         }
         return added;
     }
     bool restore(const std::vector<int>& saved,const std::vector<int>& owned){
-        std::vector<int> checked;
-        for(int id:saved){
-            if(!contains(owned,id)||contains(checked,id))return false;
-            checked.push_back(id);
-        }
-        sequence=std::move(checked);
+        auto available=owned;
+        for(int id:saved)if(!take(available,id))return false;
+        sequence=saved;
         return true;
     }
     template<class Item>
     void arrange(std::vector<Item>& items)const{
-        for(int id:sequence){
-            auto pos=std::find_if(items.begin(),items.end(),[&](const auto& entry){return entry.id==id;});
-            if(pos!=items.end())std::rotate(pos,pos+1,items.end());
+        auto edge=items.end();
+        for(auto id=sequence.rbegin();id!=sequence.rend();++id){
+            auto pos=std::find_if(items.begin(),edge,[&](const auto& entry){return entry.id==*id;});
+            if(pos!=edge){
+                std::rotate(pos,pos+1,edge);
+                --edge;
+            }
         }
     }
 };

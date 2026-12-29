@@ -4,7 +4,7 @@
 #include "game/rooms/vestuario.hpp"
 
 namespace lookout::pier {
-// Sala 42, LS 208–210. La conversación no ocupa el diálogo del jugador.
+// Sala 42, LS 208–210. El texto y el de Guybrush comparten WaitForMessage.
 struct Passers {
     enum class Phase { Waiting, Enter, Talk, Pause, Bye, Leave, Done };
     using enum Phase;
@@ -18,24 +18,29 @@ struct Passers {
         }
     };
     Walker a,b;
-    unsigned seed=42;
-    int wait=ScriptClock::delay(5400),line=0;
+    int wait=ScriptClock::delay(5400),line=0,resume=0;
     Dialogue words;
-    int random(int n){
-        return isla::drawSeeded(seed,n);
+    void firstStride(){
+        // El ciclo que da la orden alcanza B81C antes de dibujar.
+        for(int i=0;i<ScriptClock::cycles(1);++i){
+            a.walk.step(a.actor);b.walk.step(b.actor);
+        }
     }
-    void enter(){
+    void enter(ScriptRandom& random){
         phase=Enter;
         for(auto* w:{&a,&b}){
             w->variant=random(5);
             w->shirt=random(15);
             w->trousers=random(4);
-            w->hair=random(17);
+            // SC 46 solo llama a SC 51 para las otras cuatro variantes.
+            w->hair=w->variant?random(17):0;
         }
         a.actor.pos={-25,26};a.actor.facing=Right;a.actor.path={{170,26}};
         b.actor.pos={355,26};b.actor.facing=Left;b.actor.path={{190,26}};
+        firstStride();
     }
     void say(int index){
+        resume=0;
         line=index;
         std::string key=index<10?"pierTalk"+std::to_string(index):"pierBye"+std::to_string(index-10);
         for(const auto& text:lines.at(key))
@@ -47,6 +52,7 @@ struct Passers {
         a.actor.path={{crossed?355:-25,26}};
         b.actor.path={{crossed?-25:355,26}};
         for(auto* w:{&a,&b})w->walk.redirect(w->actor,-1,false);
+        firstStride();
     }
     void interrupt(){
         if(phase==Waiting){phase=Done;return;}
@@ -56,21 +62,30 @@ struct Passers {
         phase=Bye;
         say(10);
     }
-    void step(){
+    void playerSpoke(){
+        if(phase==Talk||phase==Bye){words.clear();resume=ScriptClock::cycles(1);}
+    }
+    void step(ScriptRandom& random,bool playerSpeaking=false){
         if(phase==Done)return;
-        if(phase==Waiting){if(!--wait)enter();return;}
+        if(phase==Waiting){if(!--wait)enter(random);return;}
         a.walk.step(a.actor);b.walk.step(b.actor);
         if(phase==Enter||phase==Leave){
             if(!a.actor.path.empty()||!b.actor.path.empty())return;
             if(phase==Leave){phase=Done;return;}
-            phase=Talk;say(0);return;
+            if(!resume)resume=ScriptClock::cycles(1);
+            else if(!--resume){phase=Talk;say(0);}
+            return;
         }
         if(phase==Pause){
             if(!--wait){phase=Talk;say(9);}
             return;
         }
+        if(playerSpeaking){playerSpoke();return;}
         words.step();
         if(!words.empty())return;
+        // A2CC retira la frase después del turno de los guiones.
+        if(!resume){resume=ScriptClock::cycles(1);return;}
+        if(--resume)return;
         if(line==8){phase=Pause;wait=ScriptClock::delay(180);}
         else if(line==9)interrupt();
         else if(line==11)leave();

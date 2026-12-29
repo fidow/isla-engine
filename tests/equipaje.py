@@ -68,7 +68,7 @@ with sync_playwright() as pw:
         click(x,y)
         wait(2300)
 
-    # F8 Viaje → Isla a la vista. Quemar el papel para conservar el libro.
+    # F8 Viaje → Isla a la vista. Quemar la pluma para conservar el libro.
     key('F8')
     click(100,32)
     key('6')
@@ -77,9 +77,9 @@ with sync_playwright() as pw:
     walk(12,120)
     walk(158,71)
     walk(235,78)
-    for _ in range(3):click(85,193)
+    click(85,193)
     key('u')
-    click(165,174)
+    click(165,156)
     click(192,116)
     wait(4800)
     walk(25,92)

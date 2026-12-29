@@ -28,7 +28,7 @@ struct Yard:BranchDialogue {
     Actor stan{seller,{325,118},Left,{}};
     Bargain trade;
     bool met=false,card=false,compass=false,unlimited=false;
-    // Var[277] cuenta las tarjetas. El inventario muestra un único OC 683.
+    // Var[277] cuenta las tarjetas. Cada una ocupa una fila con el mismo OC 683.
     int copies=0,cardFire=0;
     int cards()const{return card?std::max(1,copies):0;}
     void fireStep(Actor& hero){

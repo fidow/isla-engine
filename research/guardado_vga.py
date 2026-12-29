@@ -8,6 +8,19 @@ from pathlib import Path
 from partida_vga import OUT, Partida
 
 
+def menu(g):
+    """En las pantallas sin panel el centro de F5 baja 28 píxeles."""
+    g.key(286, after=110)
+    for _ in range(8):
+        frame = g.a.rgb().convert("RGB")
+        for y in (14, 42):
+            # El puntero puede tapar una pequeña parte del borde.
+            if sum(frame.getpixel((x, y)) == (0, 0, 170) for x in range(20, 301)) >= 253:
+                return y - 14
+        g.step(15)
+    raise RuntimeError(("No apareció el menú de F5", g.frame, g.room))
+
+
 def grabar(g, numero=3):
     """F5, Salvar, ranura libre, nombre y confirmación."""
     if not 1 <= numero <= 9:
@@ -15,10 +28,11 @@ def grabar(g, numero=3):
     destino = g.a.content / f"SAVEGAME._{chr(64 + numero)}_"
     if destino.exists():
         raise FileExistsError(destino.name)
-    g.key(286, after=110).click(267, 54, after=80).click(86, 32 + 11 * (numero - 1), after=75)
+    dy = menu(g)
+    g.click(267, 54 + dy, after=95, hold=12).click(86, 32 + dy + 11 * (numero - 1), after=75, hold=12)
     for ch in "vga":
         g.key(ch)
-    g.key(13, after=120).click(266, 67, after=470, hold=22)
+    g.key(13, after=120).click(266, 67 + dy, after=470, hold=22)
     if not destino.is_file() or not destino.stat().st_size:
         raise RuntimeError("No se creó la partida en la copia temporal")
     return destino
@@ -27,8 +41,9 @@ def grabar(g, numero=3):
 def cargar(g, numero=3):
     if not 1 <= numero <= 9:
         raise ValueError(numero)
-    g.key(286, after=110).click(267, 67, after=84)
-    g.click(85, 32 + 11 * (numero - 1), after=80).click(265, 68, after=420)
+    dy = menu(g)
+    g.click(267, 67 + dy, after=95, hold=12)
+    g.click(85, 32 + dy + 11 * (numero - 1), after=85, hold=12).click(265, 68 + dy, after=475, hold=14)
 
 
 def muelle(g):
