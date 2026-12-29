@@ -647,6 +647,7 @@ struct Landing {
         atlas.cargo.stepBunks(where,hero.pos.x);
         measureSpeech(hero,where);
         advanceScene(hero,where,mode4,scripts,cameraCenter);
+        if(wakeRoom!=where)atlas.captionOrder(wakeRoom,where,gap.rowing,visit);
         // LS 204 lee Var[2] antes del desplazamiento de este ciclo.
         lights.step(where,cameraCenter<0?hero.pos.x:cameraCenter);
         measureSpeech(hero,where);
@@ -843,8 +844,9 @@ struct Landing {
                         break;
                     }
                     if(atlas.hasMonkey(where,gap)){
-                        visit.mapStep(hero,speed,[&](int count){return atlas.caves.pick(count);},
-                                      *findRoom(int(where)),atlas.terrain(where));
+                        visit.mapStep(hero,speed,[&](int count){
+                            return atlas.caves.legacySeed?atlas.caves.pick(count):scripts(count);
+                        },*findRoom(int(where)),atlas.terrain(where));
                     }
                 }
                 else if(where==Location::Maze){

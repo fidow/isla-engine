@@ -301,13 +301,101 @@ static void checkBoatAnimation(){
     atlas.labelRoom=L::Jungle;atlas.labelTick=12;
     CHECK(atlas.mapLabel(L::Jungle,{312,190},game->hero,land.gap,m).text.empty());
     // Estado de los dos registros al final del ciclo anterior a LS 200.
-    isla::ScriptRandom rng{297907374u,1373441319u};
+    // Órdenes observadas al salir de cada pantalla y volver a entrar.
+    {
+        Atlas chart;
+        GroveVisit visit;
+        chart.captionOrder(L::Beach,L::Jungle,false,visit);
+        CHECK(!chart.lateCaption);
+        chart.captionOrder(L::Jungle,L::West,false,visit);
+        CHECK(chart.lateCaption);
+        chart.captionOrder(L::Beach,L::Jungle,true,visit);
+        CHECK(chart.earlyRoam(L::Jungle,visit));
+        chart.captionOrder(L::Jungle,L::West,true,visit);
+        CHECK(chart.lateCaption);
+        chart.captionOrder(L::West,L::Jungle,true,visit);
+        CHECK(!chart.lateCaption);
+        chart.captionOrder(L::Fort,L::West,false,visit);
+        CHECK(!chart.lateCaption);
+        chart.captionOrder(L::West,L::Jungle,true,visit);
+        CHECK(chart.earlyRoam(L::Jungle,visit));
+        chart.captionOrder(L::Jungle,L::Crack,false,visit);
+        CHECK(!chart.lateCaption);
+        chart.captionOrder(L::Crack,L::Jungle,false,visit);
+        CHECK(chart.earlyRoam(L::Jungle,visit));
+        visit.fed=5;
+        CHECK(!chart.earlyRoam(L::Jungle,visit));
+        chart.captionOrder(L::Grove,L::Jungle,false,visit);
+        CHECK(!chart.lateCaption);
+    }
+    // A pie SC 24, SC 156 y LS 200 ocupan las ranuras 1, 2 y 4.
+    // En el ciclo 48 se vuelve a sortear el mismo destino. El tercer
+    // sorteo de LS 200 (la demora) cabe en esa misma vuelta.
+    {
+        auto walk=create(destinations[JungleStart]);
+        auto& roam=walk->landing.visit;
+        auto& chart=walk->landing.atlas;
+        walk->hero.pos={145,138};
+        walk->hero.facing=Back;
+        chart.captionOrder(L::Beach,L::Jungle,false,roam);
+        auto& source=walk->training.record.scriptRandom;
+        source={3121042799u,855017922u};
+        walk->scriptPhase=0;
+        roam.tiny.pos={150,128};
+        roam.tiny.facing=Front;
+        roam.tiny.path.clear();
+        roam.tinyElapsed=-1;roam.pause=0;
+        struct Stop {int cycle;Point feet;Direction facing;isla::ScriptRandom state;};
+        constexpr Stop stops[]={
+            {3,{150,127},Right,{2618556257u,1224624939u}},
+            {4,{150,126},Back,{4284565608u,2932348651u}},
+            {5,{150,125},Back,{1214776135u,2946154969u}},
+            {18,{149,125},Left,{2653495403u,492009064u}},
+            {20,{149,126},Front,{4139875226u,1089830475u}},
+            {36,{152,125},Right,{2979939819u,2205850261u}},
+            {47,{152,125},Right,{3192022173u,268980510u}},
+            {48,{152,125},Right,{2371570973u,2169023295u}},
+            {59,{152,125},Right,{2853098619u,308159726u}},
+            {60,{151,125},Front,{4230412568u,2790705581u}},
+            {63,{150,127},Front,{1345516661u,1346735179u}},
+            {82,{153,125},Back,{520213292u,78487254u}}
+        };
+        int tick=2;
+        for(const auto& stop:stops){
+            for(;tick<stop.cycle;++tick)for(int j=0;j<3;++j)walk->step();
+            CHECK(roam.tiny.pos==stop.feet&&roam.tiny.facing==stop.facing&&source==stop.state);
+        }
+    }
+    // Los otros cuatro mapas conservan dos sorteos en cada ciclo de reposo.
+    struct Idle {
+        L room;int sector;Point feet;Direction facing;
+        isla::ScriptRandom from,to;
+    };
+    constexpr Idle idle[]={
+        {L::West,Atlas::Foot,{274,155},Back,{3941174298u,3851318360u},{2068568467u,2119093495u}},
+        {L::Center,Atlas::Northwest,{5,66},Right,{3463853738u,2804548505u},{2072971263u,3748463168u}},
+        {L::East,Atlas::Sea,{66,196},Back,{581102152u,100566674u},{1869312029u,3171575165u}},
+        {L::North,Atlas::Sea,{300,195},Left,{3682190098u,3309752320u},{24098568u,800462400u}}
+    };
+    for(const auto& test:idle){
+        auto map=create(destinations[JungleStart]);
+        map->location=test.room;
+        map->landing.atlas.sector=test.sector;
+        map->landing.gap.rowing=test.sector>=Atlas::Sea;
+        map->hero.pos=test.feet;map->hero.facing=test.facing;
+        map->training.record.scriptRandom=test.from;
+        map->scriptPhase=0;
+        for(int tick=0;tick<64*3;++tick)map->step();
+        CHECK(map->training.record.scriptRandom==test.to);
+    }
+    auto& rng=game->training.record.scriptRandom;
+    rng={297907374u,1373441319u};
+    atlas.captionOrder(L::Beach,L::Jungle,true,m);
+    CHECK(atlas.earlyRoam(L::Jungle,m));
+    game->scriptPhase=0;
     for(int i=0;i<64;++i){
-        // La marca de la barca entra con LS 200 en la ranura 1 y SC 156 y 24
-        // en 2 y 5. El ensayo aísla LS 200 sin invocar el resto de la sala.
-        for(int j=0;j<3;++j)m.mapStep(game->hero,1,[&](int count){return rng(count);},
-                                     jungle::scene,atlas.terrain(L::Jungle));
-        rng(233);rng(2);
+        // LS 200 ocupa la ranura 1, SC 156 y 24 las ranuras 2 y 5.
+        for(int j=0;j<3;++j)game->step();
         CHECK((m.tiny.pos==Point{149,124})&&m.tiny.facing==Back);
         if(i==0)CHECK((rng==isla::ScriptRandom{1686485989u,3976571470u}));
         if(i==2)CHECK((rng==isla::ScriptRandom{496525274u,3365411774u}));
@@ -318,12 +406,12 @@ static void checkBoatAnimation(){
         m.pause=pause;
         auto save=saveGame(*game);
         auto copy=loadGame(save);
-        CHECK(copy&&save.find(" TINYSEA")!=save.npos&&saveGame(*copy)==save);
+        CHECK(copy&&save.find(" AFTER24 TINYSEA")!=save.npos&&saveGame(*copy)==save);
         for(int i=0;i<168;++i){
             copy->step();game->step();
             auto& peer=copy->landing.visit;
             CHECK(peer.tiny.pos==m.tiny.pos&&peer.tiny.facing==m.tiny.facing&&peer.pause==m.pause);
-            CHECK(peer.tinyWalk.trail.destination==16&&copy->landing.atlas.caves.random==atlas.caves.random);
+            CHECK(peer.tinyWalk.trail.destination==16&&copy->training.record.scriptRandom==rng);
         }
     }
 }

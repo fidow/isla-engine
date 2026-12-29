@@ -255,8 +255,11 @@ struct GroveVisit {
                 walkTiny({149+random(5),124+random(5)},map);
                 // En la barca el intento de marcha sin camino pasa por dos
                 // ciclos de LS 200 en 0028 antes de sortear la demora.
-                pause=tinyWalk.trail.destination==16&&map.areas.front().blocked()?
-                    -isla::ScriptClock::cycles(2):-1;
+                if(tinyWalk.trail.destination==16&&map.areas.front().blocked())
+                    pause=-isla::ScriptClock::cycles(2);
+                // Si el destino coincide con la posición, LS 200 atraviesa
+                // la espera en esa misma vuelta y sortea la demora ahora.
+                else pause=tiny.path.empty()?isla::ScriptClock::delay(40+random(31))-1:-1;
             }
         }
         moveTiny();

@@ -188,6 +188,7 @@ inline std::string saveGame(const Coast& game){
            <<' '<<(int(gap.visited)+2*int(gap.mode4));
         auto& atlas=game.landing.atlas;
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
+        if(mapRegion(game.location)&&atlas.lateCaption)out<<" AFTER24";
         // A bordo, LS 200 puede haber perdido el acceso a la caja 7 sin que
         // cambie la posición. Recuperar solo el punto reanudaría su paseo.
         if(game.location==Location::Jungle&&gap.rowing&&m.fed<5&&m.tinyWalk.trail.destination==16)
@@ -997,6 +998,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 if(!in.eof()){
                     auto& water=atlas.water;
                     if(!(in>>tag))return {};
+                    if(tag=="AFTER24"){
+                        if(!mapRegion(Location(room))||!(in>>tag))return {};
+                        atlas.lateCaption=true;
+                    }
                     if(tag=="TINYSEA"){
                         if(room!=2||!gap.rowing||m.fed>=5||!m.tiny.path.empty()||!(in>>tag))return {};
                         m.tinyWalk.trail.destination=16;

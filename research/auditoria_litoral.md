@@ -99,3 +99,18 @@ esos bits. El contador puede variar al entrar con otra fase de SC 36.
 El cotejo exige que no quede ninguna diferencia sin justificar en la zona
 analizada. Los planos de otros actores y la señal del monitor quedan fuera
 de esta excepción.
+
+## R23. Azar compartido en las salas 2 a 6
+
+La [sonda](auditoria_azar_isla.py) parte de siete estados de la copia local. En LF 2 toma el ciclo anterior al primer movimiento del mono. En las otras salas toma el primer ciclo disponible. Lee la posición de los actores, la ranura de SC 24 y los registros de azar en 544Ch y 5564h. El [motor](auditoria_azar_isla.cpp) recibe esos datos iniciales una sola vez. Después avanza tres pasos por ciclo sin inyectar resultados.
+
+Con el código de cbed3b2 y la misma sonda sin la asignación del nuevo campo lateCaption, fallaron 576 de 576 ciclos. Faltaba el sorteo de SC 24 y el mono usaba un generador independiente. Al repetir un destino, LS 200 debe sortear la espera en esa misma vuelta. Tras la corrección coinciden los dos registros en los 576 ciclos y la posición y dirección del mono en los 82, 78 y 80 ciclos de LF 2. Cada una de las otras cuatro salas aporta 84 ciclos.
+
+Para repetir, compilar la sonda como prueba_isla. El primer comando mide la copia con los estados costa_* de la auditoría del litoral. El segundo usa las [medidas registradas](auditoria_azar_isla.json).
+
+```sh
+python -B -X utf8 research/auditoria_azar_isla.py --motor build/az48.exe --ruta build/az48ref --capturar --salida build/az48.json
+python -B -X utf8 research/auditoria_azar_isla.py --motor build/az48.exe --repetir research/auditoria_azar_isla.json
+```
+
+[Las pruebas de guardado](../tests/mapa_mono.hpp) comprueban cuatro fases y 168 pasos tras cada carga. Son pruebas internas. El orden inicial de los guiones se lee de la copia en cada tramo. R23 sigue abierta para el azar acumulado entre salas y la salida del circo.

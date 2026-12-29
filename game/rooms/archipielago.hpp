@@ -138,6 +138,18 @@ struct Atlas {
         else if(order==Verb::Use)CrackPuzzle::say(text,lens?"lensUse":"opticUse");
     }
     L dock=L::Beach,monkeyRoom=L::Jungle;
+    // SC 24 ocupa la ranura 1 o queda detrás de SC 156. Al entrar en LF 2
+    // con la primera ranura libre para LS 200 los dos sorteos van después.
+    bool lateCaption=false;
+    bool earlyRoam(L room,const GroveVisit& visit)const{
+        return room==L::Jungle&&lateCaption&&visit.fed<5;
+    }
+    void captionOrder(L from,L target,bool rowing,const GroveVisit& visit){
+        if(!mapRegion(target))lateCaption=false;
+        else if(mapRegion(from))lateCaption=!lateCaption||earlyRoam(from,visit);
+        else lateCaption=from==L::Crack||from==L::River||from==L::Village||
+                         (from==L::Beach&&rowing);
+    }
     // Cada sector contiene solo las cajas habilitadas al entrar en la sala.
     enum Sector { Foot, Upper, Sea, Northwest, Northeast, Southeast };
     int sector=Foot;

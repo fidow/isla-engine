@@ -2345,6 +2345,20 @@
       "observacion": "Al seguir al tendero, su traje tapa 22, 537 y 632 píxeles de vegetación respectivamente. La copia respeta la máscara 1.",
       "comparacion": "research/auditoria_marcha_bosque.py",
       "regresion": "tests/pueblo.cpp"
+    },
+    "D153": {
+      "casos": [
+        "R23",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6"
+      ],
+      "estado": "C",
+      "observacion": "En siete tramos de los mapas faltaba el sorteo de SC 24 y LS 200 usaba un generador separado. Los registros divergían en los 576 ciclos.",
+      "comparacion": "research/auditoria_azar_isla.py",
+      "regresion": "tests/mapa_mono.hpp"
     }
   },
   "internas": {}

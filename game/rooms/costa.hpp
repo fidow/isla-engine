@@ -4320,12 +4320,19 @@ public:
         // Primero EN, después SC 156 y por último las luces que sigan activas.
         const bool inForest=woods::contains(int(location));
         const auto beforeWalk=hero.pos;
-        bool afterExit=false;
+        bool afterExit=false,afterCaption=false;
         if(!dockPasser.active()){ // La vista de depuración conserva la partida.
             if(scriptPhase<0)scriptPhase=0;
             if(!scriptPhase&&!scriptsFrozen()){
+                // SC 24:0000 y SC 156:0000 comparten Var[100]. En los mapas,
+                // la ranura 1 se ejecuta antes del sorteo de SC 156.
+                if(mapRegion(location)){
+                    if(landing.atlas.lateCaption)afterCaption=true;
+                    else training.record.scriptRandom(2);
+                }
                 // LS 212 ocupa la ranura 1 salvo al volver por la campanilla.
-                if(inForest||(location==Location::Store&&!shop.active()&&!shop.afterBell))afterExit=true;
+                if(inForest||landing.atlas.earlyRoam(location,landing.visit)||
+                   (location==Location::Store&&!shop.active()&&!shop.afterBell))afterExit=true;
                 else training.record.scriptRandom(233);
             }
             if(++scriptPhase==ScriptClock::cycles(1)){
@@ -4341,6 +4348,8 @@ public:
         const int remaining=talk.pages.remainingPages();
         trackInventory([&]{advanceScene();});
         if(afterExit)training.record.scriptRandom(233);
+        // SC 33 puede cancelar el rótulo de la sala que se abandona.
+        if(afterCaption&&location==previous)training.record.scriptRandom(2);
         if(inForest&&location==previous)fireflies.step(beforeWalk,training.record.scriptRandom);
         if(forwardedOrders.stepUse())reject(Verb::Use);
         if(!pending&&!landing.pending)actions.issued.clear();
