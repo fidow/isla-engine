@@ -136,3 +136,19 @@ python -B -X utf8 research/auditoria_lector.py build/lector.exe build/normal
 cl /nologo /std:c++20 /utf-8 /EHsc /bigobj /Od /I. /Ibuild/win research/reloj_isla.cpp /Fobuild/reloj.obj /Febuild/reloj.exe /link /STACK:33554432
 python -B -X utf8 research/reloj_isla.py build/reloj.exe
 ```
+
+## D149. Entrega del recoge-plátanos en LF 25
+
+Se restauró isla_recoge en las 24 partidas. Tras caminar a la derecha, el objeto 321 se entrega en (521,110). [La sonda de la copia](auditoria_llave.py) registra cada cambio de posición, orientación o cámara y comprueba la presencia de la llave 277 en la mochila. La segunda tanda añadió 70 refrescos después de cada tramo previo para dejar que terminara el desplazamiento de la cámara.
+
+Las [48 observaciones](auditoria_llave.json) abarcan tres inicios distintos. La primera tanda produjo doce entradas en (443,136) con cámara 280 y doce en (451,136) con cámara 288. La segunda produjo 24 en (475,136) con cámara 312. En este último caso el personaje llega mirando al frente y gira a la derecha antes de recibir la llave. La posición final es (477,140) en los tres casos.
+
+Antes fallaban las 24 entregas de la primera tanda. El motor apuntaba a (480,139) y centraba de nuevo la cámara durante el diálogo. [La sonda nativa](auditoria_llave.cpp) inicializa los pies, la dirección y la cámara de cada inicio y pulsa sobre Herman con Dar y el objeto 321 seleccionados. Con la corrección coinciden los 204 cambios observados contando las repeticiones, el estado final de la cámara y la entrega. La [regresión](../tests/debug.cpp) también selecciona el objeto desde el inventario. Esta medición no compara el tiempo entre cambios ni la sincronía de las frases.
+
+Compilar la sonda como prueba_isla. El primer comando solo usa la referencia guardada. Los otros dos miden la copia local. La fase de la cámara puede variar al repetir la aproximación.
+
+```sh
+python -B -X utf8 research/auditoria_llave.py build/key53b.exe --repetir research/auditoria_llave.json
+python -B -X utf8 research/auditoria_llave.py build/key53b.exe --partidas build/partidas --salida build/privado/key53
+python -B -X utf8 research/auditoria_llave.py build/key53b.exe --partidas build/partidas --pausa 70 --salida build/privado/key53p
+```

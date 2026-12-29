@@ -644,6 +644,8 @@ struct Landing {
             bool underway=!walk||walk->phase<0||walk->phase>=3||walk->keepFrame;
             atlas.wake.step(where,true,hero,underway);
         }
+        if(where==Location::Village&&pending==7&&atlas.tribe.herman())
+            atlas.tribe.hermanCamera=cameraCenter<0?-1:cameraCenter-160;
         atlas.cargo.stepBunks(where,hero.pos.x);
         measureSpeech(hero,where);
         advanceScene(hero,where,mode4,scripts,cameraCenter);

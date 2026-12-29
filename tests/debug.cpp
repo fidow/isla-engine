@@ -3765,6 +3765,27 @@ int main(int argc,char** argv){
     island->click({521-island->screen.camera,115});run(120);
     island->key('1');run(1100);
     if(!island->landing.atlas.tribe.key||island->landing.atlas.tribe.picker)return 176;
+    // LF 25. La posición de Herman es fija pero la cámara depende de la
+    // marcha anterior. Dar conserva la franja, incluso durante su salida.
+    for(int camera:{280,288,312}){
+        island=create(destinations[HermanStart]);
+        island->hero.pos={camera+163,136};
+        island->hero.facing=isla::Right;
+        island->screen.camera=camera;
+        island->draw();
+        if(!inventoryPage(3))return 571;
+        island->key('g');
+        island->click({166,165});
+        if(island->landing.selectedItem!=321)return 272;
+        island->click({521-camera,110});
+        auto& tribe=island->landing.atlas.tribe;
+        for(int i=0;i<1800&&(!tribe.key||tribe.busy());i+=3){
+            run(3);
+            if(island->screen.camera!=camera)return 273;
+        }
+        if(!tribe.key||tribe.picker||tribe.busy()||
+           island->hero.pos!=isla::Point{477,140}||island->hero.facing!=isla::Right)return 274;
+    }
     island=create(destinations[EarStart]);island->draw();
     island->key('u');island->click({165,182});
     if(island->landing.selectedItem!=277)return 177;

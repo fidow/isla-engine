@@ -102,6 +102,7 @@ struct VillageVisit {
     int doorTicks=0;
     bool reinforced()const{return encounters>=4&&!accepted;}
     static int doorFrame(int tick){return 964+(tick/isla::ScriptClock::delay(60))%2;}
+    int hermanCamera=-1;
     bool herman()const{return accepted&&picker&&!key;}
     // LS 218 espera la cámara en 352 y no bloquea la elección de verbos.
     // WaitForMessage sigue activo un ciclo cuando el contador llega a cero.
@@ -585,7 +586,7 @@ struct VillageVisit {
             for(auto& obj:room.objects)if(obj.id==972&&obj.contains(p))return &obj;
         if(l==L::Village&&hostsPresent())
             for(auto& obj:room.objects)if(obj.id==310&&obj.contains(p))return &obj;
-        static const Hotspot guest{7,U"Herman Toothrot",{503,81},{37,62},{480,139},1};
+        static const Hotspot guest{7,U"Herman Toothrot",{503,81},{37,62},{477,140},1};
         if(l==L::Village&&herman()&&guest.contains(p))return &guest;
         const Hotspot* fallback=nullptr;
         for(auto& o:room.objects){
@@ -683,6 +684,9 @@ struct VillageVisit {
         else if(id==315||id==318||id==319)say(text,"hutVines");
     }
     int cameraFor(L l,int heroX)const{
+        // El diálogo y la marcha de Herman conservan la última franja de SC 94.
+        if(l==L::Village&&phase>=HermanTalk&&phase<=Departure&&hermanCamera>=0)
+            return hermanCamera;
         if(phase==LockDoor)return 0;
         if(phase==Escape)return escapeCamera;
         if(phase==GivingGuide&&delivery.stage<=GuideDelivery::Thanks)return delivery.camera;

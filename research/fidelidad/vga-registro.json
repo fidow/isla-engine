@@ -513,7 +513,7 @@
     },
     "L25": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
+      "nota": "research/auditoria_isla.md"
     },
     "L80": {
       "estado": "I",
@@ -2320,8 +2320,10 @@
       "casos": [
         "L25"
       ],
-      "estado": "D",
-      "observacion": "Al recibir la llave el protagonista está en (477,140) en la copia y (480,139) en el motor. La cámara difiere también en los 24 perfiles."
+      "estado": "C",
+      "observacion": "Al recibir la llave el protagonista está en (477,140) en la copia y (480,139) en el motor. La cámara difiere también en los 24 perfiles.",
+      "comparacion": "research/auditoria_llave.py",
+      "regresion": "tests/debug.cpp"
     },
     "D150": {
       "casos": [

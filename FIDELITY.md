@@ -6,16 +6,16 @@
 
 **Medición directa de 1.3.16** · Las [24 parejas](research/fidelidad/parejas-1.3.16.csv) llegan a los créditos. En los 3132 puntos coinciden la sala lógica, los doblones, los reclutas y todo el inventario en orden. En 2802 coinciden también la posición, la orientación y la cámara. El [análisis visual](research/fidelidad/imagenes-1.3.16.csv) contiene 44/87 ubicaciones y 84 fotogramas idénticos de pantalla completa, incluido el puntero. Cada ubicación puede tener otras pruebas específicas. [Método y límites](research/fidelidad/partidas-completas-vga.md#cruce-de-1316).
 
-**Discrepancias de esta auditoría** · 154 detectadas, 138 corregidas y contrastadas, 16 abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas 64 de esas 78.
+**Discrepancias de esta auditoría** · 154 detectadas, 139 corregidas y contrastadas, 15 abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas 64 de esas 78.
 
 Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87 ubicaciones lógicas y las 24 combinaciones de partida. Las mediciones parciales figuran en sus notas. Toda limitación mantiene abierta la fila correspondiente, incluso cuando el resto de los ensayos coincida. Las incidencias pueden afectar a varias filas y se cuentan una sola vez.
 
 | Estado | Comprobaciones |
 |---|---:|
 | Pendiente | 32 |
-| En investigación | 99 |
+| En investigación | 100 |
 | Comparada y coincidente | 17 |
-| Discrepancia detectada | 29 |
+| Discrepancia detectada | 28 |
 | Corregida y verificada contra el original | 24 |
 | Bloqueada por una limitación técnica | 0 |
 
@@ -171,7 +171,7 @@ Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87
 | D146 | L80, L4, L6, L16 | En los 24 pares del fuerte, la presa y la fuga, la posición coincide y la dirección difiere. En la terraza puede cambiar también la posición de llegada. | Discrepancia detectada |
 | D147 | L21 | Las cinco entregas de fruta de las 24 rutas ocurren desde posiciones distintas. Falta aislar la influencia del punto de clic y del destino del mono. | Discrepancia detectada |
 | D148 | L12 | La sala arranca con cámara 0 en las 24 marcas de la copia y con 64 en el motor. Al acercarse a la nariz el origen de la cámara no conserva las franjas de ocho píxeles. | Discrepancia detectada |
-| D149 | L25 | Al recibir la llave el protagonista está en (477,140) en la copia y (480,139) en el motor. La cámara difiere también en los 24 perfiles. | Discrepancia detectada |
+| D149 | L25 | [Al recibir la llave el protagonista está en (477,140) en la copia y (480,139) en el motor. La cámara difiere también en los 24 perfiles.](research/auditoria_llave.py) | Corregida y verificada contra el original |
 | D150 | R65, L14, L19 | En cocina y cubierta hay 607 respuestas distintas en 832 combinaciones. En 418 se conserva un segundo objeto activo que debería consumirse al terminar la orden. | Discrepancia detectada |
 | D151 | R163, L33 | La fauna diverge por primera vez en los ciclos 938, 1.033, 925, 1.035 y 963 según la semilla. Los tiempos de texto de la copia duran de seis a diez unidades por ciclo. También difieren el aviso y el ahogo entre seis y ocho ciclos. | Discrepancia detectada |
 | D152 | R141, L218, L203, L202 | [Al seguir al tendero, su traje tapa 22, 537 y 632 píxeles de vegetación respectivamente. La copia respeta la máscara 1.](research/auditoria_marcha_bosque.py) | Corregida y verificada contra el original |
@@ -323,7 +323,7 @@ Las columnas de imágenes dan los pares de capturas disponibles y los que tienen
 | L19 | Deck | 10 | 24 | 24 | [Discrepancia detectada](research/auditoria_mar.md) |
 | L20 | Beach | 10 | 48 | 48 | [En investigación](research/auditoria_mar.md) |
 | L21 | Grove | 2 | 144 | 24 | [Discrepancia detectada](research/fidelidad/partidas-completas-vga.md#cruce-de-1316) |
-| L25 | Village | 12 | 180 | 156 | [Discrepancia detectada](research/fidelidad/partidas-completas-vga.md#cruce-de-1316) |
+| L25 | Village | 12 | 180 | 156 | [En investigación](research/auditoria_isla.md) |
 | L27 | Hut | 4 | 24 | 24 | Pendiente |
 | L28 | Bar | 8 | 240 | 240 | [En investigación](research/partida_web_taberna.md) |
 | L29 | Fortune | 2 | 0 | 0 | [En investigación](research/auditoria_pueblo.md) |
